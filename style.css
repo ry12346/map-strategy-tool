@@ -24,6 +24,12 @@ button { -webkit-tap-highlight-color: transparent; }
 .brand strong { font-size: 16px; white-space: nowrap; }
 .brand span { color: var(--muted); font-size: 11px; }
 .top-actions { display: flex; gap: 6px; }
+.season-switch { flex: 0 0 auto; display: flex; padding: 2px; gap: 2px; border: 1px solid var(--line); border-radius: 11px; background: #121a22; }
+.season-switch button { min-width: 44px; height: 30px; padding: 0 9px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: 12px; font-weight: 800; }
+.season-switch button[aria-pressed="true"] { background: var(--accent-strong); color: #fff; }
+.brand { flex: 1 1 auto; overflow: hidden; }
+.brand strong { overflow: hidden; text-overflow: ellipsis; }
+.help-body code { padding: 1px 4px; border-radius: 4px; background: #26313c; color: #dbe6f0; font-size: 11px; }
 .icon-button { width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); color: var(--text); font-weight: 800; }
 .text-button { width: auto; padding: 0 11px; font-size: 12px; }
 .map-stage { position: relative; min-height: 0; overflow: hidden; background: #0b1117; }

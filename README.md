@@ -1,23 +1,40 @@
-# 真戦 PK2マップ
+# 真戦 PKマップ（PK2／PK3）
 
-「信長の野望 真戦」PK2シーズン向けの非公式マップツールです。
+「信長の野望 真戦」PKシーズン向けの非公式マップツールです。PK2とPK3を同じサイトで切り替えて使います。
 
-スマホ利用を標準として、地図確認・城関所検索・経路探索・資源州確認に機能を絞っています。
+スマホ利用を標準として、地図確認・城関所検索・経路探索・資源州確認（PK2のみ）に機能を絞っています。
 
 ## 主な機能
 
-- PK2マップの閲覧、拡大縮小
+- PK2／PK3の切り替え（画面上部、または `?season=pk2`・`?season=pk3`）
+- マップの閲覧、拡大縮小
 - 城・関所検索
-- 城名／関所名／資源州の表示切り替え
+- 城名／関所名／資源州（PK2のみ）の表示切り替え
 - 関所レベル表示
-- 資源州エリアと境界関所の表示
-- 陸路・海上航路を含む経路探索
+- 資源州エリアと境界関所の表示（PK2のみ）
+- 陸路・海上航路を含む経路探索（PK3には海上航路がありません）
 - 最短移動距離と、足場をつなぐ最小占領マス数の別表示
 - 移動ルート／占領ルートの表示切り替え
 - 城・関所だけでなく通行可能な任意地点を経路点に指定
 - 通行不可関所を指定した迂回探索
 - 別ルート候補の表示
 - ゲーム座標表示・コピー
+
+## シーズン切り替え
+
+- 画面上部の「PK2」「PK3」を押すとページを読み直して切り替えます。計算中の結果が別シーズンへ混ざることはありません。
+- 最後に使ったシーズンを端末に保存し、次回はそのシーズンで開きます。URLの `?season=` が指定されていれば、そちらを優先します。
+- 経路点・遮断関所・表示設定はシーズンごとに別々に保存します。PK2の保存キーはv12と同じ `pk2-mobile-state` なので、既存の経路点はそのまま残ります。PK3は `pk3-mobile-state` です。
+- シーズンの定義（データファイル、地図画像、表示変換、保存キー）は `seasons.js` にまとめています。
+
+### PK3の地図とデータ
+
+- PK3の地図画像 `pk3_map.png` は、ゲームの地形データ（`res.sbytes`）から `tools/render_season_map.py` で描画したものです。ゲーム内の地図画像そのものではありません。灰色の陸地は、どの施設ともつながらない範囲外の土地です。
+- PK2の `map.png` は初版から変わっていない完成画像で、その生成手順・配色・補間方法は分かっていません。`app.js` の座標変換は、ゲーム座標を完成画像上の位置に合わせるためのもので、画像を生成するものではありません。PK3の画像は、この変換の線形部分（傾き）を流用し、色は `map.png` から地形の種類ごとに採取した中央値を使っています。補間などの描き方は独自なので、PK2の画像に似せたもので、同じ手順で作ったものではありません。
+- PK3の駅路は、PK2の駅路を再現できた式（下記）をPK3の `road_info.bytes` に当てはめたものです。PK3には照合できる正解データがないため、正しさは未確認です。駅路は同じ距離の経路が複数あるときの選択にだけ使うため、移動距離と占領マス数には影響しません。
+- 城・関所はPK3の `base.cw`（`city_info`・`city_shape_grids`）から抽出しました。166件を城（種別1。本城・支城・前哨地を含む）、40件を関所・本陣など（種別2）として扱います。v12のPK2と同じ分け方です。
+- 名称は共通データ（s0の `base.cw`）内の日本語翻訳辞書で照合しています。辞書に個別の訳がない6関所（ID 208〜213）は、末尾の「关所」だけを辞書の訳語「関所」に置き換え、残りはゲーム内の文字列のままです。そのため「屋头関所」（ID 209）には簡体字の「头」が残っています（`NAME_AUDIT_PK3.md`）。
+- PK3には海上航路・葦原がなく、資源州の画像もないため「資源州」ボタンは表示しません。
 
 ## スマホ操作
 
@@ -29,6 +46,13 @@
 - 上部「城名」「関所名」「資源州」：表示切り替え
 
 海上航路は常に経路探索の対象です。
+
+## 経路探索（v13）
+
+- 移動：出発地点からの幅優先探索で最短距離を求め、最短経路だけからなる網の中で、駅路マスが多い経路、次に曲がる回数が少ない経路を選びます。距離の優先順位はv12と同じです。v12のA*は遠距離（例：PK2 門司城→富田城、2161マス）で探索上限に達していましたが、v13では地図全体でも各マスを1回しか調べないため上限に達しません。
+- 占領：出発施設の全マス（または出発マス）からの多始点幅優先探索です。数え方はv12と同じです。
+- 別ルート候補は従来どおり、先行経路の一部を避けて再探索する方式です。厳密な第2・第3最短経路ではありません。
+- 関所も施設なので、占領経路は関所を通り抜けません。関所をまたぐ占領数を求めるときは、その関所を経由地に指定してください（v12と同じ仕様です）。
 
 ## 占領マス数の計算
 
@@ -45,40 +69,75 @@
 
 ### 確認例
 
-五老ヶ滝本陣の中心 `1088,1623` から `1087,1636` まで：
+五老ヶ滝本陣の中心 `1088,1623` から `1087,1636` まで（PK2）：
 
 | 指標 | マス数 | 条件 |
 | --- | ---: | --- |
 | 最短移動距離 | 13 | 占領できない葦原も移動可能 |
 | 最小占領マス数 | 16 | 本陣の3×3マスは確保済み、到着地を含む |
 
-## 更新方法
+## 更新方法（v12から）
 
-公開先の `index.html`、`app.js`、`style.css`、`pk2_embedded_data.js` をこの版のファイルに差し替えてください。画像は前版と同一です。ファイルを一式差し替えても問題ありません。ページ側の読み込みURLは `?v=pk2-v12` に更新しています。
+公開先に次のファイルを置いてください。ファイルを一式差し替えても問題ありません。
+
+| ファイル | 変更 |
+| --- | --- |
+| `index.html` | シーズン切替ボタン、`seasons.js` の読み込み、使い方の追記 |
+| `seasons.js` | 新規。シーズン定義と読み込み処理 |
+| `app.js` | 経路探索の置き換え、シーズン対応 |
+| `style.css` | 切替ボタンのスタイル |
+| `pk2_embedded_data.js` | 堂崎城（ID 99）の国名を修正。経路データはv12と同一 |
+| `pk3_embedded_data.js` | 新規。PK3の施設・経路データ |
+| `pk3_map.png` | 新規。PK3の地図画像 |
+| `404.html` | タイトルのみ変更 |
+
+`map.png`、`resource_zones.png` はv12と同一です。読み込みURLは `?v=v13` に更新しています。`index.html` は `seasons.js` を読み込み、`seasons.js` が選んだシーズンのデータと `app.js` を読み込みます。
 
 ## 開発・データ再生成
 
-通常の利用にはサーバー処理も追加の通信も不要です。占領データは既存の通行可能データとの差分として同梱しており、追加データは約15KBです。
+通常の利用にはサーバー処理も追加の通信も不要です。
 
 テストは Node.js で実行します。
 
 ```sh
-node --test tests/route-worker.test.cjs
+node --test tests/route-worker.test.cjs tests/season-data.test.cjs
 node --check app.js
+node --check seasons.js
 ```
 
-占領差分の再生成には、同じ版のゲームデータから展開した `res.sbytes` と `land_definitions.json` を使用します。Python 3の標準ライブラリだけで動作します。
+ゲームから展開したファイルを使い、次の順で再生成できます（`base.cw` などの展開手順はこのパッケージに含みません）。`render_season_map.py` だけは numpy と Pillow が必要で、ほかは Python 3 の標準ライブラリだけで動作します。
 
 ```sh
-python3 tools/build_occupation_data.py --res /path/to/res.sbytes --definitions /path/to/land_definitions.json --embedded pk2_embedded_data.js --check
+# 地形定義（s0 の base.cw から）
+python3 tools/read_land_definitions.py /path/to/asset/config/cw/s0/base.cw tests/land-definitions-s0.json
+# PK3 の施設一覧（座標・種別・日本語名）
+python3 tools/build_pk_facilities.py --season-cw /path/to/asset/config/cw/pk3/base.cw --common-cw /path/to/asset/config/cw/s0/base.cw --out tests/pk3-facilities.json
+# PK3 の埋め込みデータ（--check で再生成結果との一致を確認）
+python3 tools/build_season_data.py --res /path/to/asset/map/pk3/res.sbytes --road-info /path/to/asset/map/pk3/road_info.bytes --definitions tests/land-definitions-s0.json --facilities tests/pk3-facilities.json --out pk3_embedded_data.js --allow-short-res --check
+# PK3 の地図画像
+python3 tools/render_season_map.py --res /path/to/asset/map/pk3/res.sbytes --embedded pk3_embedded_data.js --out pk3_map.png --allow-short-res
+# PK2 の経路データが同じ規則で再現できることの確認
+python3 tools/build_season_data.py --res /path/to/asset/map/pk2/res.sbytes --road-info /path/to/asset/map/pk2/road_info.bytes --definitions tests/land-definitions.json --compare pk2_embedded_data.js
+# 日本語名の照合
+python3 tools/audit_place_names.py --base /path/to/asset/config/cw/s0/base.cw --embedded pk3_embedded_data.js --output name-audit-pk3.json
 ```
 
-`--check` を外すと差分データを更新します。異なる版の地形データを使う場合は、移動データとの整合性も確認してください。
+`build_season_data.py` の規則は次のとおりです。PK2では4種類ともv12の同梱データとセル単位で一致します。いずれもv12のデータを再現する式であり、v12当時の生成コードやゲーム公式の判定仕様を見つけたという意味ではありません。
+
+- 移動：地形値が0以外で、`is_block`・`on_water` がともに無効
+- 海上航路：`on_water` が有効で `is_block` が無効
+- 駅路：`road_info.bytes` の基準点から `dx²+dy² ≤ 10` の範囲で、地形値が1〜46・198・199のマス
+  - `road_info.bytes` の形式：先頭1バイトが件数 n、続いて2バイト×n の表、BE16の幅・高さ、以降は5バイト（BE16 y、BE16 x、参照番号1バイト）の繰り返しです。参照番号はPK2・PK3とも1〜n でした。2バイトの表の各値の意味は分かっていません。
+  - PK3では69個の基準点が地形201（辞書の訳は「戦争地帯」）の上にあります。PK2にはない状況で、上の式ではこれらのマスを駅路に含めません（含めた場合との差は439マス）。どちらが正しいかは確認できていません。
+- 占領除外：移動できるが、上記の占領条件を満たさないマスと、全施設の矩形
+
+PK3の `res.sbytes`（2026-12版）は、列567の最終セル（567,3249）の1バイトが欠けています。施設とつながらない地図端のマスなので、`--allow-short-res` で地形値0（範囲外）として扱い、`pk3_embedded_data.js` の `sources.short_res_cells` に記録しています。
+
+`tools/build_occupation_data.py` はv12以前のPK2専用ツールで、引き続きPK2の占領差分の確認に使えます。
 
 ## 注意
 
 本ツールは非公式のファンツールであり、ゲーム運営会社とは関係ありません。
-
 
 ## v8
 
@@ -127,3 +186,12 @@ python3 tools/build_occupation_data.py --res /path/to/res.sbytes --definitions /
 ```sh
 python3 tools/audit_place_names.py --base /path/to/base.cw --embedded pk2_embedded_data.js --output name-audit.json
 ```
+
+
+## v13
+
+- PK3を追加し、PK2と同じサイトで切り替えられるようにしました（`seasons.js`）。
+- PK3の地図画像を地形データから描画しました。施設・移動・駅路・占領データもゲームデータから生成しています。
+- 遠距離の経路探索が「探索上限に達しました」で止まる問題を修正しました。探索をA*から幅優先探索に置き換えています。v12でも計算できる無作為の410組で、最短距離・駅路数・占領数がv12と一致することを確認しました。Node.js上の比較では7〜13倍速くなっています。
+- 同じ距離の経路が複数あるときの曲がり回数の選び方が変わるため、表示される線がv12と異なる場合があります（距離・駅路数・占領数は同じです）。
+- PK2の堂崎城（ID 99）の国名を、ゲームデータと同梱の地域データに合わせて「薩摩・大隅」から「肥後・日向」に修正しました。

@@ -1,9 +1,14 @@
-"""Compare PK2 display names against the Japanese dictionary in base.cw."""
+"""Compare a PK season's display names (PK2, PK3) against the Japanese dictionary in base.cw (s0)."""
 import argparse
+from collections import Counter
 import hashlib
 import json
 from pathlib import Path
 import struct
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from build_pk_facilities import display_name, is_cp932  # noqa: E402
 
 
 def japanese_dictionary(data):
@@ -69,14 +74,15 @@ def main():
     for category in ('cities', 'gates'):
         for place in data[category]:
             key = place['internal_name']
-            # Shared Chinese/Japanese strings have no dictionary override.
-            japanese = lookup.get(key, key)
-            rows.append({'id': place['id'], 'category': category, 'internal_name': key, 'display_name': place['name'], 'japanese_name': japanese, 'matched': place['name'] == japanese, 'dictionary_entry_offset': positions.get(key), 'translation_override': key in lookup})
+            # Shared Chinese/Japanese strings have no dictionary override; a translated suffix (关所) is replaced.
+            japanese, name_source = display_name(key, lookup)
+            rows.append({'id': place['id'], 'category': category, 'internal_name': key, 'display_name': place['name'], 'japanese_name': japanese, 'matched': place['name'] == japanese, 'dictionary_entry_offset': positions.get(key), 'translation_override': key in lookup, 'name_source': name_source, 'non_jis_characters': [c for c in place['name'] if not is_cp932(c)]})
     differences = [r for r in rows if not r['matched']]
     report = {'source': {'file': 'base.cw', 'sha256': hashlib.sha256(raw).hexdigest(), **source}, 'facility_count': len(rows), 'matched': len(rows) - len(differences), 'difference_count': len(differences), 'facilities': rows, 'differences': differences}
     if args.output:
         args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-    print(json.dumps({'facilities': len(rows), 'matched': report['matched'], 'differences': len(differences), 'dictionary_entries': source['translation_count']}, ensure_ascii=False))
+    print(json.dumps({'facilities': len(rows), 'matched': report['matched'], 'differences': len(differences), 'dictionary_entries': source['translation_count'],
+                      'name_sources': dict(Counter(r['name_source'] for r in rows)), 'non_jis_names': {r['id']: r['display_name'] for r in rows if r['non_jis_characters']}}, ensure_ascii=False))
     if differences:
         for r in differences:
             print(f'{r["id"]}: {r["display_name"]} -> {r["japanese_name"]}')

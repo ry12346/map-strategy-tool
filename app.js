@@ -1,63 +1,92 @@
 'use strict';
 
 (() => {
-  const APP_VERSION = 24;
-  const PK2_WIDTH = 2000;
-  const PK2_HEIGHT = 3250;
-  const PK2_DISPLAY_WIDTH = 2595;
-  const PK2_DISPLAY_HEIGHT = 2134;
+  const APP_VERSION = 25;
+  const SEASON = window.PK_ACTIVE_SEASON;
+  if(!SEASON) throw new Error('Season configuration (seasons.js) is missing');
+  const SEASONS = window.PK_SEASONS || {[SEASON.id]:SEASON};
+  const MAP_WIDTH = SEASON.width;
+  const MAP_HEIGHT = SEASON.height;
+  const DISPLAY_WIDTH = SEASON.displayWidth;
+  const DISPLAY_HEIGHT = SEASON.displayHeight;
   const MIN_ZOOM = 0.08;
   const MAX_ZOOM = 10;
   const TAP_MOVE_PX = 9;
-  const PK2_DISPLAY_TRANSFORM = { m00:1.2761893137143974, m01:-1.1086900344981845, m10:0.6801900753291124, m11:0.5251276563399424, tx:1815.506342488914, ty:-559.1567323436, im00:0.368696339593132, im01:0.7784201660829038, im10:-0.47756690772933746, im11:0.8960227535412332 };
-  const RESOURCE_ZONE_BOUNDARY_GATE_IDS = new Set([126,127,128,129,131,132,133,136,137,138,139,142,143]);
-  const PK2_ROUTE_WORKER_SOURCE = String.raw`
-const W=2000,H=3250,N=W*H;
-let bitset=null,stationBits=null,seaBits=null,occupationBits=null;
-let gScore=new Uint32Array(N),roadScore=new Uint16Array(N),turnScore=new Uint16Array(N),seen=new Uint16Array(N),parentDir=new Uint8Array(N),generation=1;
-const dirs=[[-1,-1],[0,-1],[1,-1],[-1,0],[1,0],[-1,1],[0,1],[1,1]];
+  const DISPLAY_TRANSFORM = SEASON.transform;
+  const RESOURCE_ZONE_BOUNDARY_GATE_IDS = new Set(SEASON.resourceZoneGateIds || []);
+  const ROUTE_WORKER_SOURCE = String.raw`
+let W=2000,H=3250,N=W*H,BYTES=Math.ceil(N/8);
+let bitset=null,stationBits=null,seaBits=null,occupationBits=null,blockedBits=null;
+let gScore=null,roadScore=null,turnScore=null,seen=null,parentDir=null,queue=null,queueCap=0,generation=0;
+const DX=[-1,0,1,-1,1,-1,0,1],DY=[-1,-1,-1,0,0,1,1,1];
+const POP=new Uint8Array(256);for(let i=1;i<256;i++)POP[i]=POP[i>>1]+(i&1);
+function allocate(w,h){if(gScore&&w===W&&h===H)return;W=w;H=h;N=W*H;BYTES=Math.ceil(N/8);gScore=new Uint32Array(N);roadScore=new Uint16Array(N);turnScore=new Uint16Array(N);seen=new Uint16Array(N);parentDir=new Uint8Array(N);blockedBits=new Uint8Array(BYTES);queue=null;generation=0}
+function ensureQueue(n){n=Math.min(N,Math.max(1024,n));if(!queue||queue.length<n)queue=new Uint32Array(n)}
+function nextGeneration(){if(generation>=65532){seen.fill(0);generation=0}generation+=2;return generation}
 function bitOn(bits,i){return !!bits&&((bits[i>>3]>>(i&7))&1)!==0}
-function basePassable(i,allowSea){return bitOn(bitset,i)||(allowSea&&bitOn(seaBits,i))}
-function isStationRoad(i){return bitOn(stationBits,i)}
-function isSeaRoute(i){return bitOn(seaBits,i)}
+function inside(x,y){return Number.isInteger(x)&&Number.isInteger(y)&&x>=0&&x<W&&y>=0&&y<H}
+function isBlocked(i){return ((blockedBits[i>>3]>>(i&7))&1)!==0}
+function movable(i,allowSea){return (bitOn(bitset,i)||(allowSea&&bitOn(seaBits,i)))&&!isBlocked(i)}
+function setBlocked(set,on){for(const i of set){if(i<0||i>=N)continue;if(on)blockedBits[i>>3]|=1<<(i&7);else blockedBits[i>>3]&=~(1<<(i&7))}}
+function withBlocked(set,fn){setBlocked(set,true);try{return fn()}finally{setBlocked(set,false)}}
 function fillRuns(bits,runs){for(let k=0;k+1<runs.length;k+=2){const start=runs[k],len=runs[k+1];for(let i=start,end=Math.min(N,start+len);i<end;i++)bits[i>>3]|=1<<(i&7)}}
-function makeBlocked(gates,ids){const wanted=new Set((ids||[]).map(Number)),out=new Set();if(!wanted.size)return out;for(const g of gates){if(!wanted.has(Number(g.id)))continue;for(let y=Number(g.ymin);y<=Number(g.ymax);y++)for(let x=Number(g.xmin);x<=Number(g.xmax);x++)out.add(y*W+x)}return out}
-function heuristic(x,y,gx,gy){return Math.max(Math.abs(x-gx),Math.abs(y-gy))}
-function betterHeap(a,b){return a.f<b.f||(a.f===b.f&&(a.r>b.r||(a.r===b.r&&a.t<b.t)))}
-class Heap{constructor(){this.a=[]}get length(){return this.a.length}push(v){let p=this.a.length;this.a.push(v);while(p){const q=(p-1)>>1;if(betterHeap(this.a[q],v))break;this.a[p]=this.a[q];p=q}this.a[p]=v}pop(){const n=this.a.length;if(!n)return null;const out=this.a[0],last=this.a.pop();if(n>1){let p=0;while(true){let a=p*2+1;if(a>=n-1)break;let b=a+1,c=b<n-1&&betterHeap(this.a[b],this.a[a])?b:a;if(betterHeap(last,this.a[c]))break;this.a[p]=this.a[c];p=c}this.a[p]=last}return out}}
-function bump(){generation++;if(generation>=65535){seen.fill(0);generation=1}}
-function route(start,goal,blocked,maxExpand=3000000,allowSea=false){
-  bump();const[sx,sy]=start,[gx,gy]=goal;
-  if(sx<0||sx>=W||sy<0||sy>=H||gx<0||gx>=W||gy<0||gy>=H)return{status:'outside'};
-  const sidx=sy*W+sx,gidx=gy*W+gx,can=i=>basePassable(i,allowSea)&&!blocked.has(i);
-  if(!can(sidx))return{status:'start_blocked'};if(!can(gidx))return{status:'goal_blocked'};
-  const heap=new Heap();seen[sidx]=generation;gScore[sidx]=0;roadScore[sidx]=isStationRoad(sidx)?1:0;turnScore[sidx]=0;parentDir[sidx]=0;
-  heap.push({i:sidx,f:heuristic(sx,sy,gx,gy),g:0,r:roadScore[sidx],t:0});
-  let expanded=0,bestGoal=0xffffffff;
-  while(heap.length){
-    const q=heap.pop(),idx=q.i;
-    if(seen[idx]!==generation||gScore[idx]!==q.g||roadScore[idx]!==q.r||turnScore[idx]!==q.t)continue;
-    if(q.f>bestGoal)break;
-    if(idx===gidx){bestGoal=q.g;continue}
+function makeBlocked(gates,ids){const wanted=new Set((ids||[]).map(Number)),out=new Set();if(!wanted.size)return out;for(const g of gates){if(!wanted.has(Number(g.id)))continue;for(let y=Number(g.ymin);y<=Number(g.ymax);y++)for(let x=Number(g.xmin);x<=Number(g.xmax);x++)if(x>=0&&x<W&&y>=0&&y<H)out.add(y*W+x)}return out}
+// Movement: breadth-first distances from the start, then the shortest-path DAG back from the goal.
+// Among equally short paths, prefer more station-road cells, then fewer direction changes.
+function route(start,goal,maxExpand,allowSea){
+  const sx=start[0],sy=start[1],gx=goal[0],gy=goal[1];
+  if(!inside(sx,sy)||!inside(gx,gy))return{status:'outside'};
+  const sidx=sy*W+sx,gidx=gy*W+gx;
+  if(!movable(sidx,allowSea))return{status:'start_blocked'};
+  if(!movable(gidx,allowSea))return{status:'goal_blocked'};
+  const g=nextGeneration(),mark=g+1;
+  seen[sidx]=g;gScore[sidx]=0;queue[0]=sidx;
+  let head=0,tail=1,expanded=0,found=sidx===gidx;
+  while(!found&&head<tail){
+    const i=queue[head++];
     if(++expanded>maxExpand)return{status:'max_expand',expanded};
-    const x=idx%W,y=Math.floor(idx/W),prev=parentDir[idx]-1;
+    const x=i%W,y=(i-x)/W,nd=gScore[i]+1;
     for(let di=0;di<8;di++){
-      const dx=dirs[di][0],dy=dirs[di][1],nx=x+dx,ny=y+dy;if(nx<0||nx>=W||ny<0||ny>=H)continue;
-      const ni=ny*W+nx;if(!can(ni))continue;
-      const ng=q.g+1,nf=ng+heuristic(nx,ny,gx,gy);if(nf>bestGoal)continue;
-      const nr=Math.min(65535,q.r+(isStationRoad(ni)?1:0));
-      const nt=Math.min(65535,q.t+((prev>=0&&prev!==di)?1:0));
-      const better=seen[ni]!==generation||ng<gScore[ni]||(ng===gScore[ni]&&(nr>roadScore[ni]||(nr===roadScore[ni]&&nt<turnScore[ni])));
-      if(better){seen[ni]=generation;gScore[ni]=ng;roadScore[ni]=nr;turnScore[ni]=nt;parentDir[ni]=di+1;heap.push({i:ni,f:nf,g:ng,r:nr,t:nt})}
+      const nx=x+DX[di],ny=y+DY[di];
+      if(nx<0||nx>=W||ny<0||ny>=H)continue;
+      const ni=ny*W+nx;
+      if(seen[ni]===g||!movable(ni,allowSea))continue;
+      seen[ni]=g;gScore[ni]=nd;queue[tail++]=ni;
+      if(ni===gidx){found=true;break}
     }
   }
-  if(seen[gidx]!==generation||gScore[gidx]===0xffffffff)return{status:'no_path',expanded};
-  const rev=[gidx];let cur=gidx;
-  while(cur!==sidx){const code=parentDir[cur]-1;if(code<0)return{status:'parent_error'};const[dx,dy]=dirs[code],x=cur%W,y=Math.floor(cur/W);cur=(y-dy)*W+(x-dx);rev.push(cur)}
-  rev.reverse();let seaCells=0;if(allowSea)for(const idx of rev)if(isSeaRoute(idx))seaCells++;
-  return{status:'ok',path:rev,steps:rev.length-1,stationCells:roadScore[gidx],seaCells,turns:turnScore[gidx],expanded};
+  if(!found)return{status:'no_path',expanded};
+  let n=1;queue[0]=gidx;seen[gidx]=mark;
+  for(let k=0;k<n;k++){
+    const u=queue[k],d=gScore[u];if(d===0)continue;
+    const x=u%W,y=(u-x)/W;
+    for(let di=0;di<8;di++){
+      const nx=x+DX[di],ny=y+DY[di];
+      if(nx<0||nx>=W||ny<0||ny>=H)continue;
+      const v=ny*W+nx;
+      if(seen[v]===g&&gScore[v]===d-1){seen[v]=mark;queue[n++]=v}
+    }
+  }
+  for(let k=n-1;k>=0;k--){
+    const v=queue[k],d=gScore[v],st=(stationBits[v>>3]>>(v&7))&1;
+    if(d===0){roadScore[v]=st;turnScore[v]=0;parentDir[v]=0;continue}
+    const x=v%W,y=(v-x)/W;let br=-1,bt=0,bd=0;
+    for(let di=0;di<8;di++){
+      const ux=x-DX[di],uy=y-DY[di];
+      if(ux<0||ux>=W||uy<0||uy>=H)continue;
+      const u=uy*W+ux;
+      if(seen[u]!==mark||gScore[u]!==d-1)continue;
+      const r=roadScore[u],pd=parentDir[u],t=turnScore[u]+((pd&&pd-1!==di)?1:0);
+      if(r>br||(r===br&&t<bt)){br=r;bt=t;bd=di+1}
+    }
+    roadScore[v]=Math.min(65535,br+st);turnScore[v]=Math.min(65535,bt);parentDir[v]=bd;
+  }
+  const path=[gidx];let cur=gidx;
+  while(cur!==sidx){const pd=parentDir[cur]-1;if(pd<0)return{status:'parent_error'};cur-=DY[pd]*W+DX[pd];path.push(cur)}
+  path.reverse();let seaCells=0;if(allowSea)for(const idx of path)if(bitOn(seaBits,idx))seaCells++;
+  return{status:'ok',path,steps:path.length-1,stationCells:roadScore[gidx],seaCells,turns:turnScore[gidx],expanded};
 }
-function routeAll(points,blocked,maxExpand,allowSea=false){let total=0,station=0,sea=0,turns=0,expanded=0,full=[],segments=[];for(let k=0;k<points.length-1;k++){const r=route(points[k],points[k+1],blocked,maxExpand,allowSea);expanded+=r.expanded||0;segments.push({start:points[k],goal:points[k+1],status:r.status,steps:r.steps??null,stationCells:r.stationCells??null,seaCells:r.seaCells??null,expanded:r.expanded||0});if(r.status!=='ok')return{status:r.status,totalSteps:null,segments,expanded};total+=r.steps;station+=r.stationCells||0;sea+=r.seaCells||0;turns+=r.turns||0;full=full.concat(k?r.path.slice(1):r.path)}return{status:'ok',totalSteps:total,stationCells:station,seaCells:sea,turns,segments,expanded,path:full}}
+function routeAll(points,blocked,maxExpand,allowSea=false){return withBlocked(blocked,()=>{let total=0,station=0,sea=0,turns=0,expanded=0,full=[],segments=[];for(let k=0;k<points.length-1;k++){const r=route(points[k],points[k+1],maxExpand,allowSea);expanded+=r.expanded||0;segments.push({start:points[k],goal:points[k+1],status:r.status,steps:r.steps??null,stationCells:r.stationCells??null,seaCells:r.seaCells??null,expanded:r.expanded||0});if(r.status!=='ok')return{status:r.status,totalSteps:null,segments,expanded};total+=r.steps;station+=r.stationCells||0;sea+=r.seaCells||0;turns+=r.turns||0;full=full.concat(k?r.path.slice(1):r.path)}return{status:'ok',totalSteps:total,stationCells:station,seaCells:sea,turns,segments,expanded,path:full}})}
 function requiredSet(points){const s=new Set();for(const p of points||[])s.add(Number(p[1])*W+Number(p[0]));return s}
 function blockRouteInterior(path,set,required){if(!path||path.length<3)return;for(let i=1;i<path.length-1;i++){const idx=path[i];if(!required.has(idx))set.add(idx)}}
 function blockDiversityWindow(path,set,required,ratio,windowSize=7){if(!path||path.length<5)return;const center=Math.max(1,Math.min(path.length-2,Math.floor((path.length-1)*ratio))),half=Math.floor(windowSize/2);for(let i=Math.max(1,center-half);i<=Math.min(path.length-2,center+half);i++){const idx=path[i];if(!required.has(idx))set.add(idx)}}
@@ -66,91 +95,85 @@ function pack(r){return{totalSteps:r.totalSteps,stationCells:r.stationCells,seaC
 function pointFacility(point,facilities){
   return facilities.find(f=>point[0]>=f.xmin&&point[0]<=f.xmax&&point[1]>=f.ymin&&point[1]<=f.ymax)||null;
 }
-function occupationRoute(start,goal,blocked,facilities,maxExpand){
+// Occupation: multi-source breadth-first search over capturable land (8 directions).
+// An origin facility is owned as a whole; a destination facility is reached at any adjacent tile.
+function occupationRoute(start,goal,facilities,maxExpand){
   if(!occupationBits)return{status:'missing_data'};
-  const inside=([x,y])=>Number.isInteger(x)&&Number.isInteger(y)&&x>=0&&x<W&&y>=0&&y<H;
-  if(!inside(start)||!inside(goal))return{status:'outside'};
+  if(!inside(start[0],start[1])||!inside(goal[0],goal[1]))return{status:'outside'};
   const origin=pointFacility(start,facilities),target=pointFacility(goal,facilities);
-  const roots=[];
+  const g=nextGeneration();
+  ensureQueue(queueCap+(origin?(origin.xmax-origin.xmin+1)*(origin.ymax-origin.ymin+1):1));
+  let tail=0;
   if(origin){
     for(let y=origin.ymin;y<=origin.ymax;y++)for(let x=origin.xmin;x<=origin.xmax;x++){
-      const i=y*W+x;if(x>=0&&x<W&&y>=0&&y<H&&!blocked.has(i))roots.push(i);
+      if(x<0||x>=W||y<0||y>=H)continue;const i=y*W+x;
+      if(isBlocked(i)||seen[i]===g)continue;
+      seen[i]=g;gScore[i]=0;parentDir[i]=0;queue[tail++]=i;
     }
   }else{
     const i=start[1]*W+start[0];
-    if(!bitOn(occupationBits,i)||blocked.has(i))return{status:'start_not_occupiable'};
-    roots.push(i);
+    if(!bitOn(occupationBits,i)||isBlocked(i))return{status:'start_not_occupiable'};
+    seen[i]=g;gScore[i]=0;parentDir[i]=0;queue[tail++]=i;
   }
-  if(!roots.length)return{status:'start_blocked'};
+  if(!tail)return{status:'start_blocked'};
   const goalIndex=goal[1]*W+goal[0];
-  if(!target&&(!bitOn(occupationBits,goalIndex)||blocked.has(goalIndex)))return{status:'goal_not_occupiable'};
+  if(!target&&(!bitOn(occupationBits,goalIndex)||isBlocked(goalIndex)))return{status:'goal_not_occupiable'};
   if(target){
     let accessible=false;
-    for(let y=target.ymin;y<=target.ymax;y++)for(let x=target.xmin;x<=target.xmax;x++)if(!blocked.has(y*W+x))accessible=true;
+    for(let y=target.ymin;y<=target.ymax;y++)for(let x=target.xmin;x<=target.xmax;x++)if(x>=0&&x<W&&y>=0&&y<H&&!isBlocked(y*W+x))accessible=true;
     if(!accessible)return{status:'goal_blocked'};
   }
-  const distance=(x,y)=>target
-    ?Math.max(0,Math.max(target.xmin-x,0,x-target.xmax,target.ymin-y,0,y-target.ymax)-1)
-    :heuristic(x,y,goal[0],goal[1]);
-  const reached=i=>target?distance(i%W,Math.floor(i/W))===0:i===goalIndex;
-  bump();const heap=new Heap();
-  for(const i of roots){
-    seen[i]=generation;gScore[i]=0;parentDir[i]=0;
-    heap.push({i,g:0,f:distance(i%W,Math.floor(i/W)),r:0,t:0});
-  }
-  let expanded=0,last=-1;
-  while(heap.length){
-    const q=heap.pop(),i=q.i;
-    if(seen[i]!==generation||gScore[i]!==q.g)continue;
-    if(reached(i)){last=i;break;}
+  const reached=(x,y,i)=>target?(x>=target.xmin-1&&x<=target.xmax+1&&y>=target.ymin-1&&y<=target.ymax+1):i===goalIndex;
+  let last=-1;
+  for(let k=0;k<tail;k++){const i=queue[k],x=i%W;if(reached(x,(i-x)/W,i)){last=i;break}}
+  let head=0,expanded=0;
+  while(last<0&&head<tail){
+    const i=queue[head++];
     if(++expanded>maxExpand)return{status:'max_expand',expanded};
-    const x=i%W,y=Math.floor(i/W);
-    for(let di=0;di<dirs.length;di++){
-      const nx=x+dirs[di][0],ny=y+dirs[di][1];
+    const x=i%W,y=(i-x)/W,nd=gScore[i]+1;
+    for(let di=0;di<8;di++){
+      const nx=x+DX[di],ny=y+DY[di];
       if(nx<0||nx>=W||ny<0||ny>=H)continue;
       const ni=ny*W+nx;
-      if(!bitOn(occupationBits,ni)||blocked.has(ni))continue;
-      const ng=q.g+1;
-      if(seen[ni]===generation&&gScore[ni]<=ng)continue;
-      seen[ni]=generation;gScore[ni]=ng;parentDir[ni]=di+1;
-      heap.push({i:ni,g:ng,f:ng+distance(nx,ny),r:0,t:0});
+      if(seen[ni]===g||!bitOn(occupationBits,ni)||isBlocked(ni))continue;
+      seen[ni]=g;gScore[ni]=nd;parentDir[ni]=di+1;queue[tail++]=ni;
+      if(reached(nx,ny,ni)){last=ni;break}
     }
   }
   if(last<0)return{status:'no_path',expanded};
   const path=[last];let current=last;
-  while(parentDir[current]){
-    const [dx,dy]=dirs[parentDir[current]-1];current-=dy*W+dx;path.push(current);
-  }
+  while(parentDir[current]){const pd=parentDir[current]-1;current-=DY[pd]*W+DX[pd];path.push(current)}
   path.reverse();return{status:'ok',path,steps:path.length-1,expanded};
 }
-function occupationAll(points,blocked,facilities,maxExpand){
+function occupationAll(points,blocked,facilities,maxExpand){return withBlocked(blocked,()=>{
   const paths=[],captured=new Set(),segments=[];
   const initiallyOwned=new Set(),origin=pointFacility(points[0],facilities);
   if(origin){for(let y=origin.ymin;y<=origin.ymax;y++)for(let x=origin.xmin;x<=origin.xmax;x++)initiallyOwned.add(y*W+x);}
   else initiallyOwned.add(points[0][1]*W+points[0][0]);
   let expanded=0;
   for(let k=0;k<points.length-1;k++){
-    const r=occupationRoute(points[k],points[k+1],blocked,facilities,maxExpand);
+    const r=occupationRoute(points[k],points[k+1],facilities,maxExpand);
     expanded+=r.expanded||0;
     if(r.status!=='ok')return{status:r.status,segment:k+1,expanded};
     paths.push(new Uint32Array(r.path));segments.push(r.steps);
     for(const i of r.path.slice(1))if(!initiallyOwned.has(i))captured.add(i);
   }
   return{status:'ok',totalCaptures:captured.size,segmentSteps:segments,paths,expanded};
-}
-self.onmessage=e=>{const m=e.data;if(m.type==='init'){bitset=new Uint8Array(m.buffer);occupationBits=m.occupationBuffer&&m.occupationBuffer.byteLength===Math.ceil(N/8)?new Uint8Array(m.occupationBuffer):null;stationBits=new Uint8Array(Math.ceil(N/8));seaBits=new Uint8Array(Math.ceil(N/8));const runs=m.stationRuns?new Uint32Array(m.stationRuns):new Uint32Array(0);fillRuns(stationBits,runs);const seaRuns=m.seaRuns?new Uint32Array(m.seaRuns):new Uint32Array(0);fillRuns(seaBits,seaRuns);self.postMessage({type:'ready'});return}if(m.type!=='route')return;try{
-  if(!bitset)throw new Error('route data not initialized');const gateBlocked=makeBlocked(m.gates||[],m.blockedGateIds||[]),pts=m.points||[],routeCount=Math.max(1,Math.min(3,Number(m.routeCount)||1)),allowSea=m.allowSea!==false,routes=[];
-  const r1=routeAll(pts,gateBlocked,m.maxExpand||3000000,allowSea);if(r1.status!=='ok'){self.postMessage({type:'result',requestId:m.requestId,status:r1.status});return}routes.push(pack(r1));
-  if(routeCount>=2){const req=requiredSet(pts),avoid1=new Set(gateBlocked);blockRouteInterior(r1.path,avoid1,req);const r2=routeAll(pts,avoid1,m.maxExpand||3000000,allowSea);if(r2.status==='ok'){routes.push(pack(r2));if(routeCount>=3){let r3=null;for(const ratio of [.5,.34,.66,.25,.75]){const avoid3=new Set(avoid1);blockDiversityWindow(r2.path,avoid3,req,ratio,7);const trial=routeAll(pts,avoid3,m.maxExpand||3000000,allowSea);if(trial.status==='ok'){r3=trial;break}}if(r3)routes.push(pack(r3))}}
+})}
+function countCells(...sets){let c=0;for(let b=0;b<BYTES;b++){let v=0;for(const s of sets)if(s)v|=s[b];c+=POP[v]}return c}
+self.onmessage=e=>{const m=e.data;if(m.type==='init'){allocate(Number(m.width)||2000,Number(m.height)||3250);bitset=new Uint8Array(m.buffer);if(bitset.length!==BYTES)throw new Error('route data size mismatch');occupationBits=m.occupationBuffer&&m.occupationBuffer.byteLength===BYTES?new Uint8Array(m.occupationBuffer):null;stationBits=new Uint8Array(BYTES);seaBits=new Uint8Array(BYTES);fillRuns(stationBits,m.stationRuns?new Uint32Array(m.stationRuns):new Uint32Array(0));fillRuns(seaBits,m.seaRuns?new Uint32Array(m.seaRuns):new Uint32Array(0));queueCap=countCells(bitset,seaBits,occupationBits)+1;queue=null;ensureQueue(queueCap+4096);self.postMessage({type:'ready'});return}if(m.type!=='route')return;try{
+  if(!bitset)throw new Error('route data not initialized');const gateBlocked=makeBlocked(m.gates||[],m.blockedGateIds||[]),pts=m.points||[],routeCount=Math.max(1,Math.min(3,Number(m.routeCount)||1)),allowSea=m.allowSea!==false,maxExpand=Number(m.maxExpand)>0?Number(m.maxExpand):N,routes=[];
+  const r1=routeAll(pts,gateBlocked,maxExpand,allowSea);if(r1.status!=='ok'){self.postMessage({type:'result',requestId:m.requestId,status:r1.status});return}routes.push(pack(r1));
+  if(routeCount>=2){const req=requiredSet(pts),avoid1=new Set(gateBlocked);blockRouteInterior(r1.path,avoid1,req);const r2=routeAll(pts,avoid1,maxExpand,allowSea);if(r2.status==='ok'){routes.push(pack(r2));if(routeCount>=3){let r3=null;for(const ratio of [.5,.34,.66,.25,.75]){const avoid3=new Set(avoid1);blockDiversityWindow(r2.path,avoid3,req,ratio,7);const trial=routeAll(pts,avoid3,maxExpand,allowSea);if(trial.status==='ok'){r3=trial;break}}if(r3)routes.push(pack(r3))}}
   }
-  const occupation=occupationAll(pts,gateBlocked,m.facilities||[],m.maxExpand||3000000);
+  const occupation=occupationAll(pts,gateBlocked,m.facilities||[],maxExpand);
   const transfers=routes.map(r=>r.path.buffer).concat((occupation.paths||[]).map(p=>p.buffer));self.postMessage({type:'result',requestId:m.requestId,status:'ok',routes,occupation},transfers)
 }catch(err){self.postMessage({type:'result',requestId:m.requestId,status:'error',message:String(err&&err.message||err)})}}
 `;
 
   const $ = id => document.getElementById(id);
   const refs = {
-    stage: $('mapStage'), canvas: $('mapCanvas'), fitBtn: $('fitBtn'), helpBtn: $('helpBtn'), helpDialog: $('helpDialog'),
+    stage: $('mapStage'), canvas: $('mapCanvas'), brandTitle: $('brandTitle'), seasonSwitch: $('seasonSwitch'), fitBtn: $('fitBtn'), helpBtn: $('helpBtn'), helpDialog: $('helpDialog'),
     search: $('placeSearch'), searchClear: $('searchClearBtn'), searchResults: $('searchResults'),
     toggleCity: $('toggleCityNames'), toggleGate: $('toggleGateNames'), toggleResource: $('toggleResourceZones'),
     routeSheet: $('routeSheet'), sheetBackdrop: $('sheetBackdrop'),
@@ -164,7 +187,7 @@ self.onmessage=e=>{const m=e.data;if(m.type==='init'){bitset=new Uint8Array(m.bu
   };
 
   const ctx = refs.canvas.getContext('2d');
-  const data = window.PK2_EMBEDDED || {};
+  const data = window[SEASON.dataGlobal] || {};
   const cities = Array.isArray(data.cities) ? data.cities : [];
   const gates = Array.isArray(data.gates) ? data.gates : [];
   const places = [
@@ -177,15 +200,15 @@ self.onmessage=e=>{const m=e.data;if(m.type==='init'){bitset=new Uint8Array(m.bu
   if(Array.isArray(data.seaRouteRuns)) {
     for(let k=0;k+1<data.seaRouteRuns.length;k+=2) {
       const start=Number(data.seaRouteRuns[k])||0, len=Number(data.seaRouteRuns[k+1])||0;
-      for(let i=start,end=Math.min(PK2_WIDTH*PK2_HEIGHT,start+len);i<end;i++) seaRouteMain.add(i);
+      for(let i=start,end=Math.min(MAP_WIDTH*MAP_HEIGHT,start+len);i<end;i++) seaRouteMain.add(i);
     }
   }
 
-  function mainBitOn(bits,index) { return !!bits.length && index>=0 && index<PK2_WIDTH*PK2_HEIGHT && ((bits[index>>3]>>(index&7))&1)!==0; }
+  function mainBitOn(bits,index) { return !!bits.length && index>=0 && index<MAP_WIDTH*MAP_HEIGHT && ((bits[index>>3]>>(index&7))&1)!==0; }
   function isPassableGamePoint(x,y) {
     x=Math.round(Number(x));y=Math.round(Number(y));
-    if(x<0||x>=PK2_WIDTH||y<0||y>=PK2_HEIGHT)return false;
-    const idx=y*PK2_WIDTH+x;
+    if(x<0||x>=MAP_WIDTH||y<0||y>=MAP_HEIGHT)return false;
+    const idx=y*MAP_WIDTH+x;
     return mainBitOn(passableMainBits,idx)||seaRouteMain.has(idx);
   }
   function mapPointObject(x,y) { return {_kind:'point',id:`point:${x},${y}`,name:'地点',center_x:x,center_y:y,level:0,province_names:''}; }
@@ -227,13 +250,13 @@ self.onmessage=e=>{const m=e.data;if(m.type==='init'){bitset=new Uint8Array(m.bu
   function loadState() {
     const base = { showCityNames:true, showGateNames:true, showResourceZones:false, routePoints:[], blockedGates:[], routeGoalSet:false };
     try {
-      const saved = JSON.parse(localStorage.getItem('pk2-mobile-state') || 'null');
+      const saved = JSON.parse(localStorage.getItem(SEASON.stateKey) || 'null');
       return Object.assign(base, saved && typeof saved === 'object' ? saved : {});
     } catch { return base; }
   }
   function saveState() {
     try {
-      localStorage.setItem('pk2-mobile-state', JSON.stringify({
+      localStorage.setItem(SEASON.stateKey, JSON.stringify({
         showCityNames:state.showCityNames, showGateNames:state.showGateNames, showResourceZones:state.showResourceZones,
         routePoints:state.routePoints, blockedGates:state.blockedGates, routeGoalSet:state.routeGoalSet === true
       }));
@@ -255,11 +278,11 @@ self.onmessage=e=>{const m=e.data;if(m.type==='init'){bitset=new Uint8Array(m.bu
   }
 
   function gameToWorld(x,y) {
-    const t = PK2_DISPLAY_TRANSFORM;
+    const t = DISPLAY_TRANSFORM;
     return { x:t.m00*x+t.m01*y+t.tx, y:t.m10*x+t.m11*y+t.ty };
   }
   function worldToGame(x,y) {
-    const t = PK2_DISPLAY_TRANSFORM, dx=x-t.tx, dy=y-t.ty;
+    const t = DISPLAY_TRANSFORM, dx=x-t.tx, dy=y-t.ty;
     return { x:t.im00*dx+t.im01*dy, y:t.im10*dx+t.im11*dy };
   }
   function clientToWorld(cx,cy) {
@@ -279,10 +302,10 @@ self.onmessage=e=>{const m=e.data;if(m.type==='init'){bitset=new Uint8Array(m.bu
   function fitView() {
     const r = refs.canvas.getBoundingClientRect();
     const pad = 18;
-    const scale = Math.min((r.width-pad*2)/PK2_DISPLAY_WIDTH, (r.height-pad*2)/PK2_DISPLAY_HEIGHT);
+    const scale = Math.min((r.width-pad*2)/DISPLAY_WIDTH, (r.height-pad*2)/DISPLAY_HEIGHT);
     view.scale = clamp(scale, MIN_ZOOM, MAX_ZOOM);
-    view.x = (r.width-PK2_DISPLAY_WIDTH*view.scale)/2;
-    view.y = (r.height-PK2_DISPLAY_HEIGHT*view.scale)/2;
+    view.x = (r.width-DISPLAY_WIDTH*view.scale)/2;
+    view.y = (r.height-DISPLAY_HEIGHT*view.scale)/2;
     requestRender();
   }
   function zoomAt(factor,cx,cy) {
@@ -300,8 +323,8 @@ self.onmessage=e=>{const m=e.data;if(m.type==='init'){bitset=new Uint8Array(m.bu
     ctx.fillStyle='#0b1117'; ctx.fillRect(0,0,rect.width,rect.height);
     if(!mapReady)return;
     ctx.save(); ctx.translate(view.x,view.y); ctx.scale(view.scale,view.scale);
-    ctx.drawImage(mapImage,0,0,PK2_DISPLAY_WIDTH,PK2_DISPLAY_HEIGHT);
-    if(state.showResourceZones && zoneReady) ctx.drawImage(zoneImage,0,0,PK2_DISPLAY_WIDTH,PK2_DISPLAY_HEIGHT);
+    ctx.drawImage(mapImage,0,0,DISPLAY_WIDTH,DISPLAY_HEIGHT);
+    if(state.showResourceZones && zoneReady) ctx.drawImage(zoneImage,0,0,DISPLAY_WIDTH,DISPLAY_HEIGHT);
     drawReferenceMarkersAndLabels();
     drawRoutes();
     ctx.restore();
@@ -370,7 +393,7 @@ self.onmessage=e=>{const m=e.data;if(m.type==='init'){bitset=new Uint8Array(m.bu
   }
   function drawRoutePath(path,color,dash) {
     if(!Array.isArray(path)||path.length<2)return;ctx.save();ctx.strokeStyle=color;ctx.lineWidth=Math.max(1.8,3.4/view.scale);ctx.lineJoin='round';ctx.lineCap='round';ctx.setLineDash((dash||[]).map(v=>v/view.scale));ctx.beginPath();
-    for(let i=0;i<path.length;i++){const idx=Number(path[i]),gx=idx%PK2_WIDTH+.5,gy=Math.floor(idx/PK2_WIDTH)+.5,p=gameToWorld(gx,gy);if(i)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y)}ctx.stroke();ctx.restore();
+    for(let i=0;i<path.length;i++){const idx=Number(path[i]),gx=idx%MAP_WIDTH+.5,gy=Math.floor(idx/MAP_WIDTH)+.5,p=gameToWorld(gx,gy);if(i)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y)}ctx.stroke();ctx.restore();
   }
 
   function nearestPlaceAtClient(cx,cy,maxPx=23) {
@@ -385,7 +408,7 @@ self.onmessage=e=>{const m=e.data;if(m.type==='init'){bitset=new Uint8Array(m.bu
   function updateCoordinateFromClient(cx,cy) {
     const g=clientToGame(cx,cy); if(!Number.isFinite(g.x)||!Number.isFinite(g.y))return;
     const x=Math.round(g.x),y=Math.round(g.y);
-    if(x<0||x>=PK2_WIDTH||y<0||y>=PK2_HEIGHT){lastGamePosition=null;refs.gamePosition.textContent='--,--';return;}
+    if(x<0||x>=MAP_WIDTH||y<0||y>=MAP_HEIGHT){lastGamePosition=null;refs.gamePosition.textContent='--,--';return;}
     lastGamePosition=[x,y];refs.gamePosition.textContent=`${x},${y}`;
   }
 
@@ -584,11 +607,11 @@ self.onmessage=e=>{const m=e.data;if(m.type==='init'){bitset=new Uint8Array(m.bu
 
   function initRouteWorker() {
     if(!data.passableLandB64){refs.loadingBadge.textContent='経路データがありません';return;}
-    const url=URL.createObjectURL(new Blob([PK2_ROUTE_WORKER_SOURCE],{type:'text/javascript'}));routeWorker=new Worker(url);
+    const url=URL.createObjectURL(new Blob([ROUTE_WORKER_SOURCE],{type:'text/javascript'}));routeWorker=new Worker(url);
     routeWorker.onmessage=e=>{const m=e.data||{};if(m.type==='ready'){routeWorkerReady=true;refs.loadingBadge.hidden=true;if(pendingAutoRoute){pendingAutoRoute=false;calculateRoute(1);}return;}if(m.type==='result')handleRouteResult(m);};
     routeWorker.onerror=e=>{routeWorkerReady=false;routeBusy=false;refs.loadingBadge.textContent='経路データ初期化エラー';refs.calculateRoute.disabled=false;console.error(e);};
     const bits=decodeBase64Bytes(data.passableLandB64),occupation=buildOccupationBits(bits),stationRuns=new Uint32Array(Array.isArray(data.stationRoadRuns)?data.stationRoadRuns:[]),seaRuns=new Uint32Array(Array.isArray(data.seaRouteRuns)?data.seaRouteRuns:[]);
-    routeWorker.postMessage({type:'init',buffer:bits.buffer,occupationBuffer:occupation.buffer,stationRuns:stationRuns.buffer,seaRuns:seaRuns.buffer},[bits.buffer,occupation.buffer,stationRuns.buffer,seaRuns.buffer]);
+    routeWorker.postMessage({type:'init',width:MAP_WIDTH,height:MAP_HEIGHT,buffer:bits.buffer,occupationBuffer:occupation.buffer,stationRuns:stationRuns.buffer,seaRuns:seaRuns.buffer},[bits.buffer,occupation.buffer,stationRuns.buffer,seaRuns.buffer]);
   }
   function decodeBase64Bytes(text) {const bin=atob(text),out=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);return out;}
   function buildOccupationBits(landBits) {
@@ -597,7 +620,7 @@ self.onmessage=e=>{const m=e.data;if(m.type==='init'){bitset=new Uint8Array(m.bu
     if(runs.length%2)return new Uint8Array(0);
     for(let k=0;k<runs.length;k+=2){
       const start=Number(runs[k]),length=Number(runs[k+1]);
-      if(!Number.isInteger(start)||!Number.isInteger(length)||start<0||length<0||start+length>PK2_WIDTH*PK2_HEIGHT)return new Uint8Array(0);
+      if(!Number.isInteger(start)||!Number.isInteger(length)||start<0||length<0||start+length>MAP_WIDTH*MAP_HEIGHT)return new Uint8Array(0);
       for(let i=start,end=start+length;i<end;i++)result[i>>3]&=~(1<<(i&7));
     }
     return result;
@@ -607,7 +630,7 @@ self.onmessage=e=>{const m=e.data;if(m.type==='init'){bitset=new Uint8Array(m.bu
     routeBusy=true;refs.calculateRoute.disabled=true;refs.calculateRoute.textContent='探索中…';refs.routeResult.innerHTML='<p>経路を探索中…</p>';state.showAlternates=routeCount>1;
     if(routeCount>1)state.routeMode='movement';
     const requestId=++requestSeq;activeRouteRequestId=requestId;
-    routeWorker.postMessage({type:'route',requestId,points:state.routePoints,blockedGateIds:state.blockedGates,gates,facilities:places.map(p=>({xmin:Number(p.xmin),xmax:Number(p.xmax),ymin:Number(p.ymin),ymax:Number(p.ymax)})),routeCount,allowSea:true,maxExpand:3000000});
+    routeWorker.postMessage({type:'route',requestId,points:state.routePoints,blockedGateIds:state.blockedGates,gates,facilities:places.map(p=>({xmin:Number(p.xmin),xmax:Number(p.xmax),ymin:Number(p.ymin),ymax:Number(p.ymax)})),routeCount,allowSea:true});
   }
   function handleRouteResult(m) {
     if(Number(m.requestId||0)!==activeRouteRequestId)return;
@@ -615,7 +638,7 @@ self.onmessage=e=>{const m=e.data;if(m.type==='init'){bitset=new Uint8Array(m.bu
     if(pendingAutoRoute){pendingAutoRoute=false;calculateRoute(1);return;}
     if(m.status!=='ok'){state.routePath=[];state.altPaths=[];state.occupationPaths=[];state.routeResult={status:m.status||'error'};renderRouteResult();requestRender();return;}
     const routes=Array.isArray(m.routes)?m.routes:[],first=routes[0]||{};state.routePath=Array.from(first.path||[]);state.altPaths=routes.slice(1,3).map(r=>Array.from(r.path||[]));
-    const crossed=[];for(const g of gates){const xmin=Number(g.xmin),xmax=Number(g.xmax),ymin=Number(g.ymin),ymax=Number(g.ymax);if(state.routePath.some(idx=>{const x=idx%PK2_WIDTH,y=Math.floor(idx/PK2_WIDTH);return x>=xmin&&x<=xmax&&y>=ymin&&y<=ymax;}))crossed.push(Number(g.id));}
+    const crossed=[];for(const g of gates){const xmin=Number(g.xmin),xmax=Number(g.xmax),ymin=Number(g.ymin),ymax=Number(g.ymax);if(state.routePath.some(idx=>{const x=idx%MAP_WIDTH,y=Math.floor(idx/MAP_WIDTH);return x>=xmin&&x<=xmax&&y>=ymin&&y<=ymax;}))crossed.push(Number(g.id));}
     const occupation=m.occupation||{status:'missing_data'};state.occupationPaths=(occupation.paths||[]).map(p=>Array.from(p));
     if(occupation.status!=='ok')state.routeMode='movement';
     state.routeResult={status:'ok',totalSteps:Number(first.totalSteps||0),seaCells:Number(first.seaCells||0),stationCells:Number(first.stationCells||0),crossedGates:crossed,occupation:{status:occupation.status,totalCaptures:occupation.totalCaptures??null,segment:occupation.segment??null},alternatives:routes.slice(1,3).map(r=>({steps:Number(r.totalSteps||0),seaCells:Number(r.seaCells||0)}))};syncRouteUi();requestRender();
@@ -683,11 +706,18 @@ self.onmessage=e=>{const m=e.data;if(m.type==='init'){bitset=new Uint8Array(m.bu
     window.addEventListener('resize',()=>{resizeCanvas();});document.addEventListener('visibilitychange',()=>{if(!document.hidden)resizeCanvas();});
   }
 
+  function initSeasonUi() {
+    refs.brandTitle.textContent=SEASON.title;refs.canvas.setAttribute('aria-label',`${SEASON.label}マップ`);
+    refs.toggleResource.hidden=!SEASON.zoneImage;if(!SEASON.zoneImage)state.showResourceZones=false;
+    refs.seasonSwitch.innerHTML='';
+    for(const s of Object.values(SEASONS)){const b=document.createElement('button');b.type='button';b.textContent=s.label;b.setAttribute('aria-pressed',String(s.id===SEASON.id));b.addEventListener('click',()=>{if(s.id!==SEASON.id&&typeof window.PK_SWITCH_SEASON==='function')window.PK_SWITCH_SEASON(s.id);});refs.seasonSwitch.appendChild(b);}
+  }
   function initUi() {
+    initSeasonUi();
     refs.toggleCity.classList.toggle('active',state.showCityNames);refs.toggleCity.setAttribute('aria-pressed',String(state.showCityNames));refs.toggleGate.classList.toggle('active',state.showGateNames);refs.toggleGate.setAttribute('aria-pressed',String(state.showGateNames));refs.toggleResource.classList.toggle('active',state.showResourceZones);refs.toggleResource.setAttribute('aria-pressed',String(state.showResourceZones));populateGateList();syncRouteUi();
   }
 
-  mapImage.onload=()=>{mapReady=true;resizeCanvas();fitView();requestRender();};mapImage.onerror=()=>showToast('マップ画像を読み込めませんでした',true);mapImage.src='map.png';
-  zoneImage.onload=()=>{zoneReady=true;requestRender();};zoneImage.src='resource_zones.png';
+  mapImage.onload=()=>{mapReady=true;resizeCanvas();fitView();requestRender();};mapImage.onerror=()=>showToast('マップ画像を読み込めませんでした',true);mapImage.src=SEASON.mapImage;
+  if(SEASON.zoneImage){zoneImage.onload=()=>{zoneReady=true;requestRender();};zoneImage.src=SEASON.zoneImage;}
   bindEvents();initUi();resizeCanvas();initRouteWorker();
 })();

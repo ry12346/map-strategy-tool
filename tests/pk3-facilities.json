@@ -1,0 +1,6546 @@
+{
+ "summary": {
+  "season_cw_sha256": "a333ae9fa77d16e5d023214ac1ad1dcb0659f4401b34a3e5bbbdc6685f570754",
+  "common_cw_sha256": "cd9a7715402f4a1630643e88847cfa23da57409a19cfc56b2ba71fd53dddcf85",
+  "japanese_dictionary_entries": 39084,
+  "facilities": 206,
+  "by_kind_gate_type": {
+   "kind1_gate0": 166,
+   "kind2_gate1": 4,
+   "kind2_gate2": 12,
+   "kind2_gate3": 4,
+   "kind2_gate4": 6,
+   "kind2_gate5": 14
+  },
+  "name_source": {
+   "shared_string": 96,
+   "dictionary": 104,
+   "dictionary_suffix": 6
+  },
+  "non_rectangular": [],
+  "names_with_non_jis_characters": {
+   "209": "屋头関所"
+  },
+  "provinces": {
+   "1": "東予",
+   "2": "中予",
+   "3": "南予",
+   "4": "讃岐",
+   "5": "阿波北",
+   "6": "阿波南",
+   "7": "高幡",
+   "8": "安芸",
+   "9": "嶺北",
+   "10": "浦戸",
+   "11": "他国"
+  }
+ },
+ "facilities": [
+  {
+   "id": 1,
+   "name": "金子城",
+   "internal_name": "金子城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 7,
+   "city_type": "大型城池",
+   "center_x": 592,
+   "center_y": 1284,
+   "xmin": 590,
+   "ymin": 1282,
+   "xmax": 594,
+   "ymax": 1286,
+   "shape_cell_count": 25,
+   "rectangular": true,
+   "map_area_ids": [
+    1
+   ],
+   "map_area_names": [
+    "金子城"
+   ],
+   "province_ids": [
+    1
+   ],
+   "province_names": [
+    "東予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 2,
+   "name": "鷺ノ森城",
+   "internal_name": "鹭之森城",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 7,
+   "city_type": "大型城池",
+   "center_x": 467,
+   "center_y": 1311,
+   "xmin": 465,
+   "ymin": 1309,
+   "xmax": 469,
+   "ymax": 1313,
+   "shape_cell_count": 25,
+   "rectangular": true,
+   "map_area_ids": [
+    2
+   ],
+   "map_area_names": [
+    "鷺ノ森城"
+   ],
+   "province_ids": [
+    1
+   ],
+   "province_names": [
+    "東予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 3,
+   "name": "高峠城",
+   "internal_name": "高峠城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 547,
+   "center_y": 1351,
+   "xmin": 546,
+   "ymin": 1350,
+   "xmax": 549,
+   "ymax": 1353,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    3
+   ],
+   "map_area_names": [
+    "高峠城"
+   ],
+   "province_ids": [
+    1
+   ],
+   "province_names": [
+    "東予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 4,
+   "name": "大除城",
+   "internal_name": "大除城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 7,
+   "city_type": "大型城池",
+   "center_x": 510,
+   "center_y": 1596,
+   "xmin": 508,
+   "ymin": 1594,
+   "xmax": 512,
+   "ymax": 1598,
+   "shape_cell_count": 25,
+   "rectangular": true,
+   "map_area_ids": [
+    4
+   ],
+   "map_area_names": [
+    "大除城"
+   ],
+   "province_ids": [
+    1
+   ],
+   "province_names": [
+    "東予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 5,
+   "name": "小手ヶ滝城",
+   "internal_name": "小手泷城",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 477,
+   "center_y": 1510,
+   "xmin": 476,
+   "ymin": 1509,
+   "xmax": 479,
+   "ymax": 1512,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    5
+   ],
+   "map_area_names": [
+    "小手ヶ滝城"
+   ],
+   "province_ids": [
+    1
+   ],
+   "province_names": [
+    "東予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 6,
+   "name": "荏原城",
+   "internal_name": "荏原城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 387,
+   "center_y": 1499,
+   "xmin": 386,
+   "ymin": 1498,
+   "xmax": 389,
+   "ymax": 1501,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    6
+   ],
+   "map_area_names": [
+    "荏原城"
+   ],
+   "province_ids": [
+    1
+   ],
+   "province_names": [
+    "東予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 7,
+   "name": "岩伽羅城",
+   "internal_name": "岩伽罗城",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 387,
+   "center_y": 1417,
+   "xmin": 386,
+   "ymin": 1416,
+   "xmax": 389,
+   "ymax": 1419,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    7
+   ],
+   "map_area_names": [
+    "岩伽羅城"
+   ],
+   "province_ids": [
+    1
+   ],
+   "province_names": [
+    "東予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 8,
+   "name": "忽那山城",
+   "internal_name": "忽那山城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 267,
+   "center_y": 1418,
+   "xmin": 266,
+   "ymin": 1417,
+   "xmax": 269,
+   "ymax": 1420,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    8
+   ],
+   "map_area_names": [
+    "忽那山城"
+   ],
+   "province_ids": [
+    1
+   ],
+   "province_names": [
+    "東予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 9,
+   "name": "湯築城",
+   "internal_name": "汤筑城",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 8,
+   "city_type": "大型城池",
+   "center_x": 315,
+   "center_y": 1411,
+   "xmin": 313,
+   "ymin": 1409,
+   "xmax": 318,
+   "ymax": 1414,
+   "shape_cell_count": 36,
+   "rectangular": true,
+   "map_area_ids": [
+    9
+   ],
+   "map_area_names": [
+    "湯築城"
+   ],
+   "province_ids": [
+    1
+   ],
+   "province_names": [
+    "東予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 10,
+   "name": "海辺城",
+   "internal_name": "海边城",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 5,
+   "city_type": "中型城池",
+   "center_x": 330,
+   "center_y": 1600,
+   "xmin": 329,
+   "ymin": 1599,
+   "xmax": 332,
+   "ymax": 1602,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    10
+   ],
+   "map_area_names": [
+    "海辺城"
+   ],
+   "province_ids": [
+    1
+   ],
+   "province_names": [
+    "東予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 11,
+   "name": "遠見山城",
+   "internal_name": "远见山城",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 5,
+   "city_type": "中型城池",
+   "center_x": 259,
+   "center_y": 1130,
+   "xmin": 258,
+   "ymin": 1129,
+   "xmax": 261,
+   "ymax": 1132,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    11
+   ],
+   "map_area_names": [
+    "遠見山城"
+   ],
+   "province_ids": [
+    1
+   ],
+   "province_names": [
+    "東予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 12,
+   "name": "生子山城",
+   "internal_name": "生子山城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 5,
+   "city_type": "中型城池",
+   "center_x": 640,
+   "center_y": 1320,
+   "xmin": 639,
+   "ymin": 1319,
+   "xmax": 642,
+   "ymax": 1322,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    12
+   ],
+   "map_area_names": [
+    "生子山城"
+   ],
+   "province_ids": [
+    1
+   ],
+   "province_names": [
+    "東予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 13,
+   "name": "渋柿城",
+   "internal_name": "涩柿城",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 4,
+   "city_type": "小型城池",
+   "center_x": 695,
+   "center_y": 1281,
+   "xmin": 694,
+   "ymin": 1280,
+   "xmax": 697,
+   "ymax": 1283,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    13
+   ],
+   "map_area_names": [
+    "渋柿城"
+   ],
+   "province_ids": [
+    1
+   ],
+   "province_names": [
+    "東予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 14,
+   "name": "松森城",
+   "internal_name": "松森城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 4,
+   "city_type": "小型城池",
+   "center_x": 366,
+   "center_y": 1590,
+   "xmin": 365,
+   "ymin": 1589,
+   "xmax": 368,
+   "ymax": 1592,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    14
+   ],
+   "map_area_names": [
+    "松森城"
+   ],
+   "province_ids": [
+    1
+   ],
+   "province_names": [
+    "東予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 15,
+   "name": "大熊城",
+   "internal_name": "大熊城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 5,
+   "city_type": "中型城池",
+   "center_x": 467,
+   "center_y": 1407,
+   "xmin": 466,
+   "ymin": 1406,
+   "xmax": 469,
+   "ymax": 1409,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    15
+   ],
+   "map_area_names": [
+    "大熊城"
+   ],
+   "province_ids": [
+    1
+   ],
+   "province_names": [
+    "東予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 16,
+   "name": "円山城",
+   "internal_name": "圆山城",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 311,
+   "center_y": 1209,
+   "xmin": 310,
+   "ymin": 1208,
+   "xmax": 313,
+   "ymax": 1211,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    16
+   ],
+   "map_area_names": [
+    "円山城"
+   ],
+   "province_ids": [
+    1
+   ],
+   "province_names": [
+    "東予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 17,
+   "name": "腰折山城",
+   "internal_name": "腰折山城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 5,
+   "city_type": "中型城池",
+   "center_x": 226,
+   "center_y": 1258,
+   "xmin": 225,
+   "ymin": 1257,
+   "xmax": 228,
+   "ymax": 1260,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    17
+   ],
+   "map_area_names": [
+    "腰折山城"
+   ],
+   "province_ids": [
+    1
+   ],
+   "province_names": [
+    "東予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 18,
+   "name": "日高山城",
+   "internal_name": "日高山城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 4,
+   "city_type": "小型城池",
+   "center_x": 279,
+   "center_y": 1274,
+   "xmin": 278,
+   "ymin": 1273,
+   "xmax": 281,
+   "ymax": 1276,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    18
+   ],
+   "map_area_names": [
+    "日高山城"
+   ],
+   "province_ids": [
+    1
+   ],
+   "province_names": [
+    "東予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 19,
+   "name": "国分山城",
+   "internal_name": "国分山城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 5,
+   "city_type": "中型城池",
+   "center_x": 364,
+   "center_y": 1219,
+   "xmin": 363,
+   "ymin": 1218,
+   "xmax": 366,
+   "ymax": 1221,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    19
+   ],
+   "map_area_names": [
+    "国分山城"
+   ],
+   "province_ids": [
+    1
+   ],
+   "province_names": [
+    "東予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 20,
+   "name": "鷹森城",
+   "internal_name": "鹰森城",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 4,
+   "city_type": "小型城池",
+   "center_x": 617,
+   "center_y": 1630,
+   "xmin": 616,
+   "ymin": 1629,
+   "xmax": 619,
+   "ymax": 1632,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    20
+   ],
+   "map_area_names": [
+    "鷹森城"
+   ],
+   "province_ids": [
+    1
+   ],
+   "province_names": [
+    "東予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 21,
+   "name": "曾根城",
+   "internal_name": "曾根城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 7,
+   "city_type": "大型城池",
+   "center_x": 416,
+   "center_y": 1726,
+   "xmin": 414,
+   "ymin": 1724,
+   "xmax": 418,
+   "ymax": 1728,
+   "shape_cell_count": 25,
+   "rectangular": true,
+   "map_area_ids": [
+    21
+   ],
+   "map_area_names": [
+    "曾根城"
+   ],
+   "province_ids": [
+    2
+   ],
+   "province_names": [
+    "中予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 22,
+   "name": "大洲城",
+   "internal_name": "大洲城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 7,
+   "city_type": "大型城池",
+   "center_x": 374,
+   "center_y": 1789,
+   "xmin": 372,
+   "ymin": 1787,
+   "xmax": 376,
+   "ymax": 1791,
+   "shape_cell_count": 25,
+   "rectangular": true,
+   "map_area_ids": [
+    22
+   ],
+   "map_area_names": [
+    "大洲城"
+   ],
+   "province_ids": [
+    2
+   ],
+   "province_names": [
+    "中予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 23,
+   "name": "祖母井城",
+   "internal_name": "祖母井城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 340,
+   "center_y": 1720,
+   "xmin": 339,
+   "ymin": 1719,
+   "xmax": 342,
+   "ymax": 1722,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    23
+   ],
+   "map_area_names": [
+    "祖母井城"
+   ],
+   "province_ids": [
+    2
+   ],
+   "province_names": [
+    "中予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 24,
+   "name": "萩森城",
+   "internal_name": "萩森城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 324,
+   "center_y": 1832,
+   "xmin": 323,
+   "ymin": 1831,
+   "xmax": 326,
+   "ymax": 1834,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    24
+   ],
+   "map_area_names": [
+    "萩森城"
+   ],
+   "province_ids": [
+    2
+   ],
+   "province_names": [
+    "中予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 25,
+   "name": "黒瀬城",
+   "internal_name": "黑濑城",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 8,
+   "city_type": "大型城池",
+   "center_x": 446,
+   "center_y": 1944,
+   "xmin": 444,
+   "ymin": 1942,
+   "xmax": 449,
+   "ymax": 1947,
+   "shape_cell_count": 36,
+   "rectangular": true,
+   "map_area_ids": [
+    25
+   ],
+   "map_area_names": [
+    "黒瀬城"
+   ],
+   "province_ids": [
+    2
+   ],
+   "province_names": [
+    "中予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 26,
+   "name": "三滝城",
+   "internal_name": "三滝城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 5,
+   "city_type": "中型城池",
+   "center_x": 615,
+   "center_y": 1882,
+   "xmin": 614,
+   "ymin": 1881,
+   "xmax": 617,
+   "ymax": 1884,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    26
+   ],
+   "map_area_names": [
+    "三滝城"
+   ],
+   "province_ids": [
+    2
+   ],
+   "province_names": [
+    "中予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 27,
+   "name": "板島城",
+   "internal_name": "板岛城",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 568,
+   "center_y": 2065,
+   "xmin": 567,
+   "ymin": 2064,
+   "xmax": 570,
+   "ymax": 2067,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    27
+   ],
+   "map_area_names": [
+    "板島城"
+   ],
+   "province_ids": [
+    2
+   ],
+   "province_names": [
+    "中予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 28,
+   "name": "河後森城",
+   "internal_name": "河后森城",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 675,
+   "center_y": 2093,
+   "xmin": 674,
+   "ymin": 2092,
+   "xmax": 677,
+   "ymax": 2095,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    28
+   ],
+   "map_area_names": [
+    "河後森城"
+   ],
+   "province_ids": [
+    2
+   ],
+   "province_names": [
+    "中予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 29,
+   "name": "天ヶ森城",
+   "internal_name": "天森城",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 5,
+   "city_type": "中型城池",
+   "center_x": 617,
+   "center_y": 2204,
+   "xmin": 616,
+   "ymin": 2203,
+   "xmax": 619,
+   "ymax": 2206,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    29
+   ],
+   "map_area_names": [
+    "天ヶ森城"
+   ],
+   "province_ids": [
+    2
+   ],
+   "province_names": [
+    "中予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 30,
+   "name": "居倍野城",
+   "internal_name": "居倍野城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 5,
+   "city_type": "中型城池",
+   "center_x": 541,
+   "center_y": 1710,
+   "xmin": 540,
+   "ymin": 1709,
+   "xmax": 543,
+   "ymax": 1712,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    30
+   ],
+   "map_area_names": [
+    "居倍野城"
+   ],
+   "province_ids": [
+    2
+   ],
+   "province_names": [
+    "中予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 31,
+   "name": "松岡城",
+   "internal_name": "松冈城",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 4,
+   "city_type": "小型城池",
+   "center_x": 667,
+   "center_y": 1720,
+   "xmin": 666,
+   "ymin": 1719,
+   "xmax": 669,
+   "ymax": 1722,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    31
+   ],
+   "map_area_names": [
+    "松岡城"
+   ],
+   "province_ids": [
+    2
+   ],
+   "province_names": [
+    "中予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 32,
+   "name": "白木城",
+   "internal_name": "白木城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 5,
+   "city_type": "中型城池",
+   "center_x": 516,
+   "center_y": 1909,
+   "xmin": 515,
+   "ymin": 1908,
+   "xmax": 518,
+   "ymax": 1911,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    32
+   ],
+   "map_area_names": [
+    "白木城"
+   ],
+   "province_ids": [
+    2
+   ],
+   "province_names": [
+    "中予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 33,
+   "name": "松の窪城",
+   "internal_name": "松洼城",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 4,
+   "city_type": "小型城池",
+   "center_x": 525,
+   "center_y": 1809,
+   "xmin": 524,
+   "ymin": 1808,
+   "xmax": 527,
+   "ymax": 1811,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    33
+   ],
+   "map_area_names": [
+    "松の窪城"
+   ],
+   "province_ids": [
+    2
+   ],
+   "province_names": [
+    "中予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 34,
+   "name": "勝山城",
+   "internal_name": "胜山城",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 677,
+   "center_y": 1980,
+   "xmin": 676,
+   "ymin": 1979,
+   "xmax": 679,
+   "ymax": 1982,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    34
+   ],
+   "map_area_names": [
+    "勝山城"
+   ],
+   "province_ids": [
+    2
+   ],
+   "province_names": [
+    "中予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 35,
+   "name": "丸岡城",
+   "internal_name": "丸冈城",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 5,
+   "city_type": "中型城池",
+   "center_x": 248,
+   "center_y": 1802,
+   "xmin": 247,
+   "ymin": 1801,
+   "xmax": 250,
+   "ymax": 1804,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    35
+   ],
+   "map_area_names": [
+    "丸岡城"
+   ],
+   "province_ids": [
+    2
+   ],
+   "province_names": [
+    "中予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 36,
+   "name": "立花城",
+   "internal_name": "立花城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 4,
+   "city_type": "小型城池",
+   "center_x": 471,
+   "center_y": 1645,
+   "xmin": 470,
+   "ymin": 1644,
+   "xmax": 473,
+   "ymax": 1647,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    36
+   ],
+   "map_area_names": [
+    "立花城"
+   ],
+   "province_ids": [
+    2
+   ],
+   "province_names": [
+    "中予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 37,
+   "name": "大成城",
+   "internal_name": "大成城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 5,
+   "city_type": "中型城池",
+   "center_x": 691,
+   "center_y": 1791,
+   "xmin": 690,
+   "ymin": 1790,
+   "xmax": 693,
+   "ymax": 1793,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    37
+   ],
+   "map_area_names": [
+    "大成城"
+   ],
+   "province_ids": [
+    2
+   ],
+   "province_names": [
+    "中予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 38,
+   "name": "猿越城",
+   "internal_name": "猿越城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 4,
+   "city_type": "小型城池",
+   "center_x": 809,
+   "center_y": 2359,
+   "xmin": 808,
+   "ymin": 2358,
+   "xmax": 811,
+   "ymax": 2361,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    38
+   ],
+   "map_area_names": [
+    "猿越城"
+   ],
+   "province_ids": [
+    2
+   ],
+   "province_names": [
+    "中予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 39,
+   "name": "大森城",
+   "internal_name": "大森城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 7,
+   "city_type": "大型城池",
+   "center_x": 577,
+   "center_y": 2018,
+   "xmin": 575,
+   "ymin": 2016,
+   "xmax": 579,
+   "ymax": 2020,
+   "shape_cell_count": 25,
+   "rectangular": true,
+   "map_area_ids": [
+    39
+   ],
+   "map_area_names": [
+    "大森城"
+   ],
+   "province_ids": [
+    2
+   ],
+   "province_names": [
+    "中予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 40,
+   "name": "常盤城",
+   "internal_name": "常磐城",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 767,
+   "center_y": 2373,
+   "xmin": 766,
+   "ymin": 2372,
+   "xmax": 769,
+   "ymax": 2375,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    40
+   ],
+   "map_area_names": [
+    "常盤城"
+   ],
+   "province_ids": [
+    2
+   ],
+   "province_names": [
+    "中予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 41,
+   "name": "窪川城",
+   "internal_name": "洼川城",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 7,
+   "city_type": "大型城池",
+   "center_x": 997,
+   "center_y": 2100,
+   "xmin": 995,
+   "ymin": 2098,
+   "xmax": 999,
+   "ymax": 2102,
+   "shape_cell_count": 25,
+   "rectangular": true,
+   "map_area_ids": [
+    41
+   ],
+   "map_area_names": [
+    "窪川城"
+   ],
+   "province_ids": [
+    3
+   ],
+   "province_names": [
+    "南予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 42,
+   "name": "本在家城",
+   "internal_name": "本在家城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 958,
+   "center_y": 2038,
+   "xmin": 957,
+   "ymin": 2037,
+   "xmax": 960,
+   "ymax": 2040,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    42
+   ],
+   "map_area_names": [
+    "本在家城"
+   ],
+   "province_ids": [
+    3
+   ],
+   "province_names": [
+    "南予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 43,
+   "name": "宿毛城",
+   "internal_name": "宿毛城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 7,
+   "city_type": "大型城池",
+   "center_x": 884,
+   "center_y": 2393,
+   "xmin": 882,
+   "ymin": 2391,
+   "xmax": 886,
+   "ymax": 2395,
+   "shape_cell_count": 25,
+   "rectangular": true,
+   "map_area_ids": [
+    43
+   ],
+   "map_area_names": [
+    "宿毛城"
+   ],
+   "province_ids": [
+    3
+   ],
+   "province_names": [
+    "南予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 44,
+   "name": "添ノ川城",
+   "internal_name": "添川城",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 938,
+   "center_y": 2488,
+   "xmin": 937,
+   "ymin": 2487,
+   "xmax": 940,
+   "ymax": 2490,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    44
+   ],
+   "map_area_names": [
+    "添ノ川城"
+   ],
+   "province_ids": [
+    3
+   ],
+   "province_names": [
+    "南予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 45,
+   "name": "加久見城",
+   "internal_name": "加久见城",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 5,
+   "city_type": "中型城池",
+   "center_x": 1128,
+   "center_y": 2539,
+   "xmin": 1127,
+   "ymin": 2538,
+   "xmax": 1130,
+   "ymax": 2541,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    45
+   ],
+   "map_area_names": [
+    "加久見城"
+   ],
+   "province_ids": [
+    3
+   ],
+   "province_names": [
+    "南予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 46,
+   "name": "中村御所",
+   "internal_name": "中村御所",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 8,
+   "city_type": "大型城池",
+   "center_x": 996,
+   "center_y": 2327,
+   "xmin": 994,
+   "ymin": 2325,
+   "xmax": 999,
+   "ymax": 2330,
+   "shape_cell_count": 36,
+   "rectangular": true,
+   "map_area_ids": [
+    46
+   ],
+   "map_area_names": [
+    "中村御所"
+   ],
+   "province_ids": [
+    3
+   ],
+   "province_names": [
+    "南予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 47,
+   "name": "佐賀城",
+   "internal_name": "佐贺城",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 7,
+   "city_type": "大型城池",
+   "center_x": 1055,
+   "center_y": 2217,
+   "xmin": 1053,
+   "ymin": 2215,
+   "xmax": 1057,
+   "ymax": 2219,
+   "shape_cell_count": 25,
+   "rectangular": true,
+   "map_area_ids": [
+    47
+   ],
+   "map_area_names": [
+    "佐賀城"
+   ],
+   "province_ids": [
+    3
+   ],
+   "province_names": [
+    "南予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 48,
+   "name": "柚ノ木城",
+   "internal_name": "柚木城",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 5,
+   "city_type": "中型城池",
+   "center_x": 984,
+   "center_y": 2428,
+   "xmin": 983,
+   "ymin": 2427,
+   "xmax": 986,
+   "ymax": 2430,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    48
+   ],
+   "map_area_names": [
+    "柚ノ木城"
+   ],
+   "province_ids": [
+    3
+   ],
+   "province_names": [
+    "南予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 49,
+   "name": "森沢城",
+   "internal_name": "森泽城",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 989,
+   "center_y": 2361,
+   "xmin": 988,
+   "ymin": 2360,
+   "xmax": 991,
+   "ymax": 2363,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    49
+   ],
+   "map_area_names": [
+    "森沢城"
+   ],
+   "province_ids": [
+    3
+   ],
+   "province_names": [
+    "南予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 50,
+   "name": "鶴ヶ城",
+   "internal_name": "鹤城",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 5,
+   "city_type": "中型城池",
+   "center_x": 914,
+   "center_y": 2359,
+   "xmin": 913,
+   "ymin": 2358,
+   "xmax": 916,
+   "ymax": 2361,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    50
+   ],
+   "map_area_names": [
+    "鶴ヶ城"
+   ],
+   "province_ids": [
+    3
+   ],
+   "province_names": [
+    "南予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 51,
+   "name": "四手城",
+   "internal_name": "四手城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 812,
+   "center_y": 2070,
+   "xmin": 811,
+   "ymin": 2069,
+   "xmax": 814,
+   "ymax": 2072,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    51
+   ],
+   "map_area_names": [
+    "四手城"
+   ],
+   "province_ids": [
+    3
+   ],
+   "province_names": [
+    "南予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 52,
+   "name": "辰巳城",
+   "internal_name": "辰巳城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 777,
+   "center_y": 2163,
+   "xmin": 776,
+   "ymin": 2162,
+   "xmax": 779,
+   "ymax": 2165,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    52
+   ],
+   "map_area_names": [
+    "辰巳城"
+   ],
+   "province_ids": [
+    3
+   ],
+   "province_names": [
+    "南予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 53,
+   "name": "西土佐玖木要害",
+   "internal_name": "西土佐玖木要害",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 6,
+   "city_type": "小型城池",
+   "center_x": 809,
+   "center_y": 2234,
+   "xmin": 808,
+   "ymin": 2233,
+   "xmax": 811,
+   "ymax": 2236,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    53
+   ],
+   "map_area_names": [
+    "西土佐玖木要害"
+   ],
+   "province_ids": [
+    3
+   ],
+   "province_names": [
+    "南予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 54,
+   "name": "入野要害",
+   "internal_name": "入野要害",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 5,
+   "city_type": "中型城池",
+   "center_x": 1021,
+   "center_y": 2293,
+   "xmin": 1020,
+   "ymin": 2292,
+   "xmax": 1023,
+   "ymax": 2295,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    54
+   ],
+   "map_area_names": [
+    "入野要害"
+   ],
+   "province_ids": [
+    3
+   ],
+   "province_names": [
+    "南予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 55,
+   "name": "熊野要害",
+   "internal_name": "熊野要害",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 5,
+   "city_type": "中型城池",
+   "center_x": 952,
+   "center_y": 2237,
+   "xmin": 951,
+   "ymin": 2236,
+   "xmax": 954,
+   "ymax": 2239,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    55
+   ],
+   "map_area_names": [
+    "熊野要害"
+   ],
+   "province_ids": [
+    3
+   ],
+   "province_names": [
+    "南予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 56,
+   "name": "上宮要害",
+   "internal_name": "上宫要害",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 5,
+   "city_type": "中型城池",
+   "center_x": 944,
+   "center_y": 2118,
+   "xmin": 943,
+   "ymin": 2117,
+   "xmax": 946,
+   "ymax": 2120,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    56
+   ],
+   "map_area_names": [
+    "上宮要害"
+   ],
+   "province_ids": [
+    3
+   ],
+   "province_names": [
+    "南予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 57,
+   "name": "藤之川要害",
+   "internal_name": "藤之川要害",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 4,
+   "city_type": "小型城池",
+   "center_x": 819,
+   "center_y": 2149,
+   "xmin": 818,
+   "ymin": 2148,
+   "xmax": 821,
+   "ymax": 2151,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    57
+   ],
+   "map_area_names": [
+    "藤之川要害"
+   ],
+   "province_ids": [
+    3
+   ],
+   "province_names": [
+    "南予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 58,
+   "name": "江師要害",
+   "internal_name": "江师要害",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 4,
+   "city_type": "小型城池",
+   "center_x": 873,
+   "center_y": 2085,
+   "xmin": 872,
+   "ymin": 2084,
+   "xmax": 875,
+   "ymax": 2087,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    58
+   ],
+   "map_area_names": [
+    "江師要害"
+   ],
+   "province_ids": [
+    3
+   ],
+   "province_names": [
+    "南予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 59,
+   "name": "宗呂川要害",
+   "internal_name": "宗吕川要害",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 4,
+   "city_type": "小型城池",
+   "center_x": 1043,
+   "center_y": 2544,
+   "xmin": 1042,
+   "ymin": 2543,
+   "xmax": 1045,
+   "ymax": 2546,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    59
+   ],
+   "map_area_names": [
+    "宗呂川要害"
+   ],
+   "province_ids": [
+    3
+   ],
+   "province_names": [
+    "南予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 60,
+   "name": "打井川要害",
+   "internal_name": "打井川要害",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 4,
+   "city_type": "小型城池",
+   "center_x": 991,
+   "center_y": 2170,
+   "xmin": 990,
+   "ymin": 2169,
+   "xmax": 993,
+   "ymax": 2172,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    60
+   ],
+   "map_area_names": [
+    "打井川要害"
+   ],
+   "province_ids": [
+    3
+   ],
+   "province_names": [
+    "南予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 61,
+   "name": "川之江城",
+   "internal_name": "川江城",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 7,
+   "city_type": "大型城池",
+   "center_x": 775,
+   "center_y": 1214,
+   "xmin": 773,
+   "ymin": 1212,
+   "xmax": 777,
+   "ymax": 1216,
+   "shape_cell_count": 25,
+   "rectangular": true,
+   "map_area_ids": [
+    61
+   ],
+   "map_area_names": [
+    "川之江城"
+   ],
+   "province_ids": [
+    4
+   ],
+   "province_names": [
+    "讃岐"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 62,
+   "name": "白地城",
+   "internal_name": "白地城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 7,
+   "city_type": "大型城池",
+   "center_x": 893,
+   "center_y": 1207,
+   "xmin": 891,
+   "ymin": 1205,
+   "xmax": 895,
+   "ymax": 1209,
+   "shape_cell_count": 25,
+   "rectangular": true,
+   "map_area_ids": [
+    62
+   ],
+   "map_area_names": [
+    "白地城"
+   ],
+   "province_ids": [
+    4
+   ],
+   "province_names": [
+    "讃岐"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 63,
+   "name": "天霧城",
+   "internal_name": "天雾城",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 7,
+   "city_type": "大型城池",
+   "center_x": 731,
+   "center_y": 968,
+   "xmin": 729,
+   "ymin": 966,
+   "xmax": 733,
+   "ymax": 970,
+   "shape_cell_count": 25,
+   "rectangular": true,
+   "map_area_ids": [
+    63
+   ],
+   "map_area_names": [
+    "天霧城"
+   ],
+   "province_ids": [
+    4
+   ],
+   "province_names": [
+    "讃岐"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 64,
+   "name": "芝生城",
+   "internal_name": "芝生城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 1013,
+   "center_y": 1160,
+   "xmin": 1012,
+   "ymin": 1159,
+   "xmax": 1015,
+   "ymax": 1162,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    64
+   ],
+   "map_area_names": [
+    "芝生城"
+   ],
+   "province_ids": [
+    4
+   ],
+   "province_names": [
+    "讃岐"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 65,
+   "name": "十河城",
+   "internal_name": "十河城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 8,
+   "city_type": "大型城池",
+   "center_x": 972,
+   "center_y": 924,
+   "xmin": 970,
+   "ymin": 922,
+   "xmax": 975,
+   "ymax": 927,
+   "shape_cell_count": 36,
+   "rectangular": true,
+   "map_area_ids": [
+    65
+   ],
+   "map_area_names": [
+    "十河城"
+   ],
+   "province_ids": [
+    4
+   ],
+   "province_names": [
+    "讃岐"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 66,
+   "name": "羽床城",
+   "internal_name": "羽床城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 854,
+   "center_y": 966,
+   "xmin": 853,
+   "ymin": 965,
+   "xmax": 856,
+   "ymax": 968,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    66
+   ],
+   "map_area_names": [
+    "羽床城"
+   ],
+   "province_ids": [
+    4
+   ],
+   "province_names": [
+    "讃岐"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 67,
+   "name": "勝賀城",
+   "internal_name": "胜贺城",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 828,
+   "center_y": 846,
+   "xmin": 827,
+   "ymin": 845,
+   "xmax": 830,
+   "ymax": 848,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    67
+   ],
+   "map_area_names": [
+    "勝賀城"
+   ],
+   "province_ids": [
+    4
+   ],
+   "province_names": [
+    "讃岐"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 68,
+   "name": "藤目城",
+   "internal_name": "藤目城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 5,
+   "city_type": "中型城池",
+   "center_x": 798,
+   "center_y": 1126,
+   "xmin": 797,
+   "ymin": 1125,
+   "xmax": 800,
+   "ymax": 1128,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    68
+   ],
+   "map_area_names": [
+    "藤目城"
+   ],
+   "province_ids": [
+    4
+   ],
+   "province_names": [
+    "讃岐"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 69,
+   "name": "八石城",
+   "internal_name": "八石城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 4,
+   "city_type": "小型城池",
+   "center_x": 974,
+   "center_y": 1224,
+   "xmin": 973,
+   "ymin": 1223,
+   "xmax": 976,
+   "ymax": 1226,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    69
+   ],
+   "map_area_names": [
+    "八石城"
+   ],
+   "province_ids": [
+    4
+   ],
+   "province_names": [
+    "讃岐"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 70,
+   "name": "神田城",
+   "internal_name": "神田城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 5,
+   "city_type": "中型城池",
+   "center_x": 814,
+   "center_y": 1070,
+   "xmin": 813,
+   "ymin": 1069,
+   "xmax": 816,
+   "ymax": 1072,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    70
+   ],
+   "map_area_names": [
+    "神田城"
+   ],
+   "province_ids": [
+    4
+   ],
+   "province_names": [
+    "讃岐"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 71,
+   "name": "関城",
+   "internal_name": "关城",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 4,
+   "city_type": "小型城池",
+   "center_x": 956,
+   "center_y": 987,
+   "xmin": 955,
+   "ymin": 986,
+   "xmax": 958,
+   "ymax": 989,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    71
+   ],
+   "map_area_names": [
+    "関城"
+   ],
+   "province_ids": [
+    4
+   ],
+   "province_names": [
+    "讃岐"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 72,
+   "name": "田井城",
+   "internal_name": "田井城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 5,
+   "city_type": "中型城池",
+   "center_x": 931,
+   "center_y": 839,
+   "xmin": 930,
+   "ymin": 838,
+   "xmax": 933,
+   "ymax": 841,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    72
+   ],
+   "map_area_names": [
+    "田井城"
+   ],
+   "province_ids": [
+    4
+   ],
+   "province_names": [
+    "讃岐"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 73,
+   "name": "聖通寺城",
+   "internal_name": "圣通寺城",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 5,
+   "city_type": "中型城池",
+   "center_x": 744,
+   "center_y": 884,
+   "xmin": 743,
+   "ymin": 883,
+   "xmax": 746,
+   "ymax": 886,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    73
+   ],
+   "map_area_names": [
+    "聖通寺城"
+   ],
+   "province_ids": [
+    4
+   ],
+   "province_names": [
+    "讃岐"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 74,
+   "name": "天神山城",
+   "internal_name": "天神山城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 692,
+   "center_y": 1002,
+   "xmin": 691,
+   "ymin": 1001,
+   "xmax": 694,
+   "ymax": 1004,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    74
+   ],
+   "map_area_names": [
+    "天神山城"
+   ],
+   "province_ids": [
+    4
+   ],
+   "province_names": [
+    "讃岐"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 75,
+   "name": "正法寺山城",
+   "internal_name": "正法寺山城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 773,
+   "center_y": 1275,
+   "xmin": 772,
+   "ymin": 1274,
+   "xmax": 775,
+   "ymax": 1277,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    75
+   ],
+   "map_area_names": [
+    "正法寺山城"
+   ],
+   "province_ids": [
+    4
+   ],
+   "province_names": [
+    "讃岐"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 76,
+   "name": "照井城",
+   "internal_name": "照井城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 5,
+   "city_type": "中型城池",
+   "center_x": 854,
+   "center_y": 1038,
+   "xmin": 853,
+   "ymin": 1037,
+   "xmax": 856,
+   "ymax": 1040,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    76
+   ],
+   "map_area_names": [
+    "照井城"
+   ],
+   "province_ids": [
+    4
+   ],
+   "province_names": [
+    "讃岐"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 77,
+   "name": "城守山城",
+   "internal_name": "城守山城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 4,
+   "city_type": "小型城池",
+   "center_x": 1104,
+   "center_y": 942,
+   "xmin": 1103,
+   "ymin": 941,
+   "xmax": 1106,
+   "ymax": 944,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    77
+   ],
+   "map_area_names": [
+    "城守山城"
+   ],
+   "province_ids": [
+    4
+   ],
+   "province_names": [
+    "讃岐"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 78,
+   "name": "東山城",
+   "internal_name": "东山城",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 938,
+   "center_y": 1169,
+   "xmin": 937,
+   "ymin": 1168,
+   "xmax": 940,
+   "ymax": 1171,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    78
+   ],
+   "map_area_names": [
+    "東山城"
+   ],
+   "province_ids": [
+    4
+   ],
+   "province_names": [
+    "讃岐"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 79,
+   "name": "鹿角城",
+   "internal_name": "鹿角城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 5,
+   "city_type": "中型城池",
+   "center_x": 890,
+   "center_y": 888,
+   "xmin": 889,
+   "ymin": 887,
+   "xmax": 892,
+   "ymax": 890,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    79
+   ],
+   "map_area_names": [
+    "鹿角城"
+   ],
+   "province_ids": [
+    4
+   ],
+   "province_names": [
+    "讃岐"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 80,
+   "name": "馬立川要害",
+   "internal_name": "马立川要害",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 4,
+   "city_type": "小型城池",
+   "center_x": 868,
+   "center_y": 1310,
+   "xmin": 867,
+   "ymin": 1309,
+   "xmax": 870,
+   "ymax": 1312,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    80
+   ],
+   "map_area_names": [
+    "馬立川要害"
+   ],
+   "province_ids": [
+    4
+   ],
+   "province_names": [
+    "讃岐"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 81,
+   "name": "勝瑞城",
+   "internal_name": "胜瑞城",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 8,
+   "city_type": "大型城池",
+   "center_x": 1350,
+   "center_y": 1058,
+   "xmin": 1348,
+   "ymin": 1056,
+   "xmax": 1353,
+   "ymax": 1061,
+   "shape_cell_count": 36,
+   "rectangular": true,
+   "map_area_ids": [
+    81
+   ],
+   "map_area_names": [
+    "勝瑞城"
+   ],
+   "province_ids": [
+    5
+   ],
+   "province_names": [
+    "阿波北"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 82,
+   "name": "伊沢城",
+   "internal_name": "伊泽城",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 7,
+   "city_type": "大型城池",
+   "center_x": 1186,
+   "center_y": 1114,
+   "xmin": 1184,
+   "ymin": 1112,
+   "xmax": 1188,
+   "ymax": 1116,
+   "shape_cell_count": 25,
+   "rectangular": true,
+   "map_area_ids": [
+    82
+   ],
+   "map_area_names": [
+    "伊沢城"
+   ],
+   "province_ids": [
+    5
+   ],
+   "province_names": [
+    "阿波北"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 83,
+   "name": "森遠城",
+   "internal_name": "森远城",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 1258,
+   "center_y": 1305,
+   "xmin": 1257,
+   "ymin": 1304,
+   "xmax": 1260,
+   "ymax": 1307,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    83
+   ],
+   "map_area_names": [
+    "森遠城"
+   ],
+   "province_ids": [
+    5
+   ],
+   "province_names": [
+    "阿波北"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 84,
+   "name": "岩倉城",
+   "internal_name": "岩仓城",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 1113,
+   "center_y": 1131,
+   "xmin": 1112,
+   "ymin": 1130,
+   "xmax": 1115,
+   "ymax": 1133,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    84
+   ],
+   "map_area_names": [
+    "岩倉城"
+   ],
+   "province_ids": [
+    5
+   ],
+   "province_names": [
+    "阿波北"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 85,
+   "name": "引田城",
+   "internal_name": "引田城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 7,
+   "city_type": "大型城池",
+   "center_x": 1188,
+   "center_y": 960,
+   "xmin": 1186,
+   "ymin": 958,
+   "xmax": 1190,
+   "ymax": 962,
+   "shape_cell_count": 25,
+   "rectangular": true,
+   "map_area_ids": [
+    85
+   ],
+   "map_area_names": [
+    "引田城"
+   ],
+   "province_ids": [
+    5
+   ],
+   "province_names": [
+    "阿波北"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 86,
+   "name": "七条城",
+   "internal_name": "七条城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 1282,
+   "center_y": 1080,
+   "xmin": 1281,
+   "ymin": 1079,
+   "xmax": 1284,
+   "ymax": 1082,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    86
+   ],
+   "map_area_names": [
+    "七条城"
+   ],
+   "province_ids": [
+    5
+   ],
+   "province_names": [
+    "阿波北"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 87,
+   "name": "上桜城",
+   "internal_name": "上樱城",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 1262,
+   "center_y": 1156,
+   "xmin": 1261,
+   "ymin": 1155,
+   "xmax": 1264,
+   "ymax": 1158,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    87
+   ],
+   "map_area_names": [
+    "上桜城"
+   ],
+   "province_ids": [
+    5
+   ],
+   "province_names": [
+    "阿波北"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 88,
+   "name": "撫養城",
+   "internal_name": "抚养城",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 1378,
+   "center_y": 1005,
+   "xmin": 1377,
+   "ymin": 1004,
+   "xmax": 1380,
+   "ymax": 1007,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    88
+   ],
+   "map_area_names": [
+    "撫養城"
+   ],
+   "province_ids": [
+    5
+   ],
+   "province_names": [
+    "阿波北"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 89,
+   "name": "家賀城",
+   "internal_name": "家贺城",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 5,
+   "city_type": "中型城池",
+   "center_x": 1143,
+   "center_y": 1219,
+   "xmin": 1142,
+   "ymin": 1218,
+   "xmax": 1145,
+   "ymax": 1221,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    89
+   ],
+   "map_area_names": [
+    "家賀城"
+   ],
+   "province_ids": [
+    5
+   ],
+   "province_names": [
+    "阿波北"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 90,
+   "name": "井上城",
+   "internal_name": "井上城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 5,
+   "city_type": "中型城池",
+   "center_x": 1200,
+   "center_y": 1164,
+   "xmin": 1199,
+   "ymin": 1163,
+   "xmax": 1202,
+   "ymax": 1166,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    90
+   ],
+   "map_area_names": [
+    "井上城"
+   ],
+   "province_ids": [
+    5
+   ],
+   "province_names": [
+    "阿波北"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 91,
+   "name": "轟城",
+   "internal_name": "轰城",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 5,
+   "city_type": "中型城池",
+   "center_x": 1323,
+   "center_y": 1126,
+   "xmin": 1322,
+   "ymin": 1125,
+   "xmax": 1325,
+   "ymax": 1128,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    91
+   ],
+   "map_area_names": [
+    "轟城"
+   ],
+   "province_ids": [
+    5
+   ],
+   "province_names": [
+    "阿波北"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 92,
+   "name": "犬墓城",
+   "internal_name": "犬墓城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 4,
+   "city_type": "小型城池",
+   "center_x": 1174,
+   "center_y": 1071,
+   "xmin": 1173,
+   "ymin": 1070,
+   "xmax": 1176,
+   "ymax": 1073,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    92
+   ],
+   "map_area_names": [
+    "犬墓城"
+   ],
+   "province_ids": [
+    5
+   ],
+   "province_names": [
+    "阿波北"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 93,
+   "name": "伊月城",
+   "internal_name": "伊月城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 5,
+   "city_type": "中型城池",
+   "center_x": 1241,
+   "center_y": 1100,
+   "xmin": 1240,
+   "ymin": 1099,
+   "xmax": 1243,
+   "ymax": 1102,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    93
+   ],
+   "map_area_names": [
+    "伊月城"
+   ],
+   "province_ids": [
+    5
+   ],
+   "province_names": [
+    "阿波北"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 94,
+   "name": "重清城",
+   "internal_name": "重清城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 5,
+   "city_type": "中型城池",
+   "center_x": 1063,
+   "center_y": 1149,
+   "xmin": 1062,
+   "ymin": 1148,
+   "xmax": 1065,
+   "ymax": 1151,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    94
+   ],
+   "map_area_names": [
+    "重清城"
+   ],
+   "province_ids": [
+    5
+   ],
+   "province_names": [
+    "阿波北"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 95,
+   "name": "一宮城",
+   "internal_name": "一宫城",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 7,
+   "city_type": "大型城池",
+   "center_x": 1376,
+   "center_y": 1167,
+   "xmin": 1374,
+   "ymin": 1165,
+   "xmax": 1378,
+   "ymax": 1169,
+   "shape_cell_count": 25,
+   "rectangular": true,
+   "map_area_ids": [
+    95
+   ],
+   "map_area_names": [
+    "一宮城"
+   ],
+   "province_ids": [
+    5
+   ],
+   "province_names": [
+    "阿波北"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 96,
+   "name": "夷山城",
+   "internal_name": "夷山城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 1413,
+   "center_y": 1151,
+   "xmin": 1412,
+   "ymin": 1150,
+   "xmax": 1415,
+   "ymax": 1153,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    96
+   ],
+   "map_area_names": [
+    "夷山城"
+   ],
+   "province_ids": [
+    5
+   ],
+   "province_names": [
+    "阿波北"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 97,
+   "name": "鮎喰川要害",
+   "internal_name": "鲇喰川要害",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 4,
+   "city_type": "小型城池",
+   "center_x": 1338,
+   "center_y": 1245,
+   "xmin": 1337,
+   "ymin": 1244,
+   "xmax": 1340,
+   "ymax": 1247,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    97
+   ],
+   "map_area_names": [
+    "鮎喰川要害"
+   ],
+   "province_ids": [
+    5
+   ],
+   "province_names": [
+    "阿波北"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 98,
+   "name": "多和中山要害",
+   "internal_name": "多和中山要害",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 4,
+   "city_type": "小型城池",
+   "center_x": 1069,
+   "center_y": 1031,
+   "xmin": 1068,
+   "ymin": 1030,
+   "xmax": 1071,
+   "ymax": 1033,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    98
+   ],
+   "map_area_names": [
+    "多和中山要害"
+   ],
+   "province_ids": [
+    5
+   ],
+   "province_names": [
+    "阿波北"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 99,
+   "name": "北川要害",
+   "internal_name": "北川要害",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 4,
+   "city_type": "小型城池",
+   "center_x": 1301,
+   "center_y": 1456,
+   "xmin": 1300,
+   "ymin": 1455,
+   "xmax": 1303,
+   "ymax": 1458,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    99
+   ],
+   "map_area_names": [
+    "北川要害"
+   ],
+   "province_ids": [
+    5
+   ],
+   "province_names": [
+    "阿波北"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 100,
+   "name": "剣山要害",
+   "internal_name": "剑山要害",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 5,
+   "city_type": "中型城池",
+   "center_x": 1233,
+   "center_y": 1357,
+   "xmin": 1232,
+   "ymin": 1356,
+   "xmax": 1235,
+   "ymax": 1359,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    100
+   ],
+   "map_area_names": [
+    "剣山要害"
+   ],
+   "province_ids": [
+    5
+   ],
+   "province_names": [
+    "阿波北"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 101,
+   "name": "北川城",
+   "internal_name": "北川城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 5,
+   "city_type": "中型城池",
+   "center_x": 1477,
+   "center_y": 1800,
+   "xmin": 1476,
+   "ymin": 1799,
+   "xmax": 1479,
+   "ymax": 1802,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    101
+   ],
+   "map_area_names": [
+    "北川城"
+   ],
+   "province_ids": [
+    6
+   ],
+   "province_names": [
+    "阿波南"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 102,
+   "name": "室津城",
+   "internal_name": "室津城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 1649,
+   "center_y": 1963,
+   "xmin": 1648,
+   "ymin": 1962,
+   "xmax": 1651,
+   "ymax": 1965,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    102
+   ],
+   "map_area_names": [
+    "室津城"
+   ],
+   "province_ids": [
+    6
+   ],
+   "province_names": [
+    "阿波南"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 103,
+   "name": "安田城",
+   "internal_name": "安田城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 7,
+   "city_type": "大型城池",
+   "center_x": 1441,
+   "center_y": 1818,
+   "xmin": 1439,
+   "ymin": 1816,
+   "xmax": 1443,
+   "ymax": 1820,
+   "shape_cell_count": 25,
+   "rectangular": true,
+   "map_area_ids": [
+    103
+   ],
+   "map_area_names": [
+    "安田城"
+   ],
+   "province_ids": [
+    6
+   ],
+   "province_names": [
+    "阿波南"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 104,
+   "name": "野根城",
+   "internal_name": "野根城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 5,
+   "city_type": "中型城池",
+   "center_x": 1582,
+   "center_y": 1743,
+   "xmin": 1581,
+   "ymin": 1742,
+   "xmax": 1584,
+   "ymax": 1745,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    104
+   ],
+   "map_area_names": [
+    "野根城"
+   ],
+   "province_ids": [
+    6
+   ],
+   "province_names": [
+    "阿波南"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 105,
+   "name": "愛宕城",
+   "internal_name": "爱宕城",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 1573,
+   "center_y": 1681,
+   "xmin": 1572,
+   "ymin": 1680,
+   "xmax": 1575,
+   "ymax": 1683,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    105
+   ],
+   "map_area_names": [
+    "愛宕城"
+   ],
+   "province_ids": [
+    6
+   ],
+   "province_names": [
+    "阿波南"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 106,
+   "name": "吉野城",
+   "internal_name": "吉野城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 5,
+   "city_type": "中型城池",
+   "center_x": 1563,
+   "center_y": 1615,
+   "xmin": 1562,
+   "ymin": 1614,
+   "xmax": 1565,
+   "ymax": 1617,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    106
+   ],
+   "map_area_names": [
+    "吉野城"
+   ],
+   "province_ids": [
+    6
+   ],
+   "province_names": [
+    "阿波南"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 107,
+   "name": "牟岐城",
+   "internal_name": "牟岐城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 5,
+   "city_type": "中型城池",
+   "center_x": 1579,
+   "center_y": 1556,
+   "xmin": 1578,
+   "ymin": 1555,
+   "xmax": 1581,
+   "ymax": 1558,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    107
+   ],
+   "map_area_names": [
+    "牟岐城"
+   ],
+   "province_ids": [
+    6
+   ],
+   "province_names": [
+    "阿波南"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 108,
+   "name": "日和佐城",
+   "internal_name": "日和佐城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 7,
+   "city_type": "大型城池",
+   "center_x": 1620,
+   "center_y": 1491,
+   "xmin": 1618,
+   "ymin": 1489,
+   "xmax": 1622,
+   "ymax": 1493,
+   "shape_cell_count": 25,
+   "rectangular": true,
+   "map_area_ids": [
+    108
+   ],
+   "map_area_names": [
+    "日和佐城"
+   ],
+   "province_ids": [
+    6
+   ],
+   "province_names": [
+    "阿波南"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 109,
+   "name": "桑野城",
+   "internal_name": "桑野城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 7,
+   "city_type": "大型城池",
+   "center_x": 1586,
+   "center_y": 1337,
+   "xmin": 1584,
+   "ymin": 1335,
+   "xmax": 1588,
+   "ymax": 1339,
+   "shape_cell_count": 25,
+   "rectangular": true,
+   "map_area_ids": [
+    109
+   ],
+   "map_area_names": [
+    "桑野城"
+   ],
+   "province_ids": [
+    6
+   ],
+   "province_names": [
+    "阿波南"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 110,
+   "name": "今津城",
+   "internal_name": "今津城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 1552,
+   "center_y": 1241,
+   "xmin": 1551,
+   "ymin": 1240,
+   "xmax": 1554,
+   "ymax": 1243,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    110
+   ],
+   "map_area_names": [
+    "今津城"
+   ],
+   "province_ids": [
+    6
+   ],
+   "province_names": [
+    "阿波南"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 111,
+   "name": "延野城",
+   "internal_name": "延野城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 1522,
+   "center_y": 1402,
+   "xmin": 1521,
+   "ymin": 1401,
+   "xmax": 1524,
+   "ymax": 1404,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    111
+   ],
+   "map_area_names": [
+    "延野城"
+   ],
+   "province_ids": [
+    6
+   ],
+   "province_names": [
+    "阿波南"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 112,
+   "name": "上大野城",
+   "internal_name": "上大野城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 1537,
+   "center_y": 1286,
+   "xmin": 1536,
+   "ymin": 1285,
+   "xmax": 1539,
+   "ymax": 1288,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    112
+   ],
+   "map_area_names": [
+    "上大野城"
+   ],
+   "province_ids": [
+    6
+   ],
+   "province_names": [
+    "阿波南"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 113,
+   "name": "森城",
+   "internal_name": "森城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 5,
+   "city_type": "中型城池",
+   "center_x": 1486,
+   "center_y": 1279,
+   "xmin": 1485,
+   "ymin": 1278,
+   "xmax": 1488,
+   "ymax": 1281,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    113
+   ],
+   "map_area_names": [
+    "森城"
+   ],
+   "province_ids": [
+    6
+   ],
+   "province_names": [
+    "阿波南"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 114,
+   "name": "由岐城",
+   "internal_name": "由岐城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 1629,
+   "center_y": 1441,
+   "xmin": 1628,
+   "ymin": 1440,
+   "xmax": 1631,
+   "ymax": 1443,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    114
+   ],
+   "map_area_names": [
+    "由岐城"
+   ],
+   "province_ids": [
+    6
+   ],
+   "province_names": [
+    "阿波南"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 115,
+   "name": "海部城",
+   "internal_name": "海部城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 8,
+   "city_type": "大型城池",
+   "center_x": 1586,
+   "center_y": 1651,
+   "xmin": 1584,
+   "ymin": 1649,
+   "xmax": 1589,
+   "ymax": 1654,
+   "shape_cell_count": 36,
+   "rectangular": true,
+   "map_area_ids": [
+    115
+   ],
+   "map_area_names": [
+    "海部城"
+   ],
+   "province_ids": [
+    6
+   ],
+   "province_names": [
+    "阿波南"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 116,
+   "name": "大比要害",
+   "internal_name": "大比要害",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 4,
+   "city_type": "小型城池",
+   "center_x": 1453,
+   "center_y": 1560,
+   "xmin": 1452,
+   "ymin": 1559,
+   "xmax": 1455,
+   "ymax": 1562,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    116
+   ],
+   "map_area_names": [
+    "大比要害"
+   ],
+   "province_ids": [
+    6
+   ],
+   "province_names": [
+    "阿波南"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 117,
+   "name": "佐喜浜要害",
+   "internal_name": "佐喜滨要害",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 5,
+   "city_type": "中型城池",
+   "center_x": 1610,
+   "center_y": 1860,
+   "xmin": 1609,
+   "ymin": 1859,
+   "xmax": 1612,
+   "ymax": 1862,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    117
+   ],
+   "map_area_names": [
+    "佐喜浜要害"
+   ],
+   "province_ids": [
+    6
+   ],
+   "province_names": [
+    "阿波南"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 118,
+   "name": "平谷要害",
+   "internal_name": "平谷要害",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 4,
+   "city_type": "小型城池",
+   "center_x": 1430,
+   "center_y": 1445,
+   "xmin": 1429,
+   "ymin": 1444,
+   "xmax": 1432,
+   "ymax": 1447,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    118
+   ],
+   "map_area_names": [
+    "平谷要害"
+   ],
+   "province_ids": [
+    6
+   ],
+   "province_names": [
+    "阿波南"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 119,
+   "name": "船津要害",
+   "internal_name": "船津要害",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 4,
+   "city_type": "小型城池",
+   "center_x": 1514,
+   "center_y": 1674,
+   "xmin": 1513,
+   "ymin": 1673,
+   "xmax": 1516,
+   "ymax": 1676,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    119
+   ],
+   "map_area_names": [
+    "船津要害"
+   ],
+   "province_ids": [
+    6
+   ],
+   "province_names": [
+    "阿波南"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 120,
+   "name": "上勝要害",
+   "internal_name": "上胜要害",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 4,
+   "city_type": "小型城池",
+   "center_x": 1429,
+   "center_y": 1329,
+   "xmin": 1428,
+   "ymin": 1328,
+   "xmax": 1431,
+   "ymax": 1331,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    120
+   ],
+   "map_area_names": [
+    "上勝要害"
+   ],
+   "province_ids": [
+    6
+   ],
+   "province_names": [
+    "阿波南"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 121,
+   "name": "鷲ヶ森城",
+   "internal_name": "鹫森城",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 7,
+   "city_type": "大型城池",
+   "center_x": 709,
+   "center_y": 1858,
+   "xmin": 707,
+   "ymin": 1856,
+   "xmax": 711,
+   "ymax": 1860,
+   "shape_cell_count": 25,
+   "rectangular": true,
+   "map_area_ids": [
+    121
+   ],
+   "map_area_names": [
+    "鷲ヶ森城"
+   ],
+   "province_ids": [
+    7
+   ],
+   "province_names": [
+    "高幡"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 122,
+   "name": "梼原城",
+   "internal_name": "梼原城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 8,
+   "city_type": "大型城池",
+   "center_x": 723,
+   "center_y": 1905,
+   "xmin": 721,
+   "ymin": 1903,
+   "xmax": 726,
+   "ymax": 1908,
+   "shape_cell_count": 36,
+   "rectangular": true,
+   "map_area_ids": [
+    122
+   ],
+   "map_area_names": [
+    "梼原城"
+   ],
+   "province_ids": [
+    7
+   ],
+   "province_names": [
+    "高幡"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 123,
+   "name": "大野見城",
+   "internal_name": "大野见城",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 5,
+   "city_type": "中型城池",
+   "center_x": 896,
+   "center_y": 1951,
+   "xmin": 895,
+   "ymin": 1950,
+   "xmax": 898,
+   "ymax": 1953,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    123
+   ],
+   "map_area_names": [
+    "大野見城"
+   ],
+   "province_ids": [
+    7
+   ],
+   "province_names": [
+    "高幡"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 124,
+   "name": "姫野々城",
+   "internal_name": "姬野野城",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 7,
+   "city_type": "大型城池",
+   "center_x": 891,
+   "center_y": 1838,
+   "xmin": 889,
+   "ymin": 1836,
+   "xmax": 893,
+   "ymax": 1840,
+   "shape_cell_count": 25,
+   "rectangular": true,
+   "map_area_ids": [
+    124
+   ],
+   "map_area_names": [
+    "姫野々城"
+   ],
+   "province_ids": [
+    7
+   ],
+   "province_names": [
+    "高幡"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 125,
+   "name": "久礼城",
+   "internal_name": "久礼城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 969,
+   "center_y": 1962,
+   "xmin": 968,
+   "ymin": 1961,
+   "xmax": 971,
+   "ymax": 1964,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    125
+   ],
+   "map_area_names": [
+    "久礼城"
+   ],
+   "province_ids": [
+    7
+   ],
+   "province_names": [
+    "高幡"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 126,
+   "name": "須崎城",
+   "internal_name": "须崎城",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 8,
+   "city_type": "大型城池",
+   "center_x": 971,
+   "center_y": 1886,
+   "xmin": 969,
+   "ymin": 1884,
+   "xmax": 974,
+   "ymax": 1889,
+   "shape_cell_count": 36,
+   "rectangular": true,
+   "map_area_ids": [
+    126
+   ],
+   "map_area_names": [
+    "須崎城"
+   ],
+   "province_ids": [
+    7
+   ],
+   "province_names": [
+    "高幡"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 127,
+   "name": "片岡城",
+   "internal_name": "片冈城",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 9,
+   "city_type": "大型城池",
+   "center_x": 853,
+   "center_y": 1696,
+   "xmin": 851,
+   "ymin": 1694,
+   "xmax": 856,
+   "ymax": 1699,
+   "shape_cell_count": 36,
+   "rectangular": true,
+   "map_area_ids": [
+    127
+   ],
+   "map_area_names": [
+    "片岡城"
+   ],
+   "province_ids": [
+    7
+   ],
+   "province_names": [
+    "高幡"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 128,
+   "name": "大渡要害",
+   "internal_name": "大渡要害",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 763,
+   "center_y": 1734,
+   "xmin": 762,
+   "ymin": 1733,
+   "xmax": 765,
+   "ymax": 1736,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    128
+   ],
+   "map_area_names": [
+    "大渡要害"
+   ],
+   "province_ids": [
+    7
+   ],
+   "province_names": [
+    "高幡"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 129,
+   "name": "長者川要害",
+   "internal_name": "长者川要害",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 5,
+   "city_type": "中型城池",
+   "center_x": 779,
+   "center_y": 1816,
+   "xmin": 778,
+   "ymin": 1815,
+   "xmax": 781,
+   "ymax": 1818,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    129
+   ],
+   "map_area_names": [
+    "長者川要害"
+   ],
+   "province_ids": [
+    7
+   ],
+   "province_names": [
+    "高幡"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 130,
+   "name": "葛原要害",
+   "internal_name": "葛原要害",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 7,
+   "city_type": "大型城池",
+   "center_x": 739,
+   "center_y": 1480,
+   "xmin": 737,
+   "ymin": 1478,
+   "xmax": 741,
+   "ymax": 1482,
+   "shape_cell_count": 25,
+   "rectangular": true,
+   "map_area_ids": [
+    130
+   ],
+   "map_area_names": [
+    "葛原要害"
+   ],
+   "province_ids": [
+    7
+   ],
+   "province_names": [
+    "高幡"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 131,
+   "name": "明戸岩要害",
+   "internal_name": "明户岩要害",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 8,
+   "city_type": "大型城池",
+   "center_x": 722,
+   "center_y": 1628,
+   "xmin": 720,
+   "ymin": 1626,
+   "xmax": 725,
+   "ymax": 1631,
+   "shape_cell_count": 36,
+   "rectangular": true,
+   "map_area_ids": [
+    131
+   ],
+   "map_area_names": [
+    "明戸岩要害"
+   ],
+   "province_ids": [
+    7
+   ],
+   "province_names": [
+    "高幡"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 132,
+   "name": "奥大野要害",
+   "internal_name": "奥大野要害",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 5,
+   "city_type": "中型城池",
+   "center_x": 770,
+   "center_y": 1579,
+   "xmin": 769,
+   "ymin": 1578,
+   "xmax": 772,
+   "ymax": 1581,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    132
+   ],
+   "map_area_names": [
+    "奥大野要害"
+   ],
+   "province_ids": [
+    7
+   ],
+   "province_names": [
+    "高幡"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 133,
+   "name": "越裏門要害",
+   "internal_name": "越里门要害",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 704,
+   "center_y": 1536,
+   "xmin": 703,
+   "ymin": 1535,
+   "xmax": 706,
+   "ymax": 1538,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    133
+   ],
+   "map_area_names": [
+    "越裏門要害"
+   ],
+   "province_ids": [
+    7
+   ],
+   "province_names": [
+    "高幡"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 134,
+   "name": "小川柳野要害",
+   "internal_name": "小川柳野要害",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 7,
+   "city_type": "大型城池",
+   "center_x": 811,
+   "center_y": 1638,
+   "xmin": 809,
+   "ymin": 1636,
+   "xmax": 813,
+   "ymax": 1640,
+   "shape_cell_count": 25,
+   "rectangular": true,
+   "map_area_ids": [
+    134
+   ],
+   "map_area_names": [
+    "小川柳野要害"
+   ],
+   "province_ids": [
+    7
+   ],
+   "province_names": [
+    "高幡"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 135,
+   "name": "仁淀川要害",
+   "internal_name": "仁淀川要害",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 797,
+   "center_y": 1704,
+   "xmin": 796,
+   "ymin": 1703,
+   "xmax": 799,
+   "ymax": 1706,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    135
+   ],
+   "map_area_names": [
+    "仁淀川要害"
+   ],
+   "province_ids": [
+    7
+   ],
+   "province_names": [
+    "高幡"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 136,
+   "name": "佐之国要害",
+   "internal_name": "佐国要害",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 839,
+   "center_y": 1782,
+   "xmin": 838,
+   "ymin": 1781,
+   "xmax": 841,
+   "ymax": 1784,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    136
+   ],
+   "map_area_names": [
+    "佐之国要害"
+   ],
+   "province_ids": [
+    7
+   ],
+   "province_names": [
+    "高幡"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 137,
+   "name": "粟井城",
+   "internal_name": "粟井城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 7,
+   "city_type": "大型城池",
+   "center_x": 1060,
+   "center_y": 1452,
+   "xmin": 1058,
+   "ymin": 1450,
+   "xmax": 1062,
+   "ymax": 1454,
+   "shape_cell_count": 25,
+   "rectangular": true,
+   "map_area_ids": [
+    137
+   ],
+   "map_area_names": [
+    "粟井城"
+   ],
+   "province_ids": [
+    8
+   ],
+   "province_names": [
+    "安芸"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 138,
+   "name": "永瀬山城",
+   "internal_name": "永濑山城",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 9,
+   "city_type": "大型城池",
+   "center_x": 1168,
+   "center_y": 1531,
+   "xmin": 1166,
+   "ymin": 1529,
+   "xmax": 1171,
+   "ymax": 1534,
+   "shape_cell_count": 36,
+   "rectangular": true,
+   "map_area_ids": [
+    138
+   ],
+   "map_area_names": [
+    "永瀬山城"
+   ],
+   "province_ids": [
+    8
+   ],
+   "province_names": [
+    "安芸"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 139,
+   "name": "安芸城",
+   "internal_name": "安艺城",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 8,
+   "city_type": "大型城池",
+   "center_x": 1333,
+   "center_y": 1740,
+   "xmin": 1331,
+   "ymin": 1738,
+   "xmax": 1336,
+   "ymax": 1743,
+   "shape_cell_count": 36,
+   "rectangular": true,
+   "map_area_ids": [
+    139
+   ],
+   "map_area_names": [
+    "安芸城"
+   ],
+   "province_ids": [
+    8
+   ],
+   "province_names": [
+    "安芸"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 140,
+   "name": "京柱峠要害",
+   "internal_name": "京柱峠要害",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 1086,
+   "center_y": 1404,
+   "xmin": 1085,
+   "ymin": 1403,
+   "xmax": 1088,
+   "ymax": 1406,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    140
+   ],
+   "map_area_names": [
+    "京柱峠要害"
+   ],
+   "province_ids": [
+    8
+   ],
+   "province_names": [
+    "安芸"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 141,
+   "name": "西祖谷要害",
+   "internal_name": "西祖谷要害",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 7,
+   "city_type": "大型城池",
+   "center_x": 999,
+   "center_y": 1368,
+   "xmin": 997,
+   "ymin": 1366,
+   "xmax": 1001,
+   "ymax": 1370,
+   "shape_cell_count": 25,
+   "rectangular": true,
+   "map_area_ids": [
+    141
+   ],
+   "map_area_names": [
+    "西祖谷要害"
+   ],
+   "province_ids": [
+    8
+   ],
+   "province_names": [
+    "安芸"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 142,
+   "name": "菅生要害",
+   "internal_name": "菅生要害",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 5,
+   "city_type": "中型城池",
+   "center_x": 1148,
+   "center_y": 1353,
+   "xmin": 1147,
+   "ymin": 1352,
+   "xmax": 1150,
+   "ymax": 1355,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    142
+   ],
+   "map_area_names": [
+    "菅生要害"
+   ],
+   "province_ids": [
+    8
+   ],
+   "province_names": [
+    "安芸"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 143,
+   "name": "祖谷要害",
+   "internal_name": "祖谷要害",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 8,
+   "city_type": "大型城池",
+   "center_x": 1057,
+   "center_y": 1349,
+   "xmin": 1055,
+   "ymin": 1347,
+   "xmax": 1060,
+   "ymax": 1352,
+   "shape_cell_count": 36,
+   "rectangular": true,
+   "map_area_ids": [
+    143
+   ],
+   "map_area_names": [
+    "祖谷要害"
+   ],
+   "province_ids": [
+    8
+   ],
+   "province_names": [
+    "安芸"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 144,
+   "name": "津津呂要害",
+   "internal_name": "津津吕要害",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 1258,
+   "center_y": 1483,
+   "xmin": 1257,
+   "ymin": 1482,
+   "xmax": 1260,
+   "ymax": 1485,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    144
+   ],
+   "map_area_names": [
+    "津津呂要害"
+   ],
+   "province_ids": [
+    8
+   ],
+   "province_names": [
+    "安芸"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 145,
+   "name": "伊尾木川要害",
+   "internal_name": "伊尾木川要害",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 7,
+   "city_type": "大型城池",
+   "center_x": 1318,
+   "center_y": 1599,
+   "xmin": 1316,
+   "ymin": 1597,
+   "xmax": 1320,
+   "ymax": 1601,
+   "shape_cell_count": 25,
+   "rectangular": true,
+   "map_area_ids": [
+    145
+   ],
+   "map_area_names": [
+    "伊尾木川要害"
+   ],
+   "province_ids": [
+    8
+   ],
+   "province_names": [
+    "安芸"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 146,
+   "name": "奈半利川要害",
+   "internal_name": "奈半利川要害",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 5,
+   "city_type": "中型城池",
+   "center_x": 1357,
+   "center_y": 1577,
+   "xmin": 1356,
+   "ymin": 1576,
+   "xmax": 1359,
+   "ymax": 1579,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    146
+   ],
+   "map_area_names": [
+    "奈半利川要害"
+   ],
+   "province_ids": [
+    8
+   ],
+   "province_names": [
+    "安芸"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 147,
+   "name": "一谷川要害",
+   "internal_name": "一谷川要害",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 5,
+   "city_type": "中型城池",
+   "center_x": 1406,
+   "center_y": 1699,
+   "xmin": 1405,
+   "ymin": 1698,
+   "xmax": 1408,
+   "ymax": 1701,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    147
+   ],
+   "map_area_names": [
+    "一谷川要害"
+   ],
+   "province_ids": [
+    8
+   ],
+   "province_names": [
+    "安芸"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 148,
+   "name": "畑山甲要害",
+   "internal_name": "畑山甲要害",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 1274,
+   "center_y": 1629,
+   "xmin": 1273,
+   "ymin": 1628,
+   "xmax": 1276,
+   "ymax": 1631,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    148
+   ],
+   "map_area_names": [
+    "畑山甲要害"
+   ],
+   "province_ids": [
+    8
+   ],
+   "province_names": [
+    "安芸"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 149,
+   "name": "和食要害",
+   "internal_name": "和食要害",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 7,
+   "city_type": "大型城池",
+   "center_x": 1260,
+   "center_y": 1726,
+   "xmin": 1258,
+   "ymin": 1724,
+   "xmax": 1262,
+   "ymax": 1728,
+   "shape_cell_count": 25,
+   "rectangular": true,
+   "map_area_ids": [
+    149
+   ],
+   "map_area_names": [
+    "和食要害"
+   ],
+   "province_ids": [
+    8
+   ],
+   "province_names": [
+    "安芸"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 150,
+   "name": "物部要害",
+   "internal_name": "物部要害",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 1221,
+   "center_y": 1564,
+   "xmin": 1220,
+   "ymin": 1563,
+   "xmax": 1223,
+   "ymax": 1566,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    150
+   ],
+   "map_area_names": [
+    "物部要害"
+   ],
+   "province_ids": [
+    8
+   ],
+   "province_names": [
+    "安芸"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 151,
+   "name": "久保影要害",
+   "internal_name": "久保影要害",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 8,
+   "city_type": "大型城池",
+   "center_x": 1212,
+   "center_y": 1423,
+   "xmin": 1210,
+   "ymin": 1421,
+   "xmax": 1215,
+   "ymax": 1426,
+   "shape_cell_count": 36,
+   "rectangular": true,
+   "map_area_ids": [
+    151
+   ],
+   "map_area_names": [
+    "久保影要害"
+   ],
+   "province_ids": [
+    8
+   ],
+   "province_names": [
+    "安芸"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 152,
+   "name": "笹川要害",
+   "internal_name": "笹川要害",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 1137,
+   "center_y": 1458,
+   "xmin": 1136,
+   "ymin": 1457,
+   "xmax": 1139,
+   "ymax": 1460,
+   "shape_cell_count": 16,
+   "rectangular": true,
+   "map_area_ids": [
+    152
+   ],
+   "map_area_names": [
+    "笹川要害"
+   ],
+   "province_ids": [
+    8
+   ],
+   "province_names": [
+    "安芸"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 153,
+   "name": "本山城",
+   "internal_name": "本山城",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 9,
+   "city_type": "大型城池",
+   "center_x": 927,
+   "center_y": 1502,
+   "xmin": 925,
+   "ymin": 1500,
+   "xmax": 930,
+   "ymax": 1505,
+   "shape_cell_count": 36,
+   "rectangular": true,
+   "map_area_ids": [
+    153
+   ],
+   "map_area_names": [
+    "本山城"
+   ],
+   "province_ids": [
+    9
+   ],
+   "province_names": [
+    "嶺北"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 154,
+   "name": "陣ヶ森城",
+   "internal_name": "阵森城",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 8,
+   "city_type": "大型城池",
+   "center_x": 858,
+   "center_y": 1545,
+   "xmin": 856,
+   "ymin": 1543,
+   "xmax": 861,
+   "ymax": 1548,
+   "shape_cell_count": 36,
+   "rectangular": true,
+   "map_area_ids": [
+    154
+   ],
+   "map_area_names": [
+    "陣ヶ森城"
+   ],
+   "province_ids": [
+    9
+   ],
+   "province_names": [
+    "嶺北"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 155,
+   "name": "立川要害",
+   "internal_name": "立川要害",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 8,
+   "city_type": "大型城池",
+   "center_x": 959,
+   "center_y": 1426,
+   "xmin": 957,
+   "ymin": 1424,
+   "xmax": 962,
+   "ymax": 1429,
+   "shape_cell_count": 36,
+   "rectangular": true,
+   "map_area_ids": [
+    155
+   ],
+   "map_area_names": [
+    "立川要害"
+   ],
+   "province_ids": [
+    9
+   ],
+   "province_names": [
+    "嶺北"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 156,
+   "name": "白髪山要害",
+   "internal_name": "白发山要害",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 8,
+   "city_type": "大型城池",
+   "center_x": 879,
+   "center_y": 1406,
+   "xmin": 877,
+   "ymin": 1404,
+   "xmax": 882,
+   "ymax": 1409,
+   "shape_cell_count": 36,
+   "rectangular": true,
+   "map_area_ids": [
+    156
+   ],
+   "map_area_names": [
+    "白髪山要害"
+   ],
+   "province_ids": [
+    9
+   ],
+   "province_names": [
+    "嶺北"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 157,
+   "name": "大川要害",
+   "internal_name": "大川要害",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 8,
+   "city_type": "大型城池",
+   "center_x": 837,
+   "center_y": 1448,
+   "xmin": 835,
+   "ymin": 1446,
+   "xmax": 840,
+   "ymax": 1451,
+   "shape_cell_count": 36,
+   "rectangular": true,
+   "map_area_ids": [
+    157
+   ],
+   "map_area_names": [
+    "大川要害"
+   ],
+   "province_ids": [
+    9
+   ],
+   "province_names": [
+    "嶺北"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 158,
+   "name": "岡豊城",
+   "internal_name": "冈丰城",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 10,
+   "city_type": "大型城池",
+   "center_x": 1041,
+   "center_y": 1686,
+   "xmin": 1038,
+   "ymin": 1683,
+   "xmax": 1045,
+   "ymax": 1690,
+   "shape_cell_count": 64,
+   "rectangular": true,
+   "map_area_ids": [
+    158
+   ],
+   "map_area_names": [
+    "岡豊城"
+   ],
+   "province_ids": [
+    10
+   ],
+   "province_names": [
+    "浦戸"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 159,
+   "name": "賀田城",
+   "internal_name": "贺田城",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 8,
+   "city_type": "大型城池",
+   "center_x": 938,
+   "center_y": 1718,
+   "xmin": 936,
+   "ymin": 1716,
+   "xmax": 941,
+   "ymax": 1721,
+   "shape_cell_count": 36,
+   "rectangular": true,
+   "map_area_ids": [
+    159
+   ],
+   "map_area_names": [
+    "賀田城"
+   ],
+   "province_ids": [
+    10
+   ],
+   "province_names": [
+    "浦戸"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 160,
+   "name": "戸波城",
+   "internal_name": "户波城",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 8,
+   "city_type": "大型城池",
+   "center_x": 989,
+   "center_y": 1810,
+   "xmin": 987,
+   "ymin": 1808,
+   "xmax": 992,
+   "ymax": 1813,
+   "shape_cell_count": 36,
+   "rectangular": true,
+   "map_area_ids": [
+    160
+   ],
+   "map_area_names": [
+    "戸波城"
+   ],
+   "province_ids": [
+    10
+   ],
+   "province_names": [
+    "浦戸"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 161,
+   "name": "拝原城",
+   "internal_name": "拜原城",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 8,
+   "city_type": "大型城池",
+   "center_x": 1196,
+   "center_y": 1689,
+   "xmin": 1194,
+   "ymin": 1687,
+   "xmax": 1199,
+   "ymax": 1692,
+   "shape_cell_count": 36,
+   "rectangular": true,
+   "map_area_ids": [
+    161
+   ],
+   "map_area_names": [
+    "拝原城"
+   ],
+   "province_ids": [
+    10
+   ],
+   "province_names": [
+    "浦戸"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 162,
+   "name": "岡ノ上城",
+   "internal_name": "冈上城",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 8,
+   "city_type": "大型城池",
+   "center_x": 1101,
+   "center_y": 1587,
+   "xmin": 1099,
+   "ymin": 1585,
+   "xmax": 1104,
+   "ymax": 1590,
+   "shape_cell_count": 36,
+   "rectangular": true,
+   "map_area_ids": [
+    162
+   ],
+   "map_area_names": [
+    "岡ノ上城"
+   ],
+   "province_ids": [
+    10
+   ],
+   "province_names": [
+    "浦戸"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 163,
+   "name": "土佐山要害",
+   "internal_name": "土佐山要害",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 8,
+   "city_type": "大型城池",
+   "center_x": 958,
+   "center_y": 1613,
+   "xmin": 956,
+   "ymin": 1611,
+   "xmax": 961,
+   "ymax": 1616,
+   "shape_cell_count": 36,
+   "rectangular": true,
+   "map_area_ids": [
+    163
+   ],
+   "map_area_names": [
+    "土佐山要害"
+   ],
+   "province_ids": [
+    10
+   ],
+   "province_names": [
+    "浦戸"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 164,
+   "name": "繁藤要害",
+   "internal_name": "繁藤要害",
+   "name_source": "shared_string",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 8,
+   "city_type": "大型城池",
+   "center_x": 1056,
+   "center_y": 1581,
+   "xmin": 1054,
+   "ymin": 1579,
+   "xmax": 1059,
+   "ymax": 1584,
+   "shape_cell_count": 36,
+   "rectangular": true,
+   "map_area_ids": [
+    164
+   ],
+   "map_area_names": [
+    "繁藤要害"
+   ],
+   "province_ids": [
+    10
+   ],
+   "province_names": [
+    "浦戸"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 165,
+   "name": "桑瀬関所",
+   "internal_name": "桑濑关所",
+   "name_source": "dictionary",
+   "kind": 2,
+   "gate_type": 2,
+   "level": 7,
+   "city_type": "中型城池",
+   "center_x": 680,
+   "center_y": 1450,
+   "xmin": 679,
+   "ymin": 1449,
+   "xmax": 681,
+   "ymax": 1451,
+   "shape_cell_count": 9,
+   "rectangular": true,
+   "map_area_ids": [
+    3,
+    130
+   ],
+   "map_area_names": [
+    "高峠城",
+    "葛原要害"
+   ],
+   "province_ids": [
+    1,
+    7
+   ],
+   "province_names": [
+    "東予",
+    "高幡"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 166,
+   "name": "東川関所",
+   "internal_name": "东川关所",
+   "name_source": "dictionary",
+   "kind": 2,
+   "gate_type": 2,
+   "level": 7,
+   "city_type": "中型城池",
+   "center_x": 658,
+   "center_y": 1629,
+   "xmin": 657,
+   "ymin": 1628,
+   "xmax": 659,
+   "ymax": 1630,
+   "shape_cell_count": 9,
+   "rectangular": true,
+   "map_area_ids": [
+    20,
+    131
+   ],
+   "map_area_names": [
+    "鷹森城",
+    "明戸岩要害"
+   ],
+   "province_ids": [
+    1,
+    7
+   ],
+   "province_names": [
+    "東予",
+    "高幡"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 167,
+   "name": "中津関所",
+   "internal_name": "中津关所",
+   "name_source": "dictionary",
+   "kind": 2,
+   "gate_type": 2,
+   "level": 7,
+   "city_type": "中型城池",
+   "center_x": 714,
+   "center_y": 1735,
+   "xmin": 713,
+   "ymin": 1734,
+   "xmax": 715,
+   "ymax": 1736,
+   "shape_cell_count": 9,
+   "rectangular": true,
+   "map_area_ids": [
+    31,
+    128
+   ],
+   "map_area_names": [
+    "松岡城",
+    "大渡要害"
+   ],
+   "province_ids": [
+    2,
+    7
+   ],
+   "province_names": [
+    "中予",
+    "高幡"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 168,
+   "name": "日向谷関所",
+   "internal_name": "日向谷关所",
+   "name_source": "dictionary",
+   "kind": 2,
+   "gate_type": 2,
+   "level": 7,
+   "city_type": "中型城池",
+   "center_x": 682,
+   "center_y": 1918,
+   "xmin": 681,
+   "ymin": 1917,
+   "xmax": 683,
+   "ymax": 1919,
+   "shape_cell_count": 9,
+   "rectangular": true,
+   "map_area_ids": [
+    34,
+    122
+   ],
+   "map_area_names": [
+    "勝山城",
+    "梼原城"
+   ],
+   "province_ids": [
+    2,
+    7
+   ],
+   "province_names": [
+    "中予",
+    "高幡"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 169,
+   "name": "松原関所",
+   "internal_name": "松原关所",
+   "name_source": "dictionary",
+   "kind": 2,
+   "gate_type": 2,
+   "level": 7,
+   "city_type": "中型城池",
+   "center_x": 811,
+   "center_y": 1983,
+   "xmin": 810,
+   "ymin": 1982,
+   "xmax": 812,
+   "ymax": 1984,
+   "shape_cell_count": 9,
+   "rectangular": true,
+   "map_area_ids": [
+    58,
+    123
+   ],
+   "map_area_names": [
+    "江師要害",
+    "大野見城"
+   ],
+   "province_ids": [
+    3,
+    7
+   ],
+   "province_names": [
+    "南予",
+    "高幡"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 170,
+   "name": "影野関所",
+   "internal_name": "影野关所",
+   "name_source": "dictionary",
+   "kind": 2,
+   "gate_type": 2,
+   "level": 7,
+   "city_type": "中型城池",
+   "center_x": 976,
+   "center_y": 2023,
+   "xmin": 975,
+   "ymin": 2022,
+   "xmax": 977,
+   "ymax": 2024,
+   "shape_cell_count": 9,
+   "rectangular": true,
+   "map_area_ids": [
+    42,
+    125
+   ],
+   "map_area_names": [
+    "本在家城",
+    "久礼城"
+   ],
+   "province_ids": [
+    3,
+    7
+   ],
+   "province_names": [
+    "南予",
+    "高幡"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 171,
+   "name": "小歩危関所",
+   "internal_name": "小步危关所",
+   "name_source": "dictionary",
+   "kind": 2,
+   "gate_type": 2,
+   "level": 7,
+   "city_type": "中型城池",
+   "center_x": 952,
+   "center_y": 1309,
+   "xmin": 951,
+   "ymin": 1308,
+   "xmax": 953,
+   "ymax": 1310,
+   "shape_cell_count": 9,
+   "rectangular": true,
+   "map_area_ids": [
+    80,
+    141
+   ],
+   "map_area_names": [
+    "馬立川要害",
+    "西祖谷要害"
+   ],
+   "province_ids": [
+    4,
+    8
+   ],
+   "province_names": [
+    "讃岐",
+    "安芸"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 172,
+   "name": "東祖谷落合関所",
+   "internal_name": "东祖谷落合关所",
+   "name_source": "dictionary",
+   "kind": 2,
+   "gate_type": 2,
+   "level": 7,
+   "city_type": "中型城池",
+   "center_x": 1079,
+   "center_y": 1287,
+   "xmin": 1078,
+   "ymin": 1286,
+   "xmax": 1080,
+   "ymax": 1288,
+   "shape_cell_count": 9,
+   "rectangular": true,
+   "map_area_ids": [
+    64,
+    142
+   ],
+   "map_area_names": [
+    "芝生城",
+    "菅生要害"
+   ],
+   "province_ids": [
+    4,
+    8
+   ],
+   "province_names": [
+    "讃岐",
+    "安芸"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 173,
+   "name": "東祖谷菅生関所",
+   "internal_name": "东祖谷菅生关所",
+   "name_source": "dictionary",
+   "kind": 2,
+   "gate_type": 2,
+   "level": 7,
+   "city_type": "中型城池",
+   "center_x": 1208,
+   "center_y": 1385,
+   "xmin": 1207,
+   "ymin": 1384,
+   "xmax": 1209,
+   "ymax": 1386,
+   "shape_cell_count": 9,
+   "rectangular": true,
+   "map_area_ids": [
+    100,
+    151
+   ],
+   "map_area_names": [
+    "剣山要害",
+    "久保影要害"
+   ],
+   "province_ids": [
+    5,
+    8
+   ],
+   "province_names": [
+    "阿波北",
+    "安芸"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 174,
+   "name": "木頭折宇関所",
+   "internal_name": "木头折宇关所",
+   "name_source": "dictionary",
+   "kind": 2,
+   "gate_type": 2,
+   "level": 7,
+   "city_type": "中型城池",
+   "center_x": 1338,
+   "center_y": 1505,
+   "xmin": 1337,
+   "ymin": 1504,
+   "xmax": 1339,
+   "ymax": 1506,
+   "shape_cell_count": 9,
+   "rectangular": true,
+   "map_area_ids": [
+    99,
+    146
+   ],
+   "map_area_names": [
+    "北川要害",
+    "奈半利川要害"
+   ],
+   "province_ids": [
+    5,
+    8
+   ],
+   "province_names": [
+    "阿波北",
+    "安芸"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 175,
+   "name": "魚梁瀬関所",
+   "internal_name": "鱼梁濑关所",
+   "name_source": "dictionary",
+   "kind": 2,
+   "gate_type": 2,
+   "level": 7,
+   "city_type": "中型城池",
+   "center_x": 1419,
+   "center_y": 1575,
+   "xmin": 1418,
+   "ymin": 1574,
+   "xmax": 1420,
+   "ymax": 1576,
+   "shape_cell_count": 9,
+   "rectangular": true,
+   "map_area_ids": [
+    116,
+    147
+   ],
+   "map_area_names": [
+    "大比要害",
+    "一谷川要害"
+   ],
+   "province_ids": [
+    6,
+    8
+   ],
+   "province_names": [
+    "阿波南",
+    "安芸"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 176,
+   "name": "西島関所",
+   "internal_name": "西岛关所",
+   "name_source": "dictionary",
+   "kind": 2,
+   "gate_type": 2,
+   "level": 7,
+   "city_type": "中型城池",
+   "center_x": 1425,
+   "center_y": 1800,
+   "xmin": 1424,
+   "ymin": 1799,
+   "xmax": 1426,
+   "ymax": 1801,
+   "shape_cell_count": 9,
+   "rectangular": true,
+   "map_area_ids": [
+    103,
+    139
+   ],
+   "map_area_names": [
+    "安田城",
+    "安芸城"
+   ],
+   "province_ids": [
+    6,
+    8
+   ],
+   "province_names": [
+    "阿波南",
+    "安芸"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 177,
+   "name": "土佐山高川関所",
+   "internal_name": "土佐山高川关所",
+   "name_source": "dictionary",
+   "kind": 2,
+   "gate_type": 4,
+   "level": 9,
+   "city_type": "中型城池",
+   "center_x": 949,
+   "center_y": 1576,
+   "xmin": 948,
+   "ymin": 1575,
+   "xmax": 950,
+   "ymax": 1577,
+   "shape_cell_count": 9,
+   "rectangular": true,
+   "map_area_ids": [
+    154,
+    163
+   ],
+   "map_area_names": [
+    "陣ヶ森城",
+    "土佐山要害"
+   ],
+   "province_ids": [
+    9,
+    10
+   ],
+   "province_names": [
+    "嶺北",
+    "浦戸"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 178,
+   "name": "長畑関所",
+   "internal_name": "长畑关所",
+   "name_source": "dictionary",
+   "kind": 2,
+   "gate_type": 4,
+   "level": 9,
+   "city_type": "中型城池",
+   "center_x": 894,
+   "center_y": 1706,
+   "xmin": 893,
+   "ymin": 1705,
+   "xmax": 895,
+   "ymax": 1707,
+   "shape_cell_count": 9,
+   "rectangular": true,
+   "map_area_ids": [
+    127,
+    159
+   ],
+   "map_area_names": [
+    "片岡城",
+    "賀田城"
+   ],
+   "province_ids": [
+    7,
+    10
+   ],
+   "province_names": [
+    "高幡",
+    "浦戸"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 179,
+   "name": "吾井郷甲関所",
+   "internal_name": "吾井乡甲关所",
+   "name_source": "dictionary",
+   "kind": 2,
+   "gate_type": 4,
+   "level": 9,
+   "city_type": "中型城池",
+   "center_x": 964,
+   "center_y": 1848,
+   "xmin": 963,
+   "ymin": 1847,
+   "xmax": 965,
+   "ymax": 1849,
+   "shape_cell_count": 9,
+   "rectangular": true,
+   "map_area_ids": [
+    126,
+    160
+   ],
+   "map_area_names": [
+    "須崎城",
+    "戸波城"
+   ],
+   "province_ids": [
+    7,
+    10
+   ],
+   "province_names": [
+    "高幡",
+    "浦戸"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 180,
+   "name": "上穴内関所",
+   "internal_name": "上穴内关所",
+   "name_source": "dictionary",
+   "kind": 2,
+   "gate_type": 4,
+   "level": 9,
+   "city_type": "中型城池",
+   "center_x": 1015,
+   "center_y": 1557,
+   "xmin": 1014,
+   "ymin": 1556,
+   "xmax": 1016,
+   "ymax": 1558,
+   "shape_cell_count": 9,
+   "rectangular": true,
+   "map_area_ids": [
+    155,
+    164
+   ],
+   "map_area_names": [
+    "立川要害",
+    "繁藤要害"
+   ],
+   "province_ids": [
+    9,
+    10
+   ],
+   "province_names": [
+    "嶺北",
+    "浦戸"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 181,
+   "name": "大井平関所",
+   "internal_name": "大井平关所",
+   "name_source": "dictionary",
+   "kind": 2,
+   "gate_type": 4,
+   "level": 9,
+   "city_type": "中型城池",
+   "center_x": 1155,
+   "center_y": 1562,
+   "xmin": 1154,
+   "ymin": 1561,
+   "xmax": 1156,
+   "ymax": 1563,
+   "shape_cell_count": 9,
+   "rectangular": true,
+   "map_area_ids": [
+    138,
+    162
+   ],
+   "map_area_names": [
+    "永瀬山城",
+    "岡ノ上城"
+   ],
+   "province_ids": [
+    8,
+    10
+   ],
+   "province_names": [
+    "安芸",
+    "浦戸"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 182,
+   "name": "夜須関所",
+   "internal_name": "夜须关所",
+   "name_source": "dictionary",
+   "kind": 2,
+   "gate_type": 4,
+   "level": 9,
+   "city_type": "中型城池",
+   "center_x": 1225,
+   "center_y": 1718,
+   "xmin": 1224,
+   "ymin": 1717,
+   "xmax": 1226,
+   "ymax": 1719,
+   "shape_cell_count": 9,
+   "rectangular": true,
+   "map_area_ids": [
+    149,
+    161
+   ],
+   "map_area_names": [
+    "和食要害",
+    "拝原城"
+   ],
+   "province_ids": [
+    8,
+    10
+   ],
+   "province_names": [
+    "安芸",
+    "浦戸"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 183,
+   "name": "円行寺関所",
+   "internal_name": "圆行寺关所",
+   "name_source": "dictionary",
+   "kind": 2,
+   "gate_type": 5,
+   "level": 7,
+   "city_type": "中型城池",
+   "center_x": 999,
+   "center_y": 1679,
+   "xmin": 998,
+   "ymin": 1678,
+   "xmax": 1000,
+   "ymax": 1680,
+   "shape_cell_count": 9,
+   "rectangular": true,
+   "map_area_ids": [
+    163,
+    158
+   ],
+   "map_area_names": [
+    "土佐山要害",
+    "岡豊城"
+   ],
+   "province_ids": [
+    10
+   ],
+   "province_names": [
+    "浦戸"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 184,
+   "name": "朝倉関所",
+   "internal_name": "朝仓关所",
+   "name_source": "dictionary",
+   "kind": 2,
+   "gate_type": 5,
+   "level": 7,
+   "city_type": "中型城池",
+   "center_x": 1015,
+   "center_y": 1720,
+   "xmin": 1014,
+   "ymin": 1719,
+   "xmax": 1016,
+   "ymax": 1721,
+   "shape_cell_count": 9,
+   "rectangular": true,
+   "map_area_ids": [
+    159,
+    158
+   ],
+   "map_area_names": [
+    "賀田城",
+    "岡豊城"
+   ],
+   "province_ids": [
+    10
+   ],
+   "province_names": [
+    "浦戸"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 185,
+   "name": "白木谷関所",
+   "internal_name": "白木谷关所",
+   "name_source": "dictionary",
+   "kind": 2,
+   "gate_type": 5,
+   "level": 7,
+   "city_type": "中型城池",
+   "center_x": 1044,
+   "center_y": 1644,
+   "xmin": 1043,
+   "ymin": 1643,
+   "xmax": 1045,
+   "ymax": 1645,
+   "shape_cell_count": 9,
+   "rectangular": true,
+   "map_area_ids": [
+    164,
+    158
+   ],
+   "map_area_names": [
+    "繁藤要害",
+    "岡豊城"
+   ],
+   "province_ids": [
+    10
+   ],
+   "province_names": [
+    "浦戸"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 186,
+   "name": "岡豊関所",
+   "internal_name": "冈丰关所",
+   "name_source": "dictionary",
+   "kind": 2,
+   "gate_type": 5,
+   "level": 7,
+   "city_type": "中型城池",
+   "center_x": 1084,
+   "center_y": 1674,
+   "xmin": 1083,
+   "ymin": 1673,
+   "xmax": 1085,
+   "ymax": 1675,
+   "shape_cell_count": 9,
+   "rectangular": true,
+   "map_area_ids": [
+    162,
+    158
+   ],
+   "map_area_names": [
+    "岡ノ上城",
+    "岡豊城"
+   ],
+   "province_ids": [
+    10
+   ],
+   "province_names": [
+    "浦戸"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 187,
+   "name": "上吉野川関所",
+   "internal_name": "上吉野川关所",
+   "name_source": "dictionary",
+   "kind": 2,
+   "gate_type": 5,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 871,
+   "center_y": 1488,
+   "xmin": 870,
+   "ymin": 1487,
+   "xmax": 872,
+   "ymax": 1489,
+   "shape_cell_count": 9,
+   "rectangular": true,
+   "map_area_ids": [
+    157,
+    154
+   ],
+   "map_area_names": [
+    "大川要害",
+    "陣ヶ森城"
+   ],
+   "province_ids": [
+    9
+   ],
+   "province_names": [
+    "嶺北"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 188,
+   "name": "西石原関所",
+   "internal_name": "西石原关所",
+   "name_source": "dictionary",
+   "kind": 2,
+   "gate_type": 5,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 901,
+   "center_y": 1540,
+   "xmin": 900,
+   "ymin": 1539,
+   "xmax": 902,
+   "ymax": 1541,
+   "shape_cell_count": 9,
+   "rectangular": true,
+   "map_area_ids": [
+    154,
+    153
+   ],
+   "map_area_names": [
+    "陣ヶ森城",
+    "本山城"
+   ],
+   "province_ids": [
+    9
+   ],
+   "province_names": [
+    "嶺北"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 189,
+   "name": "北山関所",
+   "internal_name": "北山关所",
+   "name_source": "dictionary",
+   "kind": 2,
+   "gate_type": 5,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 921,
+   "center_y": 1446,
+   "xmin": 920,
+   "ymin": 1445,
+   "xmax": 922,
+   "ymax": 1447,
+   "shape_cell_count": 9,
+   "rectangular": true,
+   "map_area_ids": [
+    156,
+    155
+   ],
+   "map_area_names": [
+    "白髪山要害",
+    "立川要害"
+   ],
+   "province_ids": [
+    9
+   ],
+   "province_names": [
+    "嶺北"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 190,
+   "name": "助藤関所",
+   "internal_name": "助藤关所",
+   "name_source": "dictionary",
+   "kind": 2,
+   "gate_type": 5,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 965,
+   "center_y": 1476,
+   "xmin": 964,
+   "ymin": 1475,
+   "xmax": 966,
+   "ymax": 1477,
+   "shape_cell_count": 9,
+   "rectangular": true,
+   "map_area_ids": [
+    155,
+    153
+   ],
+   "map_area_names": [
+    "立川要害",
+    "本山城"
+   ],
+   "province_ids": [
+    9
+   ],
+   "province_names": [
+    "嶺北"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 191,
+   "name": "下小南川関所",
+   "internal_name": "下小南川关所",
+   "name_source": "dictionary",
+   "kind": 2,
+   "gate_type": 3,
+   "level": 8,
+   "city_type": "中型城池",
+   "center_x": 798,
+   "center_y": 1476,
+   "xmin": 797,
+   "ymin": 1475,
+   "xmax": 799,
+   "ymax": 1477,
+   "shape_cell_count": 9,
+   "rectangular": true,
+   "map_area_ids": [
+    132,
+    157
+   ],
+   "map_area_names": [
+    "奥大野要害",
+    "大川要害"
+   ],
+   "province_ids": [
+    7,
+    9
+   ],
+   "province_names": [
+    "高幡",
+    "嶺北"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 192,
+   "name": "吾北関所",
+   "internal_name": "吾北关所",
+   "name_source": "dictionary",
+   "kind": 2,
+   "gate_type": 3,
+   "level": 8,
+   "city_type": "中型城池",
+   "center_x": 842,
+   "center_y": 1613,
+   "xmin": 841,
+   "ymin": 1612,
+   "xmax": 843,
+   "ymax": 1614,
+   "shape_cell_count": 9,
+   "rectangular": true,
+   "map_area_ids": [
+    134,
+    154
+   ],
+   "map_area_names": [
+    "小川柳野要害",
+    "陣ヶ森城"
+   ],
+   "province_ids": [
+    7,
+    9
+   ],
+   "province_names": [
+    "高幡",
+    "嶺北"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 193,
+   "name": "立川下名関所",
+   "internal_name": "立川下名关所",
+   "name_source": "dictionary",
+   "kind": 2,
+   "gate_type": 3,
+   "level": 8,
+   "city_type": "中型城池",
+   "center_x": 942,
+   "center_y": 1379,
+   "xmin": 941,
+   "ymin": 1378,
+   "xmax": 943,
+   "ymax": 1380,
+   "shape_cell_count": 9,
+   "rectangular": true,
+   "map_area_ids": [
+    141,
+    156
+   ],
+   "map_area_names": [
+    "西祖谷要害",
+    "白髪山要害"
+   ],
+   "province_ids": [
+    8,
+    9
+   ],
+   "province_names": [
+    "安芸",
+    "嶺北"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 194,
+   "name": "庵谷関所",
+   "internal_name": "庵谷关所",
+   "name_source": "dictionary",
+   "kind": 2,
+   "gate_type": 3,
+   "level": 8,
+   "city_type": "中型城池",
+   "center_x": 1044,
+   "center_y": 1482,
+   "xmin": 1043,
+   "ymin": 1481,
+   "xmax": 1045,
+   "ymax": 1483,
+   "shape_cell_count": 9,
+   "rectangular": true,
+   "map_area_ids": [
+    137,
+    155
+   ],
+   "map_area_names": [
+    "粟井城",
+    "立川要害"
+   ],
+   "province_ids": [
+    8,
+    9
+   ],
+   "province_names": [
+    "安芸",
+    "嶺北"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 195,
+   "name": "玉谷関所",
+   "internal_name": "玉谷关所",
+   "name_source": "dictionary",
+   "kind": 2,
+   "gate_type": 1,
+   "level": 8,
+   "city_type": "中型城池",
+   "center_x": 446,
+   "center_y": 1611,
+   "xmin": 445,
+   "ymin": 1610,
+   "xmax": 447,
+   "ymax": 1612,
+   "shape_cell_count": 9,
+   "rectangular": true,
+   "map_area_ids": [
+    14,
+    36
+   ],
+   "map_area_names": [
+    "松森城",
+    "立花城"
+   ],
+   "province_ids": [
+    1,
+    2
+   ],
+   "province_names": [
+    "東予",
+    "中予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 196,
+   "name": "草木薮関所",
+   "internal_name": "草木薮关所",
+   "name_source": "dictionary",
+   "kind": 2,
+   "gate_type": 1,
+   "level": 8,
+   "city_type": "中型城池",
+   "center_x": 837,
+   "center_y": 2368,
+   "xmin": 836,
+   "ymin": 2367,
+   "xmax": 838,
+   "ymax": 2369,
+   "shape_cell_count": 9,
+   "rectangular": true,
+   "map_area_ids": [
+    38,
+    43
+   ],
+   "map_area_names": [
+    "猿越城",
+    "宿毛城"
+   ],
+   "province_ids": [
+    2,
+    3
+   ],
+   "province_names": [
+    "中予",
+    "南予"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 197,
+   "name": "三野関所",
+   "internal_name": "三野关所",
+   "name_source": "dictionary",
+   "kind": 2,
+   "gate_type": 1,
+   "level": 8,
+   "city_type": "中型城池",
+   "center_x": 1041,
+   "center_y": 1160,
+   "xmin": 1040,
+   "ymin": 1159,
+   "xmax": 1042,
+   "ymax": 1161,
+   "shape_cell_count": 9,
+   "rectangular": true,
+   "map_area_ids": [
+    64,
+    94
+   ],
+   "map_area_names": [
+    "芝生城",
+    "重清城"
+   ],
+   "province_ids": [
+    4,
+    5
+   ],
+   "province_names": [
+    "讃岐",
+    "阿波北"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 198,
+   "name": "赤石関所",
+   "internal_name": "赤石关所",
+   "name_source": "dictionary",
+   "kind": 2,
+   "gate_type": 1,
+   "level": 8,
+   "city_type": "中型城池",
+   "center_x": 1520,
+   "center_y": 1226,
+   "xmin": 1519,
+   "ymin": 1225,
+   "xmax": 1521,
+   "ymax": 1227,
+   "shape_cell_count": 9,
+   "rectangular": true,
+   "map_area_ids": [
+    96,
+    110
+   ],
+   "map_area_names": [
+    "夷山城",
+    "今津城"
+   ],
+   "province_ids": [
+    5,
+    6
+   ],
+   "province_names": [
+    "阿波北",
+    "阿波南"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 204,
+   "name": "浦戸湾西前哨地",
+   "internal_name": "浦户湾西前哨地",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 1085,
+   "center_y": 1764,
+   "xmin": 1084,
+   "ymin": 1763,
+   "xmax": 1086,
+   "ymax": 1765,
+   "shape_cell_count": 9,
+   "rectangular": true,
+   "map_area_ids": [
+    158
+   ],
+   "map_area_names": [
+    "岡豊城"
+   ],
+   "province_ids": [
+    10
+   ],
+   "province_names": [
+    "浦戸"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 205,
+   "name": "浦戸湾東前哨地",
+   "internal_name": "浦户湾东前哨地",
+   "name_source": "dictionary",
+   "kind": 1,
+   "gate_type": 0,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 1097,
+   "center_y": 1754,
+   "xmin": 1096,
+   "ymin": 1753,
+   "xmax": 1098,
+   "ymax": 1755,
+   "shape_cell_count": 9,
+   "rectangular": true,
+   "map_area_ids": [
+    158
+   ],
+   "map_area_names": [
+    "岡豊城"
+   ],
+   "province_ids": [
+    10
+   ],
+   "province_names": [
+    "浦戸"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 208,
+   "name": "深谷関所",
+   "internal_name": "深谷关所",
+   "name_source": "dictionary_suffix",
+   "kind": 2,
+   "gate_type": 5,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 1052,
+   "center_y": 1735,
+   "xmin": 1051,
+   "ymin": 1734,
+   "xmax": 1053,
+   "ymax": 1736,
+   "shape_cell_count": 9,
+   "rectangular": true,
+   "map_area_ids": [
+    158
+   ],
+   "map_area_names": [
+    "岡豊城"
+   ],
+   "province_ids": [
+    10
+   ],
+   "province_names": [
+    "浦戸"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 209,
+   "name": "屋头関所",
+   "internal_name": "屋头关所",
+   "name_source": "dictionary_suffix",
+   "kind": 2,
+   "gate_type": 5,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 1090,
+   "center_y": 1719,
+   "xmin": 1089,
+   "ymin": 1718,
+   "xmax": 1091,
+   "ymax": 1720,
+   "shape_cell_count": 9,
+   "rectangular": true,
+   "map_area_ids": [
+    158
+   ],
+   "map_area_names": [
+    "岡豊城"
+   ],
+   "province_ids": [
+    10
+   ],
+   "province_names": [
+    "浦戸"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 210,
+   "name": "新川関所",
+   "internal_name": "新川关所",
+   "name_source": "dictionary_suffix",
+   "kind": 2,
+   "gate_type": 5,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 1080,
+   "center_y": 1771,
+   "xmin": 1079,
+   "ymin": 1770,
+   "xmax": 1081,
+   "ymax": 1772,
+   "shape_cell_count": 9,
+   "rectangular": true,
+   "map_area_ids": [
+    158
+   ],
+   "map_area_names": [
+    "岡豊城"
+   ],
+   "province_ids": [
+    10
+   ],
+   "province_names": [
+    "浦戸"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 211,
+   "name": "大平山関所",
+   "internal_name": "大平山关所",
+   "name_source": "dictionary_suffix",
+   "kind": 2,
+   "gate_type": 5,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 1104,
+   "center_y": 1755,
+   "xmin": 1103,
+   "ymin": 1754,
+   "xmax": 1105,
+   "ymax": 1756,
+   "shape_cell_count": 9,
+   "rectangular": true,
+   "map_area_ids": [
+    158
+   ],
+   "map_area_names": [
+    "岡豊城"
+   ],
+   "province_ids": [
+    10
+   ],
+   "province_names": [
+    "浦戸"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 212,
+   "name": "奥工石山関所",
+   "internal_name": "奥工石山关所",
+   "name_source": "dictionary_suffix",
+   "kind": 2,
+   "gate_type": 5,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 824,
+   "center_y": 1445,
+   "xmin": 823,
+   "ymin": 1444,
+   "xmax": 825,
+   "ymax": 1446,
+   "shape_cell_count": 9,
+   "rectangular": true,
+   "map_area_ids": [
+    157
+   ],
+   "map_area_names": [
+    "大川要害"
+   ],
+   "province_ids": [
+    9
+   ],
+   "province_names": [
+    "嶺北"
+   ],
+   "terrain": "grass"
+  },
+  {
+   "id": 213,
+   "name": "朝谷川関所",
+   "internal_name": "朝谷川关所",
+   "name_source": "dictionary_suffix",
+   "kind": 2,
+   "gate_type": 5,
+   "level": 6,
+   "city_type": "中型城池",
+   "center_x": 880,
+   "center_y": 1393,
+   "xmin": 879,
+   "ymin": 1392,
+   "xmax": 881,
+   "ymax": 1394,
+   "shape_cell_count": 9,
+   "rectangular": true,
+   "map_area_ids": [
+    156
+   ],
+   "map_area_names": [
+    "白髪山要害"
+   ],
+   "province_ids": [
+    9
+   ],
+   "province_names": [
+    "嶺北"
+   ],
+   "terrain": "grass"
+  }
+ ]
+}

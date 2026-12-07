@@ -5,15 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
   <meta name="theme-color" content="#121820">
   <meta name="robots" content="noindex, nofollow">
-  <title>真戦 PK2マップ</title>
-  <link rel="stylesheet" href="style.css?v=pk2-v12">
+  <title>真戦マップ</title>
+  <link rel="stylesheet" href="style.css?v=v13">
 </head>
 <body>
   <div id="app">
     <header class="topbar">
       <div class="brand">
-        <strong>真戦 PK2マップ</strong>
+        <strong id="brandTitle">真戦マップ</strong>
       </div>
+      <div id="seasonSwitch" class="season-switch" role="group" aria-label="シーズン切替"></div>
       <div class="top-actions">
         <button id="fitBtn" class="icon-button text-button" type="button">全体</button>
         <button id="helpBtn" class="icon-button" type="button" aria-label="使い方">?</button>
@@ -21,7 +22,7 @@
     </header>
 
     <main id="mapStage" class="map-stage">
-      <canvas id="mapCanvas" aria-label="PK2マップ"></canvas>
+      <canvas id="mapCanvas" aria-label="マップ"></canvas>
 
       <div class="search-panel">
         <div class="search-box">
@@ -114,10 +115,13 @@
           <button class="sheet-close" value="cancel" aria-label="閉じる">×</button>
         </div>
         <div class="help-body">
+          <h3>シーズン</h3>
+          <p>画面上部の「PK2」「PK3」で切り替えます。切り替えるとページを読み直し、経路点・遮断関所・表示設定はシーズンごとに別々に保存されます。URL末尾に <code>?season=pk3</code> を付けて直接開くこともできます。</p>
+          <p>PK3には海上航路と資源州の表示がありません。PK3の地図画像はゲームの地形データから描いたもので、ゲーム内の地図画像そのものではありません。灰色の陸地は施設とつながらない範囲外の土地です。</p>
           <h3>地図</h3>
           <p>1本指で移動、2本指で拡大・縮小します。城・関所だけでなく、通行可能な任意地点をタップして出発・到着・経由地点に指定できます。</p>
           <h3>表示</h3>
-          <p>地図上部の「城名」「関所名」「資源州」で表示を切り替えます。関所名にはレベルも表示します。</p>
+          <p>地図上部の「城名」「関所名」「資源州」（PK2のみ）で表示を切り替えます。関所名にはレベルも表示します。</p>
           <h3>経路</h3>
           <p>地図上の通行可能な地点をタップして「ここから」「経由地」「ここまで」を指定します。地点を1つ以上登録すると、画面下部の操作バーから「詳細」を開けます。海上航路は常に使用し、必要に応じて通行不可にする関所を設定できます。経路点右側の「≡」を長押しし、そのまま上下へ動かすと順番を変更できます。</p>
           <p>「最短移動距離」は部隊の通行経路です。「最小占領マス数」は、通常の隣接占領で陸地の足場をつなぐ場合の必要マス数です。航路や占領できない葦原は占領経路に含めません。葦原内の足場不要の資源地や遷城専用地も、通常の足場には使いません。地図上の線は「移動ルート」「占領ルート」で切り替えられます。</p>
@@ -132,7 +136,6 @@
     </dialog>
   </div>
 
-  <script src="pk2_embedded_data.js?v=pk2-v12"></script>
-  <script src="app.js?v=pk2-v12"></script>
+  <script src="seasons.js?v=v13"></script>
 </body>
 </html>
