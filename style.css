@@ -154,3 +154,13 @@ button { -webkit-tap-highlight-color: transparent; }
   .coordinate-pill { left: 16px; bottom: 18px; }
   .bottom-sheet { left: 50%; right: auto; width: min(600px, 94vw); transform: translate(-50%, var(--sheet-drag-y,0px)); border-radius: 22px 22px 0 0; }
 }
+
+/* 真戦データ帳に戻るリンク：スマホは2行にして、題名の場所を残す */
+.databook-link { flex: 0 0 auto; display: flex; align-items: center; min-height: 40px; color: inherit; font-size: 13px; font-weight: 700; line-height: 1.25; text-decoration: none; white-space: nowrap; word-break: keep-all; }
+.databook-link:hover { text-decoration: underline; }
+@media (max-width: 480px) {
+  .topbar { gap: 8px; }
+  .databook-link { display: grid; align-content: center; width: 50px; font-size: 11px; white-space: normal; }
+  .brand strong { font-size: 14px; }
+}
+@media (max-width: 350px) { .brand strong { display: none; } }
