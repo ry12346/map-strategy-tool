@@ -82,7 +82,7 @@ const app = {
     const risky = checks.filter(k => k.ok && k.warnings.length && FACILITY.get(k.type).confirmTerrain);
     if (!risky.length) return true;
     return await dialog({
-      title: `${FACILITY.get(risky[0].type).name}を基本的に置けない場所です`,
+      title: '置けない場所が含まれています',
       body: [...risky.slice(0, 5).map(k => `${k.x},${k.y}: ${k.warnings.join(' ')}`), 'それでも置きますか？'],
       buttons: [{ id: 'no', label: 'やめる' }, { id: 'yes', label: 'このまま置く', kind: 'primary' }]
     }) === 'yes';
