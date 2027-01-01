@@ -17,7 +17,7 @@ export function openPhoto({ file = null, places, editor, terrain }) {
       h('div', { class: 'dialog-head' }, h('h2', {}, '画像からまとめて配置'), h('button', { type: 'button', class: 'icon-btn', 'aria-label': '閉じる', onclick: () => close(null) }, icon('close'))),
       h('div', { class: 'photo-body' }, h('div', { class: 'photo-stage' }, canvas, coord), side));
     const ctx = canvas.getContext('2d');
-    const s = { image: null, bitmap: null, frame: null, view: { x: 0, y: 0, k: 1 }, points: [], camera: null, problem: '', agree: null, found: [], ground: null, off: new Set(), tool: 'move', add: 'honjo', faction: 'own', factions: Object.fromEntries(Object.entries(TINTS).map(([k, t]) => [k, t.f])), box: null, busy: false, next: 1 };
+    const s = { image: null, bitmap: null, frame: null, view: { x: 0, y: 0, k: 1 }, points: [], camera: null, problem: '', agree: null, sure: false, found: [], ground: null, off: new Set(), tool: 'move', add: 'honjo', faction: 'own', factions: Object.fromEntries(Object.entries(TINTS).map(([k, t]) => [k, t.f])), box: null, busy: false, next: 1 };
     let result = null, width = 0, height = 0;
     const close = value => { result = value; el.close(); };
     const factionOf = o => o.tint ? s.factions[o.tint] : o.f;
@@ -65,15 +65,7 @@ export function openPhoto({ file = null, places, editor, terrain }) {
       else if (!c && hit) { p.at = { x: (hit.xmin + hit.xmax + 1) / 2, y: (hit.ymin + hit.ymax + 1) / 2 }; p.text = hit.name; } else if (name) p.bad = c ? 'マップの外の座標です' : '見つかりません。座標は「1000,1500」の形で入れてください';
       read();
     }
-    /** In the game some castles stand on cells that the map data counts as river, so a bank only makes a building doubtful. */
-    const none = new Map(), fits = (kind, x, y, tint) => {
-      const { ok, warnings, rect } = editor.check(kind, x, y, none);
-      if (!ok || !warnings.length) return ok;
-      if (kind === 'bakusha') return tint !== 'teal' && 0.5; // the water itself is as light blue as the third side
-      let good = 0, all = 0;
-      for (let b = rect.y0; b <= rect.y1; b++) for (let a = rect.x0; a <= rect.x1; a++) { all++; if (!editor.check('bakusha', a, b, none).warnings.length) good++; }
-      return good * 2 >= all && 0.5;
-    };
+    const none = new Map(), fits = (kind, x, y) => { const r = editor.check(kind, x, y, none); return r.ok && !r.warnings.length; };
     function read() {
       const known = done().map(p => ({ ...p.at, u: p.u, v: p.v }));
       s.camera = null;
@@ -81,13 +73,13 @@ export function openPhoto({ file = null, places, editor, terrain }) {
       s.problem = '';
       for (const q of s.points) q.miss = 0;
       s.found = s.found.filter(o => o.hand);
-      if (known.length < 2) return render();
+      if (!known.length) return render();
       s.busy = true;
       render();
       setTimeout(() => {
         const r = readPicture(s.image, known, s.frame, fits), hand = s.found;
         s.busy = false;
-        Object.assign(s, { camera: r.camera, problem: r.problem, agree: r.agree });
+        Object.assign(s, { camera: r.camera, problem: r.problem, agree: r.agree, sure: r.sure });
         if (!r.camera) return render();
         done().forEach((p, i) => { p.miss = r.miss[i]; });
         s.found = [...hand, ...r.found.map(o => ({ t: o.kind, x: o.x, y: o.y, tint: o.tint })).filter(o => !hand.some(q => overlap(o, q)))];
@@ -199,34 +191,46 @@ export function openPhoto({ file = null, places, editor, terrain }) {
     const intro = () => [h('section', {}, h('h3', {}, 'ゲームの画面を用意する'),
       p('ゲームのスクリーンショットから、本城や幕舎をまとめて配置します。画面を切り取らず、そのまま使ってください。'),
       p('地図を引いて、建物が赤・青・水色で塗られて見える画面だと、自動で見つけます。近づいた画面では、手で押して置けます。'),
-      p('座標がわかる場所（城・関所・自分の本城など）が2か所以上、写っている必要があります。'),
+      p('引き具合は、いちばん近づいた画面から数えて、ホイール15回ほどで幕舎まで、20〜25回で主城を広く読み取れます。26回からは主城が消えるので使えません。'),
+      p('座標がわかる場所（城・関所・自分の本城など）が1か所、写っている必要があります。'),
       h('button', { type: 'button', class: 'btn primary', id: 'photo-pick', onclick: choose }, icon('photo'), '画像を選ぶ'),
       p('画像をここへドラッグするか、Ctrl+V で貼り付けることもできます。画像はこの端末の中だけで使い、どこにも送りません。'))];
+    const missNote = o => {
+      if (!s.camera || s.busy || s.problem === 'spots' || !o.at || o.miss < (s.sure ? 1.6 : 0.9)) return null;
+      return s.sure ? h('p', { class: 'note' }, `約${Math.round(o.miss)}マスずれていたので、建物と地形に合わせて直しました。`) : h('p', { class: 'note bad' }, `画像と約${Math.round(o.miss)}マスずれています。押した場所と座標を確かめてください。`);
+    };
+    const PROBLEMS = {
+      more: '建物が少なくて、1か所だけでは位置が決まりません。もう1か所教えてください。',
+      far: '引きすぎていて、主城が写っていません。いちばん近づいた画面から、ホイール25回までの画面を使ってください。',
+      spots: '教えてもらった座標と画像が合いません。押した場所と座標を確かめるか、もう1か所教えてください。',
+      apart: '場所どうしの間隔が、画像と合いません。どれかの座標か、押した場所が違っています。直すか、もう1か所教えてください。',
+      ground: '川や山に重なる建物が多すぎます。座標か押した場所が違うようです。黄色の線が道に重なっているか確かめてください。'
+    };
     function spots() {
-      const need = 2 - done().length;
+      const first = !done().length, more = s.problem && s.problem !== 'far';
       return h('section', {}, h('h3', {}, '1. 場所を教える'),
-        p(need > 0 ? `座標のわかる場所を、画像の中で押してください（あと${need}か所）。旗や名前の札ではなく、建物の真ん中を押します。離れた2か所ほど正確です。` : '画像を押すと、場所を足せます。'),
+        p(first ? '座標のわかる場所を1か所、画像の中で押してください。旗や名前の札ではなく、建物の真ん中を押します。' : more ? '画像を押して、もう1か所教えてください。離れた場所ほど正確です。' : '画像を押すと、場所を足せます。'),
         h('datalist', { id: 'photo-places' }, places.map(q => h('option', { value: q.name }))),
         h('div', { class: 'spots' }, s.points.map((o, i) => h('div', { class: 'spot' }, h('b', {}, i + 1),
           h('div', {}, h('input', { type: 'text', class: 'field', id: `spot-${o.id}`, list: 'photo-places', autocomplete: 'off', value: o.text, placeholder: '901,1540 か 城の名前', 'aria-label': `${i + 1}番の座標か城の名前`, onchange: e => setPlace(o, e.target.value), onkeydown: e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); e.target.blur(); } } }),
-            o.bad ? h('p', { class: 'note bad' }, o.bad) : s.camera && !s.busy && s.problem !== 'spots' && o.at && o.miss > 0.9 ? h('p', { class: 'note bad' }, `画像と約${Math.round(o.miss)}マスずれています。押した場所と座標を確かめてください。`) : null),
+            o.bad ? h('p', { class: 'note bad' }, o.bad) : missNote(o)),
           h('button', { type: 'button', class: 'icon-btn', 'aria-label': `${i + 1}番を消す`, onclick: () => { s.points = s.points.filter(q => q !== o); read(); } }, icon('close'))))),
         h('button', { type: 'button', class: 'btn', onclick: choose }, '別の画像にする'));
     }
     function review() {
       const list = shown(), n = list.length, count = (key, v) => s.found.filter(o => o[key] === v).length, tool = (id, label) => h('button', { type: 'button', 'aria-pressed': String(s.tool === id), 'data-photo-tool': id, onclick: () => { s.tool = id; render(); } }, label);
       const checks = list.map(o => editor.check(o.t, o.x, o.y)).filter(r => r.ok), fresh = checks.length, odd = checks.filter(r => r.warnings.length).length;
-      const problem = s.problem && h('p', { class: 'note bad', id: 'photo-problem' }, s.problem === 'apart' ? '場所どうしの間隔が、画像と合いません。どれかの座標か、押した場所が違っています。直すか、もう1か所教えてください。' : '教えてもらった座標と画像が合いません。押した場所と座標を確かめるか、もう1か所教えてください。');
+      const problem = s.problem && h('p', { class: 'note bad', id: 'photo-problem' }, PROBLEMS[s.problem]), blocked = !!s.problem && s.problem !== 'ground';
       if (!s.camera) return h('section', {}, h('h3', {}, '2. 確かめて直す'), problem);
       return h('section', {}, h('h3', {}, '2. 確かめて直す'),
-        problem || p(s.agree === null ? '黄色の線が道に、青い帯が川に重なっているか確かめてください。ずれていたら、場所を教え直してください。' : '建物の並びと合いました。黄色の線が道に重なっていれば大丈夫です。1マスずれていたら、座標を確かめてください。'),
+        problem || p(s.sure ? '建物の並びと、川や山の位置が合いました。' : s.agree === null ? '黄色の線が道に、青い帯が川に重なっているか確かめてください。ずれていたら、場所を教え直してください。' : '建物の並びと合いました。黄色の線が道に重なっているか確かめてください。ずれていたら、もう1か所教えてください。'),
         s.found.length ? h('div', { class: 'photo-kinds', role: 'group', 'aria-label': '置く種類' }, FACILITIES.filter(f => count('t', f.id)).map(f => h('label', {}, h('input', { type: 'checkbox', checked: !s.off.has(f.id), 'data-kind': f.id, onchange: e => { s.off[e.target.checked ? 'delete' : 'add'](f.id); render(); } }), `${f.name} ${count('t', f.id)}`))) : null,
         s.found.length ? p('置かない種類は、チェックを外します。陣城は本城、営所は支城と読み取ります。') : !s.problem ? p('建物を自動では見つけられませんでした。「足す」で、画像を押して置けます。') : null,
         Object.entries(TINTS).filter(([k]) => count('tint', k)).map(([k, t]) => h('label', { class: 'row' }, h('span', {}, `${t.name}（${count('tint', k)}）`), factionSelect(s.factions[k], t.name, v => { s.factions[k] = v; }))),
         h('div', { class: 'segmented', role: 'group', 'aria-label': '画像の操作' }, tool('move', '動かす'), tool('add', '足す'), tool('erase', '消す')),
         s.tool === 'add' ? h('div', { class: 'row' }, h('select', { class: 'field small-select', 'aria-label': '足す設備', onchange: e => { s.add = e.target.value; } }, FACILITIES.map(f => h('option', { value: f.id, selected: f.id === s.add }, f.name))), factionSelect(s.faction, '足す設備の勢力', v => { s.faction = v; })) : null,
         p({ move: 'ドラッグで動かし、ホイールか2本指で拡大します。', add: '画像のマスを押すと、選んだ設備を足します。', erase: '押すと1つ、ドラッグで囲むとまとめて消します。' }[s.tool]),
-        h('button', { type: 'button', class: 'btn primary', id: 'photo-place', disabled: !fresh || !!s.problem, onclick: () => close(shown().map(o => ({ t: o.t, x: o.x, y: o.y, f: factionOf(o) }))) }, fresh ? `${fresh}個を今の場面に置く` : '置けるものがありません'),
+        h('button', { type: 'button', class: 'btn primary', id: 'photo-place', disabled: !fresh || blocked, onclick: () => close(shown().map(o => ({ t: o.t, x: o.x, y: o.y, f: factionOf(o) }))) }, fresh ? `${fresh}個を今の場面に置く` : '置けるものがありません'),
         odd ? p(`${odd}個は、マップでは置けない地面（川・山など）にかかっています。画像のとおりに置きます。`) : null,
         n > fresh ? p(`${n - fresh}個は、今の場面の設備や城と重なるため置きません。`) : null);
     }
@@ -268,7 +272,7 @@ export function openPhoto({ file = null, places, editor, terrain }) {
       if (was.mode === 'spot') return was.moved && was.spot.at ? read() : (side.querySelector(`#spot-${was.spot.id}`)?.focus(), request());
       if (box) { s.found = s.found.filter(o => { if (s.off.has(o.t)) return true; const c = corners(footprint(FACILITY.get(o.t), o.x, o.y)), x = (c[0].u + c[2].u) / 2 * s.view.k + s.view.x, y = (c[0].v + c[2].v) / 2 * s.view.k + s.view.y; return x < box.x0 || x > box.x1 || y < box.y0 || y > box.y1; }); return render(); }
       if (was.moved || was.button !== 0) return request();
-      if (!s.camera || s.tool === 'move') return s.camera && hit(at) ? request() : addPoint(toImage(at));
+      if (!s.camera || s.tool === 'move') return addPoint(toImage(at));
       const old = hit(at);
       if (s.tool === 'erase') { s.found = s.found.filter(o => o !== old); return render(); }
       s.off.delete(s.add);

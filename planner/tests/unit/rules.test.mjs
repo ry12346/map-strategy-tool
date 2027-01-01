@@ -7,7 +7,7 @@ import { castleFacts, castleTotals, castlesFor, hoursTo } from '../../src/shared
 import { FACILITIES, FACILITY, effectCells, effectRect, footprint } from '../../src/shared/facilities.js';
 import { MAP_H, MAP_W, cellsBetween, gridToWorld, parseCoordinate, worldToGrid } from '../../src/shared/map.js';
 import { LIMITS, PlanError, cleanPlan, emptyPlan } from '../../src/shared/plan.js';
-import { GATE_PLUS, groundOf, strategicAreas } from '../../src/shared/zones.js';
+import { GATE_GUESS, GATE_PLUS, groundOf, strategicAreas } from '../../src/shared/zones.js';
 
 const json = p => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
 const places = json('../../data/pk3-places.json'), classes = json('../../terrain.json').classes;
@@ -97,7 +97,9 @@ test('地域: 戦争地帯の推定と、本山城のまわり3マスの戦略�
   assert.deepEqual(strategicAreas(places), [{ name: '本山城', x0: 922, y0: 1497, x1: 933, y1: 1508 }]);
   for (const [x, y, ok] of [[926, 1498, false], [925, 1496, false], [925, 1495, true], [935, 1499, true], [934, 1499, false], [923, 1510, true], [920, 1504, true]]) assert.deepEqual(near.check('honjo', x, y).warnings, ok ? [] : ['戦略要地には遷城できません'], `${x},${y}`);
   for (const f of FACILITIES) if (f.id !== 'honjo') assert.ok(!near.check(f.id, 923, 1498).warnings.length, f.name);
-  for (const name of GATE_PLUS.keys()) assert.equal(places.find(p => p.name === name).level + GATE_PLUS.get(name), 8, 'ゲームの画面では Lv.8');
+  const after = n => places.find(p => p.name === n).level + GATE_PLUS.get(n);
+  assert.deepEqual([...GATE_PLUS.keys()].map(after), [8, 8, 8, 8, 9, 8, 8, 9], 'ゲームの画面のレベル');
+  assert.deepEqual([...GATE_GUESS], ['東祖谷落合関所']);
 });
 test('地形: ゲームと合わない資源の種類は持たない', () => {
   assert.deepEqual([[1055, 1686], [1057, 1687], [1053, 1687]].map(([x, y]) => terrainAt(x, y).name), ['土地', '駅路', '戦争地帯'], 'ゲームで見比べた3か所');
@@ -179,22 +181,30 @@ test('案の検査: 上限と不正な値をはじき、正しい案はそのま
 });
 
 const place = name => places.find(p => p.name === name);
-test('城の数字: ゲームの画面どおりで、見ていないレベルは埋めない', () => {
-  const row = n => { const r = castleFacts(place(n)); return r && [r.level, r.durability, ...r.troops, ...r.guard, r.resource, r.treasury, r.members]; };
+test('城の数字: ゲームの画面どおりで、見ていない所は埋めない', () => {
+  const row = n => { const r = castleFacts(place(n)); return [r.level, r.durability, ...r.troops, ...r.guard, r.resource, r.treasury, r.members]; };
   assert.deepEqual(row('犬墓城'), [4, 15000, 21000, 8, 2100, 1, 300, 100, 1]);
   assert.deepEqual(row('井上城'), [5, 50000, 27000, 10, 3600, 1, 400, 110, 2]);
   assert.deepEqual(row('粟井城'), [7, 200000, 45000, 18, 6000, 1, 750, 130, 4]);
   assert.deepEqual(row('立川要害'), [8, 400000, 60000, 24, 7200, 1, 1000, 150, 5]);
   assert.deepEqual(row('本山城'), [9, 800000, 75000, 40, 9600, 1, 2000, 170, 6]);
   assert.deepEqual(row('助藤関所'), [8, 400000, 60000, 24, 7200, 1, 500, 120, 3]);
-  for (const n of ['岡豊城', '高峠城', '北山関所', '下小南川関所', '長畑関所']) assert.equal(row(n), null, n);
+  assert.deepEqual(row('芝生城'), [6, 100000, 36000, 14, 4800, 1, 500, 120, 3]);
+  assert.deepEqual([...row('岡豊城'), castleFacts(place('岡豊城')).hegemony], [10, 1800000, 90000, 60, 12000, 1, 3000, 200, 10, 80]);
+  assert.deepEqual(row('庵谷関所'), [8, 400000, 60000, 24, 7200, 1, 1000, 150, 5]);
+  assert.deepEqual(row('大井平関所'), [9, 800000, 75000, 40, 9600, 1, 2000, 170, 6]);
+  assert.deepEqual(row('東祖谷落合関所'), [9, 800000, 75000, 40, 9600, 1, 750, 130, 4], '上がった後も、報酬は元のレベルのまま');
+  assert.deepEqual(castleFacts(place('東祖谷落合関所')).before, { durability: 200000, troops: [45000, 18], guard: [6000, 1] });
+  assert.equal(castleFacts(place('助藤関所')).before.durability, undefined);
+  assert.deepEqual([castleFacts(place('北山関所')).durability, castleFacts(place('北山関所')).members], [undefined, 3]);
+  for (const p of places) assert.ok(castleFacts(p)?.members > 0, `${p.name}: どの城も計算に入る`);
 });
-test('一門の計算: 自軍の城だけを足し、未確認の城は別に数える', () => {
+test('一門の計算: 自軍の城だけを足す', () => {
   const castles = Object.fromEntries([['立川要害', 'own'], ['本山城', 'own'], ['助藤関所', 'own'], ['岡豊城', 'own'], ['粟井城', 'enemy'], ['井上城', 'ally']].map(([n, f]) => [place(n).id, f]));
   const t = castleTotals(castles, places);
-  assert.deepEqual([t.cities, t.gates, t.resource, t.treasury, t.members, t.hegemony, t.unknown.map(p => p.name)], [3, 1, 3500, 440, 14, 40, ['岡豊城']]);
+  assert.deepEqual([t.cities, t.gates, t.resource, t.treasury, t.members, t.hegemony], [3, 1, 6500, 640, 24, 120]);
   assert.equal(castleTotals(undefined, places).members, 0);
-  assert.deepEqual(castlesFor(31, {}, places), [{ level: 5, count: 16 }, { level: 7, count: 8 }, { level: 8, count: 7 }], 'Lv.4は24城、Lv.9は3城しかないので出さない');
+  assert.deepEqual(castlesFor(31, {}, places), [{ level: 5, count: 16 }, { level: 6, count: 11 }, { level: 7, count: 8 }, { level: 8, count: 7 }], 'Lv.4は24城、Lv.9は3城、Lv.10は1城しかないので出さない');
   assert.deepEqual([hoursTo(980000, 920000, 600), hoursTo(10, 10, 0), hoursTo(10, 5, 0)], [100, 0, null]);
 });
 test('城の持ち主と一門の数字: 場面ごとに変えられ、元に戻せて、保存前の検査を通る', () => {

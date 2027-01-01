@@ -4,21 +4,24 @@ import { GATE_PLUS } from './zones.js';
 
 export const CASTLE_ROWS = spec.levels, MEMBER_GOAL = spec.memberGoal;
 
-/** The row for a castle once it is taken, or null when that level has not been seen in the game. */
+/**
+ * The numbers of a castle. A gate that goes up when it is taken keeps the rewards of its own level; what defends it is that of the
+ * new level, and `before` then holds the defence until it is taken (empty when it has not been seen).
+ */
 export function castleFacts(place) {
-  if (place.kind === 'city') return CASTLE_ROWS.find(r => r.kind === 'city' && r.level === place.level) ?? null;
-  const plus = GATE_PLUS.get(place.name); // gates were only seen after they went up
-  return plus ? CASTLE_ROWS.find(r => r.kind === 'gate' && r.from === place.level && r.level === place.level + plus) ?? null : null;
+  const row = level => CASTLE_ROWS.find(r => r.kind === place.kind && r.level === level), own = row(place.level), plus = place.kind === 'gate' && GATE_PLUS.get(place.name);
+  if (!plus) return own;
+  const defence = ({ durability, troops, guard }) => ({ durability, troops, guard });
+  return { ...own, ...defence(row(place.level + plus)), level: place.level + plus, before: defence(own) };
 }
 
-/** What all castles of one side give together. `castles`: {place id: side}. `unknown`: owned, but their numbers are not known. */
+/** What all castles of one side give together. `castles`: {place id: side}. */
 export function castleTotals(castles, places, side = 'own') {
-  const sum = { cities: 0, gates: 0, resource: 0, treasury: 0, members: 0, hegemony: 0, unknown: [] };
+  const sum = { cities: 0, gates: 0, resource: 0, treasury: 0, members: 0, hegemony: 0 };
   for (const p of places) {
     if (castles?.[p.id] !== side) continue;
     sum[p.kind === 'gate' ? 'gates' : 'cities']++;
     const r = castleFacts(p);
-    if (!r) { sum.unknown.push(p); continue; }
     for (const k of ['resource', 'treasury', 'members', 'hegemony']) sum[k] += r[k] ?? 0;
   }
   return sum;

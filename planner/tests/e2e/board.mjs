@@ -187,6 +187,15 @@ await step('スマホ: 閲覧、2本指の拡大、1回目のタップで確認�
   for (let i = 1; i <= 5; i++) await touch('touchMove', [[150 - i * 10, 400], [250 + i * 10, 400]]);
   await touch('touchEnd', []);
   assert.ok(await scale() > s0 * 1.5);
+  const view = () => P.page.evaluate(() => { const { view: v, least } = window.__app.view; return [v.scale / least, v.x, v.y].map(n => Math.round(n * 100) / 100); });
+  for (let k = 0; k < 6; k++) {
+    await touch('touchStart', [[60, 400], [330, 400]]);
+    for (let i = 1; i <= 5; i++) await touch('touchMove', [[60 + i * 24, 400], [330 - i * 24, 400]]);
+    await touch('touchEnd', []);
+  }
+  const out = await view();
+  await P.page.evaluate(() => window.__app.view.fit());
+  assert.deepEqual([out[0], out], [1, await view()], '地図全体が見える所より引けない');
   await jump(P.page, '612,1296');
   const n = (await items(P.page)).length;
   await P.page.tap('[data-tool="place:eisho"]');

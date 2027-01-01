@@ -1,17 +1,17 @@
 // Finds castles and camps in a screenshot of the game. Zoomed out, the game paints them in one colour per side:
 // red, blue and light blue. Zoomed in they look like real buildings, and then nothing is found here.
-import { cellSize, fitCamera, toMap, toPicture, usualTilt } from './camera.js';
+import { MAX_FAR, cameraAt, cellSize, fitCamera, toMap, toPicture, usualTilt } from './camera.js';
 
 export const TINTS = ['red', 'blue', 'teal'];
 const SURE = 0.45; // below this line-up the known spots are taken to be wrong
 const S = 6, WHITE = 3; // samples per cell side on the straightened picture; index of the table that counts white
 // Half sizes in cells: the building, the gap around it, and the ring that has to be free. `lean`: where its middle appears,
 // seen from the middle of its cells (roofs stand a little further up in the picture). `least`: how much has to be coloured;
-// `cells`: the same once the exact place is known; `clear`: the same on ground where nothing should stand.
+// `cells`: the same once the exact place is known.
 const SHAPES = {
-  honjo: { w: 0.85, h: 0.95, gap: 0.3, ring: 0.28, least: 0.27, apart: 2.5, keep: 1.7, px: 9, lean: [-0.06, -0.06], cells: 0.22, clear: 0.4, size: 3 },
-  shijo: { w: 0.55, h: 0.5, gap: 0.2, ring: 0.3, least: 0.55, apart: 1.6, keep: 1.1, px: 12, lean: [-0.06, -0.06], cells: 0.5, clear: 0.75, size: 2 },
-  bakusha: { w: 0.17, h: 0.19, gap: 0.12, ring: 0.16, least: 0.5, apart: 0.8, keep: 0.5, px: 24, lean: [-0.16, -0.27], cells: 0.5, clear: 0.8, size: 1 }
+  honjo: { w: 0.85, h: 0.95, gap: 0.3, ring: 0.28, least: 0.27, apart: 2.5, keep: 1.7, px: 9, lean: [-0.06, -0.06], cells: 0.22, size: 3 },
+  shijo: { w: 0.55, h: 0.5, gap: 0.2, ring: 0.3, least: 0.55, apart: 1.6, keep: 1.1, px: 12, lean: [-0.06, -0.06], cells: 0.5, size: 2 },
+  bakusha: { w: 0.17, h: 0.19, gap: 0.12, ring: 0.16, least: 0.5, apart: 0.8, keep: 0.5, px: 24, lean: [-0.16, -0.27], cells: 0.5, size: 1 }
 };
 
 function tintOf(r, g, b) {
@@ -46,13 +46,16 @@ function scorer({ W, H, sums }, shape) {
   const half = v => Math.round(v * S), box = more => [half(shape.w + more), half(shape.h + more)], a = box(0), b = box(shape.gap), c = box(shape.gap + shape.ring);
   const count = (t, i, j, [p, q]) => { const s = sums[t], n = W + 1; return s[(j + q) * n + i + p] - s[(j - q) * n + i + p] - s[(j + q) * n + i - p] + s[(j - q) * n + i - p]; };
   const size = ([p, q]) => 4 * p * q, free = size(c) - size(b);
-  return (t, i, j) => {
+  const score = (t, i, j) => {
     if (i < c[0] || j < c[1] || i > W - c[0] || j > H - c[1]) return 0;
     const inside = count(t, i, j, a) / size(a);
     if (inside < shape.least) return 0;
     if (inside > 0.5 && count(WHITE, i, j, a) / size(a) > 0.035) return 0; // a banner: plain colour with a white sign on it
     return inside - 1.5 * (count(t, i, j, c) - count(t, i, j, b)) / free;
   };
+  /** How much of the gap around the building is coloured: a lot when the building is really larger than this outline. */
+  score.spill = (t, i, j) => (count(t, i, j, b) - count(t, i, j, a)) / (size(b) - size(a));
+  return score;
 }
 const near = (o, p, d) => Math.abs(o.x - p.x) < d && Math.abs(o.y - p.y) < d;
 function search(flat, camera, kind, taken) {
@@ -72,7 +75,7 @@ function search(flat, camera, kind, taken) {
       for (let dj = -3; dj <= 3; dj++) for (let di = -3; di <= 3; di++) best = Math.max(best, smaller(f.tint, f.i + di, f.j + dj));
       if (best > 0.68 && best > f.score + 0.12) continue;
     }
-    kept.push(f);
+    kept.push({ ...f, spill: score.spill(f.tint, f.i, f.j) });
   }
   return kept;
 }
@@ -129,8 +132,7 @@ function onCells(image, camera, frame, fits) {
       const c = cells(kind, o.x, o.y);
       if (c.some(k => used.has(k) || refused.has(k))) continue;
       const hidden = !inside(kind, o.x, o.y) || onButton(frame, toPicture(camera, o.x + mid, o.y + mid));
-      const ground = hidden ? 0 : Number(fits(kind, o.x, o.y, o.tint));
-      if (!ground || (ground < 1 && o.score < shape.clear)) { for (const k of c) (hidden ? used : refused).add(k); continue; } // a hidden castle is no small castle either
+      if (hidden || !fits(kind, o.x, o.y)) { for (const k of c) (hidden ? used : refused).add(k); continue; } // a hidden castle is no small castle either
       for (const k of c) used.add(k);
       found.push(o);
     }
@@ -173,10 +175,10 @@ function lineUp(list, start, points, { far = 0.15, tilt = 0.06, steps = 40, near
   return { camera: shift.p, agree: best.agree, weight: best.score * list.length }; // the weight compares line-ups of different size: a few buildings agree by chance
 }
 
-/** Camera from the known spots alone. With three or more, one that does not go with the others is left out. */
+/** Camera from two or more known spots alone. With three or more, one that does not go with the others is left out. */
 function firstFit(points, frame) {
   const off = (camera, o) => { const g = toMap(camera, o.u, o.v); return g ? Math.hypot(g.x - o.x, g.y - o.y) : 99; };
-  const possible = r => r && r.worst < 3 && r.camera.far < 250 && Object.values(r.camera).every(Number.isFinite);
+  const possible = r => r && r.worst < 3 && r.camera.far < MAX_FAR && Object.values(r.camera).every(Number.isFinite);
   let use = points;
   if (points.length > 2) {
     let best = null;
@@ -189,44 +191,97 @@ function firstFit(points, frame) {
     if (best) use = points.filter(o => off(best.camera, o) < 2.5);
   }
   const r = fitCamera(use, frame);
-  return possible(r) ? { camera: r.camera, use } : null;
+  return possible(r) ? { camera: r.camera, use } : { camera: null, use, far: r?.worst < 3 && r.camera.far >= MAX_FAR };
+}
+
+/** Buildings that are clear enough to measure with. The buttons of the game are at the edges of the picture. */
+function marks(image, camera, frame) {
+  return findAll(image, camera, frame).map(o => { const s = toPicture(camera, o.x, o.y); return { ...o, u: s.u, v: s.v }; })
+    .filter(o => o.score > 0.5 && o.u > frame.left + frame.width * 0.14 && o.u < frame.left + frame.width * 0.9 && o.v > frame.top + frame.height * 0.2 && o.v < frame.top + frame.height * 0.88);
 }
 
 /**
- * Buildings in a picture. `points` are two or more known spots {x, y, u, v}, which only have to be roughly right: the
- * buildings themselves then put the camera in its exact place. `fits(kind, x, y, tint)` tells whether a building can
- * stand there: false, true, or 0.5 when the map data says no but may be too rough, as on river banks.
- * `problem`: 'spots' when no camera or line-up goes with the spots, 'apart' when the spots do not go with each other (then it is
- * unknown which one is right), otherwise ''. `miss`: how far each spot is off, in cells. `agree` is null with too few buildings to tell.
+ * Cameras from one known spot, the best first: of all distances the game allows, only the right one lines the buildings up. Castles in
+ * even rows line up at other distances too; there they are larger than their outlines, or look like small castles, and a picture of
+ * almost nothing but small castles is unlikely.
  */
-export function readPicture(image, points, frame, fits = () => true) {
-  const first = firstFit(points, frame);
-  if (!first) return { camera: null, found: [], problem: 'spots', agree: null, miss: [] };
-  let camera = first.camera, agree = null;
-  // the buttons of the game are at the edges of the picture
-  const inMiddle = o => o.u > frame.left + frame.width * 0.14 && o.u < frame.left + frame.width * 0.9 && o.v > frame.top + frame.height * 0.2 && o.v < frame.top + frame.height * 0.88;
-  const look = () => findAll(image, camera, frame).map(o => { const s = toPicture(camera, o.x, o.y); return { ...o, u: s.u, v: s.v }; }).filter(o => o.score > 0.5 && inMiddle(o));
-  let few = [];
+function fromOne(image, point, frame) {
+  const all = [];
+  for (let far = MAX_FAR / 1.2; far > 12; far /= 1.25) {
+    const camera = cameraAt(point, far, frame), list = camera ? marks(image, camera, frame) : [];
+    if (list.length < 8) continue;
+    const r = lineUp(list, camera, [point], { far: 0.13, tilt: 0.03, steps: 24 });
+    all.push({ camera: r.camera, weight: r.weight * (1 - 0.6 * list.filter(o => o.kind === 'shijo').length / list.length) * (1 - list.reduce((n, o) => n + o.spill, 0) / list.length) });
+  }
+  all.sort((a, b) => b.weight - a.weight);
+  return all.filter((o, i) => o.weight > all[0].weight * 0.5 && !all.slice(0, i).some(b => Math.abs(Math.log(b.camera.far / o.camera.far)) < 0.2)).slice(0, 3);
+}
+
+/** Puts the camera in its exact place with the buildings. `agree` is null when there are too few of them to tell. */
+function exactCamera(image, start, use, frame) {
+  let camera = start, agree = null;
   for (let round = 0; round < 2; round++) {
-    const list = look();
-    if (list.length < 8) { few = list; break; }
+    const list = marks(image, camera, frame);
+    if (list.length < 8) return { camera: start, agree: null, lined: false, few: list };
     // one colour at a time as well: in some pictures one colour is mostly grid lines and buttons
     const groups = [list, ...TINTS.flatMap((_, t) => [list.filter(o => o.tint === t), list.filter(o => o.tint === t && o.kind === 'bakusha')])].filter((l, i, all) => l.length >= 8 && l.length !== all[i - 1]?.length);
-    const r = groups.map(l => ({ ...lineUp(l, camera, first.use, round ? { far: 0.02, tilt: 0.015, steps: 16, near: camera.tilt } : {}), list: l })).reduce((a, b) => b.weight > a.weight ? b : a);
-    if (r.list.length < 25 && r.agree < 2.4 / Math.sqrt(r.list.length)) { few = list; agree = null; break; } // so few can line up by chance
+    const r = groups.map(l => ({ ...lineUp(l, camera, use, round ? { far: 0.02, tilt: 0.015, steps: 16, near: camera.tilt } : {}), list: l })).reduce((a, b) => b.weight > a.weight ? b : a);
+    if (r.list.length < 25 && r.agree < 2.4 / Math.sqrt(r.list.length)) return { camera: start, agree: null, lined: false, few: list }; // so few can line up by chance
     agree = r.agree;
-    if (agree < (round ? SURE : 0.3)) break;
+    if (agree < (round ? SURE : 0.3)) return { camera: start, agree, lined: false, few: [] };
     camera = r.camera;
     for (let k = 0; k < 2; k++) {
       const ties = r.list.map(o => ({ ...o, ...toMap(camera, o.u, o.v) })).map(o => ({ u: o.u, v: o.v, ...snap(o) })).filter(o => o.miss < (k ? 0.22 : 0.32)).map(o => ({ u: o.u, v: o.v, x: o.ideal[0], y: o.ideal[1], weight: 0.5 }));
       if (ties.length >= 8) camera = fitCamera(ties, frame, { start: camera, loose: ties.length > 25 }).camera;
     }
   }
-  const lined = agree !== null && agree >= SURE;
-  if (!lined) camera = first.camera;
-  const miss = points.map(o => { const g = toMap(camera, o.u, o.v); return g ? Math.hypot(g.x - o.x, g.y - o.y) : 99; });
+  return { camera, agree, lined: true, few: [] };
+}
+
+/**
+ * The line-up leaves open which cell is which, and a spot may be pressed or typed a little off. Buildings keep clear of rivers,
+ * mountains and castles, so on the right cells hardly any is in the way (1 to 5 % on real pictures) and one cell beside it far more.
+ * `sure`: one shift within ten cells stands out like that; the camera is then moved there. Otherwise only a much better one close by
+ * is taken. `share`: buildings in the way, 0 to 1.
+ */
+function onGround(image, camera, frame, fits) {
+  const list = marks(image, camera, frame).map(o => ({ ...o, ...snap(o) })).filter(o => o.miss < 0.3), known = new Map(), tries = [];
+  const clear = (kind, x, y) => { const k = `${kind} ${x},${y}`; if (!known.has(k)) known.set(k, !!fits(kind, x, y)); return known.get(k); };
+  for (let dy = -10; dy <= 10; dy++) for (let dx = -10; dx <= 10; dx++) { const n = list.reduce((n, o) => n + !clear(o.kind, o.at[0] + dx, o.at[1] + dy), 0); tries.push({ dx, dy, n, cost: n + Math.hypot(dx, dy) / 2 }); } // a small mistake is more likely than a big one
+  const now = tries.find(t => !t.dx && !t.dy), [best, next] = tries.sort((a, b) => a.cost - b.cost);
+  const sure = list.length >= 20 && best.n <= list.length * 0.12 && next.cost - best.cost >= Math.max(4, list.length * 0.03);
+  const close = tries.find(t => Math.max(Math.abs(t.dx), Math.abs(t.dy)) < 3), to = sure ? best : now.n - close.n >= 5 && close.n <= now.n / 2 ? close : now;
+  return { camera: { ...camera, x0: camera.x0 + to.dx, y0: camera.y0 + to.dy }, sure, share: list.length < 20 ? 0 : to.n / list.length };
+}
+
+/**
+ * Buildings in a picture. `points` are known spots {x, y, u, v}: one is enough when many buildings are in sight, and they only have to be
+ * roughly right, because the buildings themselves put the camera in its exact place. `fits(kind, x, y)` tells whether a building
+ * can stand there.
+ * `problem`: 'more' when one spot is not enough, 'far' when the game does not draw castles at this distance, 'spots' when no
+ * line-up goes with the spots, 'apart' when the spots do not go with each other and the ground does not tell which one is right, 'ground' when
+ * many buildings would stand in rivers and mountains (then the place is probably wrong), otherwise ''.
+ * `miss`: how far each spot is off, in cells. `agree` is null with too few buildings to tell.
+ */
+export function readPicture(image, points, frame, fits = () => true) {
+  const missed = camera => points.map(o => { const g = toMap(camera, o.u, o.v); return g ? Math.hypot(g.x - o.x, g.y - o.y) : 99; });
+  const placed = r => { if (r?.lined) Object.assign(r, onGround(image, r.camera, frame, fits)); return r; };
+  const together = r => missed(r.camera).filter(m => m < 1.6).length > 1;
+  const first = points.length > 1 ? firstFit(points, frame) : { camera: null };
+  let r = first.camera && placed(exactCamera(image, first.camera, first.use, frame));
+  if (!r || (r.agree !== null && !r.sure && !(r.lined && together(r)))) for (const p of points.slice(0, 4)) { // one of the spots may be wrong
+    for (const { camera } of fromOne(image, p, frame)) {
+      const exact = placed(exactCamera(image, camera, [p], frame));
+      if (exact.lined && (exact.sure || !r?.lined)) r = exact;
+      if (r?.sure) break;
+    }
+    if (r?.sure) break;
+  }
+  if (!r) return { camera: null, found: [], agree: null, miss: [], problem: points.length < 2 ? 'more' : first.far ? 'far' : 'spots' };
+  const { camera } = r, miss = missed(camera);
   // with only a few buildings there is no line-up to rely on: read them only if most stand where buildings have to stand
-  const exact = few.filter(o => o.miss < 0.25), plain = new Set(exact.map(o => `${o.kind} ${o.at}`));
-  const found = lined ? onCells(image, camera, frame, fits) : agree === null && exact.length > few.length * 0.6 ? onCells(image, camera, frame, fits).filter(o => plain.has(`${o.kind} ${o.x},${o.y}`)) : [];
-  return { camera, found, agree, miss, problem: agree !== null && !lined ? 'spots' : miss.filter(m => m < 1.6).length < 2 ? 'apart' : '' };
+  const exact = r.few.filter(o => o.miss < 0.25), plain = new Set(exact.map(o => `${o.kind} ${o.at}`));
+  const found = r.lined ? onCells(image, camera, frame, fits) : r.agree === null && exact.length > r.few.length * 0.6 ? onCells(image, camera, frame, fits).filter(o => plain.has(`${o.kind} ${o.x},${o.y}`)) : [];
+  const problem = r.agree !== null && !r.lined ? 'spots' : r.sure ? '' : points.length > 1 && !together(r) ? 'apart' : r.share > 0.2 ? 'ground' : '';
+  return { camera, found, agree: r.agree, sure: !!r.sure, miss, problem };
 }

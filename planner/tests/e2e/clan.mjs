@@ -8,11 +8,17 @@ const own = name => page.evaluate(n => { const { editor, view } = window.__app; 
 await enter(A);
 await ready(page);
 
-await step('城を押すと、ゲームと同じ数字が出る。見ていないレベルは未確認', async () => {
+await step('城を押すと、ゲームと同じ数字が出る。見ていない数字は未確認', async () => {
   await look(927, 1502);
   for (const t of ['本山城（927,1502）', '守護所', '800,000', '75,000×40', '9,600×1', '+40', '+2,000/時間', '+170/時間', '+6']) await info().getByText(t, { exact: true }).waitFor();
   await look(1041, 1686);
-  await info().getByText('耐久度・駐城部隊・占領報酬は未確認です。').waitFor();
+  for (const t of ['1,800,000（上昇中の値）', '90,000×60', '+80', '+10']) await info().getByText(t, { exact: true }).waitFor();
+  await look(1079, 1287);
+  for (const t of ['200,000 → 800,000', '45,000×18 → 75,000×40', '+750/時間', '+4']) await info().getByText(t, { exact: true }).waitFor();
+  await info().getByText('「関所昇格」と出ていることからの推定です').waitFor();
+  await look(921, 1446);
+  assert.equal(await info().getByText('未確認', { exact: true }).count(), 3);
+  await info().getByText('当てはまるかは未確認です').waitFor();
 });
 await step('持ち主を決めると、右の合計に入る。元に戻せる', async () => {
   await look(959, 1426);
@@ -34,7 +40,6 @@ await step('一覧で選び、ゲームの今の上限から、150まであと�
   await page.fill('#castle-search', '');
   await page.selectOption('#castle-level', '10');
   await box.getByLabel('岡豊城').check();
-  await box.getByText('合計に入っていない所: 岡豊城').waitFor();
   await box.getByLabel('岡豊城').uncheck();
   await page.click('#clan-from-game');
   await page.fill('#ask-input', '5');
@@ -45,7 +50,7 @@ await step('一覧で選び、ゲームの今の上限から、150まであと�
   await press(page, '計算');
   await box.getByText('119 / 150', { exact: true }).waitFor();
   assert.equal(await page.inputValue('#clan-members'), '111');
-  await box.getByText('あと31人。同じレベルの城だけで増やすなら、Lv.5をあと16城、Lv.7をあと8城、Lv.8をあと7城です。').waitFor();
+  await box.getByText('あと31人。同じレベルの城だけで増やすなら、Lv.5をあと16城、Lv.6をあと11城、Lv.7をあと8城、Lv.8をあと7城です。').waitFor();
 });
 await step('蔵入金: 必要な額がたまるまでの時間', async () => {
   const set = async (id, v) => { await page.fill(id, v); await page.press(id, 'Tab'); };
@@ -57,10 +62,10 @@ await step('蔵入金: 必要な額がたまるまでの時間', async () => {
   await set('#clan-funds', '-5');
   await page.getByText('0以上の数字を入れてください').waitFor();
   assert.equal(await page.inputValue('#clan-funds'), '92');
-  const row = box.getByRole('row', { name: '城 Lv.6' });
+  const row = box.getByRole('row', { name: '関所 Lv.6' });
   await row.scrollIntoViewIfNeeded();
   assert.match(await row.textContent(), /未確認/);
-  assert.match(await box.getByRole('row', { name: '関所 Lv.6→8' }).textContent(), /400,000.*60,000×24.*7,200×1.*\+500.*\+120.*\+3/);
+  assert.match(await box.getByRole('row', { name: '関所 Lv.8' }).textContent(), /400,000.*60,000×24.*7,200×1.*\+1,000.*\+150.*\+5/);
   assert.ok((await row.boundingBox()).height > 15);
   await shot(page, 'clan');
   await box.locator('[data-id="ok"]').click();
