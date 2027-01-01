@@ -190,6 +190,19 @@ export class Editor {
     return (this.doc.ranges[type] ?? null) !== (n || null) && this.commit({ ...this.doc, ranges });
   }
 
+  /** Who owns these castles in this scene; null: nobody. */
+  setCastles(ids, side) {
+    const castles = { ...this.scene.castles }, before = JSON.stringify(castles);
+    for (const id of ids) if (side) castles[id] = side; else delete castles[id];
+    return JSON.stringify(castles) !== before && this.setScene({ castles });
+  }
+  /** A number about the clan (plan.js, CLAN_FIELDS); null removes it. */
+  setClan(field, n) {
+    const clan = { ...this.doc.clan };
+    if (n === null) delete clan[field]; else clan[field] = n;
+    return (this.doc.clan?.[field] ?? null) !== n && this.commit({ ...this.doc, clan });
+  }
+
   // ---- scenes ----
   goScene(id) { this.sceneId = id; this.keepValid(); this.changed(); }
   /** A new scene starts as a copy of the current one and is put right after it. */

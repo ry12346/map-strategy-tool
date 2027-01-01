@@ -1,0 +1,18 @@
+{
+  "説明": "城・関所のレベルごとの数字。ゲームの画面（土地情報）で確かめたものだけを書いています。seen はその城。載っていないレベルは、画面に「未確認」と出て、計算に入りません。ゲームで確かめられたら、行を足してください。",
+  "項目": {
+    "kind": "city は城、gate は関所",
+    "level": "表示されるレベル。from があるときは、占領で from から level に上がった後の数字",
+    "durability": "耐久度", "troops": "駐城部隊 [兵力, 部隊数]", "guard": "城防衛軍 [兵力, 部隊数]",
+    "resource": "資源（1時間あたり）", "treasury": "一門蔵入金（1時間あたり）", "members": "一門メンバーの上限", "hegemony": "覇業枠"
+  },
+  "memberGoal": 150,
+  "levels": [
+    { "kind": "city", "level": 4, "type": "一般の城", "durability": 15000, "troops": [21000, 8], "guard": [2100, 1], "resource": 300, "treasury": 100, "members": 1, "seen": "犬墓城" },
+    { "kind": "city", "level": 5, "type": "一般の城", "durability": 50000, "troops": [27000, 10], "guard": [3600, 1], "resource": 400, "treasury": 110, "members": 2, "seen": "井上城" },
+    { "kind": "city", "level": 7, "type": "一般の城", "durability": 200000, "troops": [45000, 18], "guard": [6000, 1], "resource": 750, "treasury": 130, "members": 4, "seen": "粟井城" },
+    { "kind": "city", "level": 8, "type": "一般の城", "durability": 400000, "troops": [60000, 24], "guard": [7200, 1], "resource": 1000, "treasury": 150, "members": 5, "seen": "立川要害" },
+    { "kind": "city", "level": 9, "type": "守護所", "durability": 800000, "troops": [75000, 40], "guard": [9600, 1], "resource": 2000, "treasury": 170, "members": 6, "hegemony": 40, "seen": "本山城" },
+    { "kind": "gate", "level": 8, "from": 6, "type": "関所", "durability": 400000, "troops": [60000, 24], "guard": [7200, 1], "resource": 500, "treasury": 120, "members": 3, "seen": "助藤関所" }
+  ]
+}

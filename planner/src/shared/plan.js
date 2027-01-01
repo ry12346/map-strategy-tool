@@ -4,7 +4,7 @@ import { FACILITY, FACTION, MAX_RANGE, footprint } from './facilities.js';
 export const FORMAT = 1;
 export const LIMITS = {
   title: 60, scenes: 10, sceneName: 20, items: 2000, itemsTotal: 6000, name: 40, memo: 500,
-  drawings: 200, points: 400, text: 80, bytes: 900_000
+  drawings: 200, points: 400, text: 80, castles: 300, clan: 1e12, bytes: 900_000
 };
 export const DRAW_KINDS = { arrow: '矢印', line: '線', area: '範囲', text: '文字' };
 export const DRAW_COLORS = ['#ffd23f', '#ff6b5e', '#58a6ff', '#4ade80', '#ffffff', '#1b1f24'];
@@ -73,6 +73,28 @@ function cleanDrawing(raw) {
   return out;
 }
 
+/** {place id: side}. Ids that are not on the map do no harm: nothing shows or counts them. */
+function cleanCastles(raw) {
+  if (raw === undefined) return null;
+  if (!isObject(raw)) fail('城の持ち主のデータが正しくありません');
+  const list = Object.entries(raw);
+  if (list.length > LIMITS.castles) fail(`城の持ち主は${LIMITS.castles}か所までです`);
+  for (const [id, f] of list) if (!/^[1-9]\d{0,3}$/.test(id) || typeof f !== 'string' || !FACTION.has(f)) fail('城の持ち主の指定が正しくありません');
+  return list.length ? Object.fromEntries(list) : null;
+}
+export const CLAN_FIELDS = ['members', 'treasury', 'funds', 'goal']; // what does not come from castles: member limit, income; then money at hand and needed
+function cleanClan(raw) {
+  if (raw === undefined) return null;
+  if (!isObject(raw)) fail('一門の数字が正しくありません');
+  const out = {};
+  for (const k of CLAN_FIELDS) {
+    if (raw[k] === undefined) continue;
+    if (!Number.isInteger(raw[k]) || raw[k] < 0 || raw[k] > LIMITS.clan) fail('一門の数字が正しくありません');
+    out[k] = raw[k];
+  }
+  return Object.keys(out).length ? out : null;
+}
+
 /** Check plan data from outside (server request, file, browser storage) and return a clean copy. Throws PlanError. */
 export function cleanPlan(raw) {
   if (!isObject(raw)) fail('案のデータが正しくありません');
@@ -98,12 +120,15 @@ export function cleanPlan(raw) {
     if (sceneIds.has(id)) fail('場面の番号が重なっています');
     sceneIds.add(id);
     const unique = o => { if (ids.has(o.id)) fail('設備の番号が重なっています'); ids.add(o.id); return o; };
+    const castles = cleanCastles(s.castles);
     return {
       id, name: cleanText(s.name, LIMITS.sceneName, '場面の名前') || '場面',
       items: s.items.map(i => unique(cleanItem(i, used))),
-      drawings: (s.drawings ?? []).map(d => unique(cleanDrawing(d)))
+      drawings: (s.drawings ?? []).map(d => unique(cleanDrawing(d))),
+      ...(castles && { castles })
     };
   });
-  return { format: FORMAT, season: SEASON, ranges, scenes };
+  const clan = cleanClan(raw.clan);
+  return { format: FORMAT, season: SEASON, ranges, ...(clan && { clan }), scenes };
 }
 export const countItems = plan => Math.max(...plan.scenes.map(s => s.items.length));

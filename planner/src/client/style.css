@@ -169,6 +169,32 @@ dt { color: var(--muted); } dd { margin: 0; }
 .photo-kinds label { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; font-weight: 600; }
 .small-select { width: auto; min-width: 108px; }
 
+.dialog.clan { width: min(820px, calc(100vw - 24px)); }
+.dialog.clan .dialog-body { grid-auto-rows: max-content; }
+.clan-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.clan-cards section { display: grid; align-content: start; gap: 9px; min-width: 0; padding: 12px 14px 14px; border: 1px solid var(--line); border-radius: var(--r); }
+.clan-cards .full { grid-column: 1 / -1; }
+.clan-cards h3 { margin: 0; }
+.clan-cards dl { font-size: 14px; }
+.clan-cards dd { text-align: right; }
+.big { margin: 0; font-size: 24px; font-weight: 800; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.meter { height: 8px; border-radius: 4px; background: #0f151c; overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--accent); }
+.table { overflow-x: auto; }
+.table table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.table th, .table td { padding: 6px 9px; border-bottom: 1px solid var(--line); text-align: right; }
+.table th:first-child { text-align: left; }
+.table thead th { color: var(--muted); font-weight: 600; }
+.table .now { background: #173a63; }
+.table .dim { color: var(--muted); text-align: left; }
+.castle-filter { display: grid; grid-template-columns: 1.4fr 1fr 1fr auto; gap: 8px; align-items: center; }
+.check-line { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.castle-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; height: 300px; align-content: start; overflow-y: auto; border: 1px solid var(--line); border-radius: var(--r); padding: 4px 10px; }
+.castle-row { display: flex; align-items: center; gap: 8px; min-width: 0; border-bottom: 1px solid var(--line); }
+.castle-row label { flex: 1; display: flex; align-items: center; gap: 10px; min-width: 0; padding: 7px 0; cursor: pointer; }
+.castle-row span { display: grid; min-width: 0; }
+.castle-row small { color: var(--muted); font-size: 11.5px; }
+
 .toast { position: fixed; z-index: 30; pointer-events: none; left: 50%; bottom: 62px; transform: translate(-50%, 12px); max-width: calc(100vw - 32px); padding: 10px 18px; border-radius: 10px; background: #f3f6f9; color: #14202c; font-weight: 600; opacity: 0; visibility: hidden; transition: opacity .18s, transform .18s, visibility .18s; }
 .toast.show { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
 .toast.bad { background: #ffd9d6; color: #6a120b; }
@@ -204,6 +230,8 @@ dt { color: var(--muted); } dd { margin: 0; }
   .field, .search input, .stack .field { font-size: 16px; }
   .readonly { padding: 7px 8px 7px 12px; font-size: 13px; }
   .toast { bottom: 120px; width: max-content; }
+  .clan-cards, .castle-list { grid-template-columns: minmax(0, 1fr); }
+  .castle-filter { grid-template-columns: 1fr 1fr; }
   .tool.wide { width: 118px; font-size: 11px; }
   .photo { width: 100vw; height: 100dvh; border: 0; border-radius: 0; }
   .photo-body { grid-template: minmax(0, 1fr) minmax(0, 46%) / minmax(0, 1fr); }
