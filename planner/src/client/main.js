@@ -6,6 +6,7 @@ import { DRAW_COLORS, DRAW_KINDS, LIMITS, PlanError, cleanPlan, cleanTitle, empt
 import { GATE_PLUS, inArea } from '../shared/zones.js';
 import { ask, dialog, download, formatDate, h, icon, pickFile, toast } from './dom.js';
 import { attachInput } from './input.js';
+import { imageIn, openPhoto } from './photo.js';
 import { LocalStore, ServerStore } from './stores.js';
 import { loadTerrain } from './terrain.js';
 import { MapView } from './view.js';
@@ -345,11 +346,28 @@ function renderPalette() {
       h('div', { class: 'factions', role: 'group', 'aria-label': '置く設備の勢力' }, FACTIONS.map(f => h('button', { type: 'button', 'aria-pressed': String(state.faction === f.id), style: { '--c': f.color }, onclick: () => { state.faction = f.id; renderPalette(); } }, f.name)))),
     ...[['設備', false], ['一門設備', true]].map(([label, clan]) => h('div', { class: 'edit-only group' }, h('h3', {}, label),
       h('div', { class: 'tools two' }, FACILITIES.filter(f => !!f.clan === clan).map(f => tool(`place:${f.id}`, f.name, h('i', { class: `glyph s${f.size}`, style: { '--c': color } }, f.glyph), { title: `${f.name}（${f.size}x${f.size}）` }))))),
+    h('div', { class: 'edit-only group' }, h('button', { type: 'button', class: 'tool wide', id: 'from-photo', onclick: () => placeFromPhoto() }, icon('photo'), h('span', {}, '画像からまとめて配置'))),
     h('div', { class: 'edit-only group' }, h('h3', {}, '書き込み'),
       h('div', { class: 'tools two' }, [['arrow', '矢印'], ['line', '直線'], ['free', '自由線'], ['area', '範囲塗り'], ['text', '文字']].map(([k, l]) => tool(`draw:${k}`, l, icon(k)))),
       drawing ? pens(() => state.color, () => state.width, c => { state.color = c; refreshPens(); }, w => { state.width = w; refreshPens(); }) : null));
   refreshPens();
 }
+async function placeFromPhoto(file = null) {
+  if (editor.readonly || !terrain || document.querySelector('dialog[open]')) return;
+  app.setTool('select');
+  const list = await openPhoto({ file, places: view.places, editor, terrain });
+  if (!list?.length) return;
+  const { added, skipped, full } = editor.addMany(list);
+  if (!added.length) return toast('置ける設備がありませんでした', 'bad');
+  editor.selection = new Set(added.map(i => i.id));
+  editor.changed();
+  view.goTo(added.reduce((s, i) => s + i.x, 0) / added.length, added.reduce((s, i) => s + i.y, 0) / added.length, 5);
+  toast(`${added.length}個を置きました（元に戻せます）${skipped ? `。重なる${skipped}個は置いていません` : ''}${full ? `。上限のため${full}個は置いていません` : ''}`, full ? 'bad' : 'good');
+}
+window.addEventListener('paste', e => {
+  const file = imageIn(e.clipboardData);
+  if (file && current && !document.querySelector('dialog[open]')) { e.preventDefault(); placeFromPhoto(file); }
+});
 function refreshPens() { for (const f of paletteLive) f(); }
 function pens(color, width, onColor, onWidth) {
   return h('div', { class: 'pens' },
@@ -599,6 +617,7 @@ function help() {
     title: '使い方', wide: true, buttons: [{ id: 'ok', label: '閉じる', kind: 'primary' }], body: [
       h('h3', {}, '地図'), li('ドラッグで移動、ホイールか2本指で拡大・縮小します。', '上の検索欄に「1000,1500」や城の名前を入れると、その場所へ移ります。', '馬防柵や書き込みの最中に地図を動かすときは、右ボタンか、スペースキーを押しながらドラッグします（スマホは2本指）。'),
       h('h3', {}, '設備'), li('勢力と設備を選び、地図をクリックして置きます。黄色い枠が座標の基準になるマスです。', '馬防柵はドラッグで続けて置けます。', 'スマホでは、1回目のタップで場所を確かめ、「ここに置く」で置きます。', '重なりとマップの外には置けません。', '山や川、戦争地帯で建設できない設備は、赤い破線で注意します。本城は、戦略要地も含めて、置く前に確認します。', '設備を選んでいないときに何もないマスを押すと、ゲーム内の説明が右に出ます。', '土地の資源の種類は表示しません。最後はゲームで確かめてください。'),
+      h('h3', {}, '画像からまとめて配置'), li('ゲームのスクリーンショットから、本城・支城・幕舎を読み取って置きます。Ctrl+Vで貼り付けても始められます。', '画像の中で、座標のわかる場所を2か所教えると、残りの位置は自動で決まります。', '画像はこの端末の中だけで使い、どこにも送りません。'),
       h('h3', {}, '選択'), li('クリックで選び、ドラッグで動かします。', 'Shiftを押しながらクリックすると追加、ドラッグすると範囲でまとめて選べます。', 'Deleteで削除、Ctrl+Zで元に戻す、Ctrl+Yでやり直し、Ctrl+Sで保存です。'),
       h('h3', {}, '場面'), li('下の「場面を追加」で、今の配置を引き継いだ次の場面を作ります。開いている場面の名前を押すと、名前の変更や並べ替えができます。'),
       h('h3', {}, '保存'), store.shared ? li('「保存」を押すと全員に公開されます。それまでの変更は自分にしか見えません。', '他の人の案は見るだけです。「コピーして自分の案を作る」で自由に変えられます。', '他の人の保存は、タブの切り替えか更新ボタンで反映されます。')
