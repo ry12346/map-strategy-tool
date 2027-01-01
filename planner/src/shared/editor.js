@@ -3,12 +3,14 @@ import { checkPlacement, buildOccupancy, buildPlaceIndex } from './placement.js'
 import { FACILITY } from './facilities.js';
 import { LIMITS, emptyPlan, newId } from './plan.js';
 import { cellKey } from './map.js';
+import { strategicAreas } from './zones.js';
 
 const HISTORY = 200;
 
 export class Editor {
   constructor({ places = [], terrainAt = null } = {}) {
     this.placeIndex = buildPlaceIndex(places);
+    this.strategic = strategicAreas(places);
     this.terrainAt = terrainAt;
     this.onChange = () => {};
     this.load({ title: '', plan: emptyPlan() });
@@ -86,7 +88,7 @@ export class Editor {
     return this.occupancyMap;
   }
   check(type, x, y, occupied = this.occupancy()) {
-    return checkPlacement(FACILITY.get(type), x, y, { occupied, placeIndex: this.placeIndex, terrainAt: this.terrainAt });
+    return checkPlacement(FACILITY.get(type), x, y, { occupied, placeIndex: this.placeIndex, terrainAt: this.terrainAt, strategic: this.strategic });
   }
   roomFor(n) {
     const total = this.doc.scenes.reduce((sum, s) => sum + s.items.length, 0);
@@ -104,10 +106,10 @@ export class Editor {
   }
   /** Continuous placement: cells that are taken or cannot be built on are skipped and counted. */
   placeMany(type, cells, faction) {
-    const occupied = new Map(this.occupancy()), added = [], spec = FACILITY.get(type);
+    const occupied = new Map(this.occupancy()), added = [];
     let skipped = 0;
     for (const [x, y] of cells) {
-      const res = checkPlacement(spec, x, y, { occupied, placeIndex: this.placeIndex, terrainAt: this.terrainAt });
+      const res = this.check(type, x, y, occupied);
       if (!res.ok || res.warnings.length || this.roomFor(added.length + 1)) { skipped++; continue; }
       const item = { id: newId(), t: type, x, y, f: faction };
       added.push(item);

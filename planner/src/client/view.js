@@ -17,6 +17,7 @@ export class MapView {
     this.view = { x: 0, y: 0, scale: 1 };
     this.terrain = null;
     this.places = [];
+    this.areas = [];
     this.pending = false;
     this.widths = new Map();
     new ResizeObserver(() => this.resize()).observe(canvas);
@@ -118,6 +119,7 @@ export class MapView {
     ctx.lineWidth = 1;
     ctx.stroke();
     if (s.show.grid) this.paintGrid(env, see);
+    if (s.show.zones) this.paintAreas(env);
     if (s.show.range) { if (s.overlay) this.paintRanges(env, s.overlay.scene.items, s.overlay.ranges, 0.5); this.paintRanges(env, s.scene.items, s.ranges, 1); }
     if (s.overlay) { ctx.globalAlpha = 0.45; this.paintDrawings(env, s.overlay.scene.drawings); this.paintItems(env, s.overlay.scene.items, { overlay: true }); ctx.globalAlpha = 1; }
     this.paintPlaceNames(env);
@@ -151,6 +153,24 @@ export class MapView {
       ctx.strokeStyle = color;
       ctx.lineWidth = 1;
       ctx.stroke();
+    }
+  }
+  /** Strategic areas: where the main castle cannot be moved to. */
+  paintAreas(env) {
+    const { ctx, grid, cellPx, visible, v } = env;
+    if (cellPx < 1.5) return;
+    for (const a of this.areas) {
+      if (!visible(a)) continue;
+      grid();
+      ctx.fillStyle = 'rgba(122,62,160,.16)';
+      ctx.fillRect(a.x0, a.y0, a.x1 - a.x0 + 1, a.y1 - a.y0 + 1);
+      this.outline(env, a, '#7a3ea0', 1.6, [7, 4]);
+      if (cellPx < 5) continue;
+      const c = this.toScreen((a.x0 + a.x1 + 1) / 2, a.y0 + 0.8, v);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = `700 11px ${FONT}`;
+      this.label(ctx, '戦略要地', c.x, c.y, '#f0dcff', '#4a2166');
     }
   }
   paintRanges({ ctx, grid, screen, visible }, items, ranges, alpha) {
@@ -305,7 +325,7 @@ export class MapView {
       if (p.level < min || !(p.kind === 'gate' ? show.gates : show.cities)) continue;
       const c = this.toScreen((p.xmin + p.xmax + 1) / 2, (p.ymin + p.ymax + 1) / 2, v);
       if (c.x < -60 || c.y < -30 || c.x > width + 60 || c.y > height + 30) continue;
-      const text = `${p.name}${p.kind === 'gate' ? ` Lv.${p.level}` : ''}`, w = this.textWidth(text, font) / 2 + 3;
+      const text = `${p.name}${p.kind === 'gate' ? ` Lv.${p.level}${p.taken ? `（占領後${p.taken}）` : ''}` : ''}`, w = this.textWidth(text, font) / 2 + 3;
       const y = c.y + Math.max(13, (p.ymax - p.ymin + 1) * v.scale * 0.62 + 11), box = [c.x - w, y - 9, c.x + w, y + 9];
       if (placed.some(b => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) continue;
       placed.push(box);
@@ -421,6 +441,7 @@ export class MapView {
         }
       }
     }
+    if (s.cell && !s.selection.size) this.outline(env, { x0: s.cell[0], y0: s.cell[1], x1: s.cell[0], y1: s.cell[1] }, '#ffe14d', 2.5);
     if (s.hover && !s.ghosts.length && cellPx >= 6 && inMap(...s.hover)) this.outline(env, { x0: s.hover[0], y0: s.hover[1], x1: s.hover[0], y1: s.hover[1] }, 'rgba(255,255,255,.9)', 1.5);
     if (s.draft) { screen(); this.paintDrawing(ctx, s.draft, v); }
     if (s.flash) { this.outline(env, s.flash, '#111820', 6); this.outline(env, s.flash, '#ffe14d', 3.5); }

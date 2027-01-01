@@ -1,5 +1,6 @@
 import spec from '../../terrain.json' with { type: 'json' };
 import { MAP_W, MAP_H } from '../shared/map.js';
+import { groundOf } from '../shared/zones.js';
 
 const CLASSES = spec.classes;
 const FLAT = new Set(['sea', 'outside', 'city', 'gate', 'unseen']);
@@ -21,6 +22,7 @@ function canvas(w, h) {
 export async function loadTerrain() {
   const cells = await readBytes();
   if (cells.length !== MAP_W * MAP_H) throw new Error('terrain size');
+  const ground = groundOf(cells, CLASSES); // before painting: it adds the war zones
   const full = canvas(MAP_W, MAP_H), ctx = full.getContext('2d'), image = ctx.createImageData(MAP_W, MAP_H);
   const px = new Uint32Array(image.data.buffer);
   const table = CLASSES.map(c => Array.from({ length: 16 }, (_, k) => {
@@ -39,6 +41,6 @@ export async function loadTerrain() {
   }
   return {
     levels,
-    at: (x, y) => x >= 0 && y >= 0 && x < MAP_W && y < MAP_H ? CLASSES[cells[y * MAP_W + x]] : null
+    at: (x, y) => x >= 0 && y >= 0 && x < MAP_W && y < MAP_H ? ground(x, y) : null
   };
 }

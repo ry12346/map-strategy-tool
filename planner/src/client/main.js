@@ -3,6 +3,7 @@ import { Editor } from '../shared/editor.js';
 import { FACILITIES, FACILITY, FACTIONS, FACTION, MAX_RANGE, effectCells, footprint } from '../shared/facilities.js';
 import { inMap, parseCoordinate } from '../shared/map.js';
 import { DRAW_COLORS, DRAW_KINDS, LIMITS, PlanError, cleanPlan, cleanTitle, emptyPlan } from '../shared/plan.js';
+import { GATE_PLUS, inArea } from '../shared/zones.js';
 import { ask, dialog, download, formatDate, h, icon, pickFile, toast } from './dom.js';
 import { attachInput } from './input.js';
 import { LocalStore, ServerStore } from './stores.js';
@@ -16,15 +17,16 @@ const prefs = (() => { try { return JSON.parse(localStorage.getItem(PREFS)) ?? {
 const keep = (k, v) => { prefs[k] = v; try { localStorage.setItem(PREFS, JSON.stringify(prefs)); } catch { /* private mode */ } };
 
 const state = {
-  tool: 'select', faction: 'own', color: 0, width: 2, ghosts: [], draft: null, box: null, flash: null, hover: null, touchCell: null, overlay: null,
-  show: { range: true, names: true, cities: true, gates: true, grid: true, ...prefs.show, factions: Object.fromEntries(FACTIONS.map(f => [f.id, true])) },
+  tool: 'select', faction: 'own', color: 0, width: 2, ghosts: [], draft: null, box: null, flash: null, hover: null, cell: null, touchCell: null, overlay: null,
+  show: { range: true, names: true, cities: true, gates: true, grid: true, zones: true, ...prefs.show, factions: Object.fromEntries(FACTIONS.map(f => [f.id, true])) },
   get scene() { return editor.scene; }, get ranges() { return editor.doc.ranges; }, get selection() { return editor.selection; },
   warned: item => terrainWarnings(item).length > 0
 };
 let me = null, plans = [], current = null, terrain = null; // current: server meta of the open plan, or {id: null} before the first save
 const editor = new Editor({ places: placesData, terrainAt: (x, y) => terrain?.at(x, y) });
 const view = new MapView($('map'), state);
-view.places = [...placesData].sort((a, b) => b.level - a.level || a.id - b.id);
+view.areas = editor.strategic;
+view.places = placesData.map(p => GATE_PLUS.has(p.name) ? { ...p, taken: p.level + GATE_PLUS.get(p.name) } : p).sort((a, b) => b.level - a.level || a.id - b.id);
 
 const warnCache = new WeakMap();
 function terrainWarnings(item) {
@@ -33,6 +35,7 @@ function terrainWarnings(item) {
   if (!w) { w = editor.check(item.t, item.x, item.y, new Map()).warnings; warnCache.set(item, w); }
   return w;
 }
+const groundNames = (x, y) => [terrain?.at(x, y)?.name, inArea(editor.strategic, x, y) ? '戦略要地' : ''].filter(Boolean);
 const planName = p => `${p.mine && store.shared ? '自分' : p.author.name}の案`;
 const sourceText = p => p?.source ? `元: ${p.source.author}の案「${p.source.title}」` : '';
 
@@ -44,6 +47,7 @@ const app = {
     state.tool = tool;
     state.ghosts = [];
     state.touchCell = null;
+    app.lookAt(null);
     const type = tool.startsWith('place:') ? FACILITY.get(tool.slice(6)) : null;
     app.say(type ? `${type.name}: ${type.drag ? 'クリックかドラッグで置く' : `地図をクリックして置く（${type.anchor === 'top' ? '上のマス' : type.size > 1 ? '中心のマス' : 'そのマス'}を指定）`}`
       : { box: 'ドラッグした範囲の設備を選びます', 'draw:text': '文字を置く場所をクリックしてください', 'draw:area': '塗りたい範囲を囲むようにドラッグしてください' }[tool] ?? (tool.startsWith('draw:') ? '地図の上をドラッグしてください' : ''));
@@ -57,7 +61,7 @@ const app = {
     if (!state.touchCell) state.ghosts = [];
     const ok = cell && inMap(...cell), place = ok && editor.placeIndex.get(cell[1] * 2000 + cell[0]);
     $('coord').textContent = ok ? `${cell[0]},${cell[1]}` : '--,--';
-    $('ground').textContent = ok ? place?.name ?? terrain?.at(...cell)?.name ?? '' : '';
+    $('ground').textContent = ok ? place?.name ?? groundNames(...cell).join('・') : '';
     if (cell && state.tool.startsWith('place:') && !editor.readonly && !state.touchCell) app.ghost(cell);
     else if (ok && state.tool === 'select') {
       const it = editor.occupancy().get(cell[1] * 2000 + cell[0]);
@@ -75,6 +79,12 @@ const app = {
   async moveBy(dx, dy) {
     if (!await app.allowTerrain(editor.checkMove(dx, dy).map(k => ({ ...k, type: k.item.t })))) return { ok: false, cancelled: true };
     return editor.move(dx, dy);
+  },
+  /** The cell whose description is shown while nothing is selected. */
+  lookAt(cell) {
+    state.cell = cell && inMap(...cell) ? cell : null;
+    if (current) renderPanel();
+    view.request();
   },
   preview(cell) { state.touchCell = cell; app.ghost(cell); renderTouchBar(); view.request(); },
   /** The main castle on ground that normally cannot be built on: only after the person says so. */
@@ -164,7 +174,7 @@ async function leaveCurrent() {
 /** Swap the open plan. The map position, zoom and display switches stay exactly as they are. */
 function show(meta, plan, { dirty = false, title = meta.title } = {}) {
   current = meta;
-  state.touchCell = null;
+  state.touchCell = state.cell = null;
   state.ghosts = [];
   editor.load({ title, plan, readonly: !meta.mine, dirty });
   if (editor.readonly || state.tool === 'box') app.setTool('select'); else renderTouchBar();
@@ -333,8 +343,8 @@ function renderPalette() {
     h('div', { class: 'tools two' }, tool('select', '選択・移動', icon('cursor')), tool('box', '範囲選択', icon('box'))),
     h('div', { class: 'edit-only group' }, h('h3', {}, '勢力'),
       h('div', { class: 'factions', role: 'group', 'aria-label': '置く設備の勢力' }, FACTIONS.map(f => h('button', { type: 'button', 'aria-pressed': String(state.faction === f.id), style: { '--c': f.color }, onclick: () => { state.faction = f.id; renderPalette(); } }, f.name)))),
-    h('div', { class: 'edit-only group' }, h('h3', {}, '設備'),
-      h('div', { class: 'tools two' }, FACILITIES.map(f => tool(`place:${f.id}`, f.name, h('i', { class: `glyph s${f.size}`, style: { '--c': color } }, f.glyph), { title: `${f.name}（${f.size}x${f.size}）` })))),
+    ...[['設備', false], ['一門設備', true]].map(([label, clan]) => h('div', { class: 'edit-only group' }, h('h3', {}, label),
+      h('div', { class: 'tools two' }, FACILITIES.filter(f => !!f.clan === clan).map(f => tool(`place:${f.id}`, f.name, h('i', { class: `glyph s${f.size}`, style: { '--c': color } }, f.glyph), { title: `${f.name}（${f.size}x${f.size}）` }))))),
     h('div', { class: 'edit-only group' }, h('h3', {}, '書き込み'),
       h('div', { class: 'tools two' }, [['arrow', '矢印'], ['line', '直線'], ['free', '自由線'], ['area', '範囲塗り'], ['text', '文字']].map(([k, l]) => tool(`draw:${k}`, l, icon(k)))),
       drawing ? pens(() => state.color, () => state.width, c => { state.color = c; refreshPens(); }, w => { state.width = w; refreshPens(); }) : null));
@@ -353,7 +363,7 @@ function pens(color, width, onColor, onWidth) {
 let panelKey = '', overlayKey = '', live = [], paletteLive = [], sink = live;
 function renderPanel(force = false) {
   const items = editor.selectedItems(), drawings = editor.selectedDrawings();
-  const key = JSON.stringify([current?.id, editor.readonly, items.map(i => i.id), drawings.map(d => d.id)]);
+  const key = JSON.stringify([current?.id, editor.readonly, items.map(i => i.id), drawings.map(d => d.id), state.cell]);
   if (force || key !== panelKey) {
     if ($('panel-body').contains(document.activeElement)) document.activeElement.blur(); // finishes the edit before its field goes away
     panelKey = key;
@@ -382,7 +392,8 @@ function choices(cls, label, options, disabled, isOn, pick) {
 }
 function selectionSection(items, drawings) {
   const ro = editor.readonly, n = items.length + drawings.length, del = ro ? null : h('button', { type: 'button', class: 'btn danger', onclick: app.removeSelected }, icon('trash'), n > 1 ? `${n}個を削除` : '削除');
-  if (!n) return h('section', {}, h('h3', {}, '選んだもの'), h('p', { class: 'note' }, ro ? '設備を選ぶと、名前とメモを見られます。' : '設備を選ぶと、名前・メモ・勢力を変えられます。Shiftを押しながらドラッグすると、まとめて選べます。'));
+  if (!n && state.cell) return cellSection(...state.cell);
+  if (!n) return h('section', {}, h('h3', {}, '選んだもの'), h('p', { class: 'note' }, `${ro ? '設備を選ぶと、名前とメモを見られます。' : '設備を選ぶと、名前・メモ・勢力を変えられます。Shiftを押しながらドラッグすると、まとめて選べます。'}何もないマスを押すと、その場所の説明を見られます。`));
   const faction = () => choices('segmented colored', '勢力', FACTIONS.map(f => ({ text: f.name, color: f.color })), ro, i => editor.selectedItems().every(x => x.f === FACTIONS[i].id), i => editor.updateSelected({ f: FACTIONS[i].id }));
   if (items.length === 1 && !drawings.length) {
     const spec = FACILITY.get(items[0].t), item = () => editor.selectedItems()[0] ?? items[0], place = h('dd'), range = h('dd'), warn = h('p', { class: 'note bad' });
@@ -406,7 +417,8 @@ function selectionSection(items, drawings) {
       h('label', { class: 'stack', for: 'item-memo' }, 'メモ', typed(h('textarea', { class: 'field', id: 'item-memo', rows: 3, maxlength: LIMITS.memo, disabled: ro }), () => item().m ?? '', v => editor.updateSelected({ m: v }))),
       faction(),
       h('label', { class: 'stack', for: 'item-coord' }, `座標（${spec.size === 1 ? 'そのマス' : spec.anchor === 'top' ? '上のマス' : '中心のマス'}）`, coord),
-      h('dl', {}, h('dt', {}, '占有'), place, h('dt', {}, '効果範囲'), range), warn, del);
+      h('dl', {}, h('dt', {}, '占有'), place, h('dt', {}, '効果範囲'), range, spec.vision ? [h('dt', {}, '視界'), h('dd', {}, `周囲${spec.vision}マス`)] : null),
+      spec.about ? h('p', { class: 'note' }, spec.about) : null, warn, del);
   }
   if (!items.length) {
     const d = drawings[0], now = () => editor.selectedDrawings()[0] ?? d;
@@ -417,6 +429,14 @@ function selectionSection(items, drawings) {
   const counts = new Map();
   for (const i of items) counts.set(i.t, (counts.get(i.t) ?? 0) + 1);
   return h('section', {}, h('h3', {}, `${n}個を選択中`), h('p', { class: 'note' }, [...counts].map(([t, c]) => `${FACILITY.get(t).name} ${c}`).concat(drawings.length ? [`書き込み ${drawings.length}`] : []).join('、')), faction(), del);
+}
+/** What the game says about a place, for a cell or castle that was pressed. */
+function cellSection(x, y) {
+  const place = view.places.find(p => x >= p.xmin && x <= p.xmax && y >= p.ymin && y <= p.ymax), ground = terrain?.at(x, y);
+  const about = place ? [`${place.kind === 'gate' ? '関所など' : '城'}　Lv.${place.level}　${place.province.replace('|', '・')}`, place.taken ? `占領するとLv.${place.taken}になります。` : '']
+    : [...(ground?.about ?? (ground?.rule === 'normal' ? [] : ['基本的に建設できません。'])), ground?.estimated ? 'ここが戦争地帯かどうかは、ゲームの画面からの推定です。' : '', inArea(editor.strategic, x, y) ? '戦略要地には遷城できません。' : ''];
+  return h('section', { id: 'cell-info' }, h('h3', {}, `${place?.name ?? groundNames(x, y).join('・')}（${x},${y}）`), about.filter(Boolean).map(t => h('p', { class: 'note' }, t)),
+    about.some(Boolean) ? null : h('p', { class: 'note' }, '設備を置ける普通の土地です。'));
 }
 function rangeSection() {
   return h('section', {}, h('h3', {}, '未確認の効果範囲'), h('p', { class: 'note' }, 'ゲームで確認できていない範囲です。設備の外側へ何マスかを入れると、仮の範囲を破線で表示します。'),
@@ -437,7 +457,7 @@ function showSection() {
   const s = state.show, flag = (k, l) => toggle(l, () => s[k], v => { s[k] = v; });
   return h('section', {}, h('h3', {}, '表示'),
     h('div', { class: 'checks' }, FACTIONS.map(f => toggle(f.name, () => s.factions[f.id], v => { s.factions[f.id] = v; editor.selection = new Set(editor.selectedItems().filter(i => s.factions[i.f]).map(i => i.id)); editor.changed(); }, f.color))),
-    h('div', { class: 'checks' }, flag('range', '効果範囲'), flag('names', '設備の名前'), flag('cities', '城の名前'), flag('gates', '関所の名前'), flag('grid', 'マス目')));
+    h('div', { class: 'checks' }, flag('range', '効果範囲'), flag('names', '設備の名前'), flag('cities', '城の名前'), flag('gates', '関所の名前'), flag('grid', 'マス目'), flag('zones', '戦略要地')));
 }
 function overlaySection() {
   const o = state.overlay, others = plans.filter(p => p.id !== current?.id);
@@ -578,7 +598,7 @@ function help() {
   return dialog({
     title: '使い方', wide: true, buttons: [{ id: 'ok', label: '閉じる', kind: 'primary' }], body: [
       h('h3', {}, '地図'), li('ドラッグで移動、ホイールか2本指で拡大・縮小します。', '上の検索欄に「1000,1500」や城の名前を入れると、その場所へ移ります。', '馬防柵や書き込みの最中に地図を動かすときは、右ボタンか、スペースキーを押しながらドラッグします（スマホは2本指）。'),
-      h('h3', {}, '設備'), li('勢力と設備を選び、地図をクリックして置きます。黄色い枠が座標の基準になるマスです。', '馬防柵はドラッグで続けて置けます。', 'スマホでは、1回目のタップで場所を確かめ、「ここに置く」で置きます。', '重なりとマップの外には置けません。', '山・川・戦争地帯などは基本的に建設できないので、赤い破線で注意します。本城は、置く前に確認します。', '土地の資源の種類は表示しません。最後はゲームで確かめてください。'),
+      h('h3', {}, '設備'), li('勢力と設備を選び、地図をクリックして置きます。黄色い枠が座標の基準になるマスです。', '馬防柵はドラッグで続けて置けます。', 'スマホでは、1回目のタップで場所を確かめ、「ここに置く」で置きます。', '重なりとマップの外には置けません。', '山や川、戦争地帯で建設できない設備は、赤い破線で注意します。本城は、戦略要地も含めて、置く前に確認します。', '設備を選んでいないときに何もないマスを押すと、ゲーム内の説明が右に出ます。', '土地の資源の種類は表示しません。最後はゲームで確かめてください。'),
       h('h3', {}, '選択'), li('クリックで選び、ドラッグで動かします。', 'Shiftを押しながらクリックすると追加、ドラッグすると範囲でまとめて選べます。', 'Deleteで削除、Ctrl+Zで元に戻す、Ctrl+Yでやり直し、Ctrl+Sで保存です。'),
       h('h3', {}, '場面'), li('下の「場面を追加」で、今の配置を引き継いだ次の場面を作ります。開いている場面の名前を押すと、名前の変更や並べ替えができます。'),
       h('h3', {}, '保存'), store.shared ? li('「保存」を押すと全員に公開されます。それまでの変更は自分にしか見えません。', '他の人の案は見るだけです。「コピーして自分の案を作る」で自由に変えられます。', '他の人の保存は、タブの切り替えか更新ボタンで反映されます。')
@@ -602,7 +622,7 @@ function setupSearch() {
   const fill = () => {
     const text = input.value.normalize('NFKC').trim(), c = parseCoordinate(text);
     if (c) hits = inMap(...c) ? [{ x: c[0], y: c[1], label: `${c[0]},${c[1]} へ移動`, note: terrain?.at(...c)?.name ?? '' }] : [];
-    else hits = text ? view.places.filter(p => p.name.includes(text)).slice(0, 12).map(p => ({ place: p, label: p.name, note: `${p.kind === 'gate' ? '関所など' : '城'} Lv.${p.level}　${p.province}　${p.cx},${p.cy}` })) : [];
+    else hits = text ? view.places.filter(p => p.name.includes(text)).slice(0, 12).map(p => ({ place: p, label: p.name, note: `${p.kind === 'gate' ? '関所など' : '城'} Lv.${p.level}${p.taken ? `（占領後${p.taken}）` : ''}　${p.province}　${p.cx},${p.cy}` })) : [];
     box.hidden = !text;
     box.replaceChildren(...(hits.length ? hits.map(x => h('button', { type: 'button', onpointerdown: e => e.preventDefault(), onclick: () => go(x) }, h('b', {}, x.label), h('small', {}, x.note))) : [h('p', { class: 'note' }, c ? 'マップの外の座標です（x: 0〜1999、y: 0〜3249）' : '見つかりません')]));
   };

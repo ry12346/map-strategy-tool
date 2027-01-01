@@ -1,5 +1,6 @@
 import { MAP_W, MAP_H, cellKey, inMap } from './map.js';
 import { FACILITY, footprint } from './facilities.js';
+import { inArea } from './zones.js';
 
 /** cell -> item, for every item except the ones in `skip`. */
 export function buildOccupancy(items, skip) {
@@ -19,12 +20,21 @@ export function buildPlaceIndex(places) {
   return map;
 }
 
+/** Why the ground itself speaks against this facility, in the words of the game; empty when it does not. */
+function groundProblem(spec, terrain, x, y, strategic) {
+  if (terrain && terrain.rule !== 'normal' && !terrain.allow?.includes(spec.id)) {
+    if (!terrain.allow) return `${terrain.name}です（基本的に建設できません）`;
+    return `${terrain.name}です。${spec.relocates ? '戦略要地では遷城できません' : `建設できるのは${terrain.allow.map(id => FACILITY.get(id).name).join('、')}だけです`}`;
+  }
+  return spec.relocates && inArea(strategic, x, y) ? '戦略要地には遷城できません' : '';
+}
+
 /**
  * Can this facility stand here?
  * errors forbid the placement (overlap, off the map); warnings mark it red and, for the main castle, ask first.
  * They do not forbid it, because the terrain data does not say for certain what the game allows.
  */
-export function checkPlacement(spec, x, y, { occupied, placeIndex, terrainAt } = {}) {
+export function checkPlacement(spec, x, y, { occupied, placeIndex, terrainAt, strategic = [] } = {}) {
   const rect = footprint(spec, x, y);
   const errors = new Set(), warnings = new Set(), bad = [];
   for (let cy = rect.y0; cy <= rect.y1; cy++) for (let cx = rect.x0; cx <= rect.x1; cx++) {
@@ -39,10 +49,9 @@ export function checkPlacement(spec, x, y, { occupied, placeIndex, terrainAt } =
     const terrain = terrainAt?.(cx, cy);
     if (other) errors.add(`${FACILITY.get(other.t).name}${other.n ? `「${other.n}」` : ''}（${other.x},${other.y}）と重なっています`);
     if (place) errors.add(`${place.name}と重なっています`);
-    if (terrain && !place) {
-      if (terrain.rule !== 'normal') warnings.add(`${terrain.name}です（基本的に建設できません）`);
-    }
-    if (other || place || (terrain && !place && terrain.rule !== 'normal')) bad.push([cx, cy]);
+    const reason = place ? '' : groundProblem(spec, terrain, cx, cy, strategic);
+    if (reason) warnings.add(reason);
+    if (other || place || reason) bad.push([cx, cy]);
   }
   return { rect, bad, errors: [...errors], warnings: [...warnings], ok: errors.size === 0 };
 }

@@ -6,17 +6,24 @@
     "range.status": "none=効果範囲なし、confirmed=確認済み、unconfirmed=未確認",
     "range.cells": "設備の外側へ何マスか（斜めを含む正方形）。未確認なら null",
     "drag": "true ならドラッグで連続配置できる",
-    "confirmTerrain": "true なら、建設できない地形に置く前に確認を出す"
+    "confirmTerrain": "true なら、建設できない地形に置く前に確認を出す",
+    "relocates": "true なら、遷城で置く設備（戦略要地には置けない）",
+    "clan": "true なら一門設備",
+    "vision": "視界。設備の外側へ何マスか",
+    "about": "ゲーム内の説明"
   },
   "facilities": [
-    { "id": "honjo", "name": "本城", "glyph": "本", "size": 3, "anchor": "center", "range": { "status": "none", "cells": null }, "confirmTerrain": true },
-    { "id": "jinjo", "name": "陣城", "glyph": "陣", "size": 3, "anchor": "center", "range": { "status": "unconfirmed", "cells": null } },
+    { "id": "honjo", "name": "本城", "glyph": "本", "size": 3, "anchor": "center", "range": { "status": "none", "cells": null }, "confirmTerrain": true, "relocates": true },
+    { "id": "jinjo", "name": "陣城", "glyph": "陣", "size": 3, "anchor": "center", "range": { "status": "unconfirmed", "cells": null }, "clan": true },
     { "id": "shijo", "name": "支城", "glyph": "支", "size": 2, "anchor": "top", "range": { "status": "none", "cells": null } },
-    { "id": "eisho", "name": "営所", "glyph": "営", "size": 2, "anchor": "top", "range": { "status": "unconfirmed", "cells": null } },
+    { "id": "eisho", "name": "営所", "glyph": "営", "size": 2, "anchor": "top", "range": { "status": "unconfirmed", "cells": null }, "clan": true },
     { "id": "fence", "name": "馬防柵", "glyph": "柵", "size": 1, "anchor": "center", "range": { "status": "none", "cells": null }, "drag": true },
     { "id": "yagura", "name": "櫓", "glyph": "櫓", "size": 1, "anchor": "center", "range": { "status": "confirmed", "cells": 1 } },
     { "id": "teppo", "name": "鉄砲櫓", "glyph": "鉄", "size": 1, "anchor": "center", "range": { "status": "confirmed", "cells": 1 } },
     { "id": "bakusha", "name": "幕舎", "glyph": "幕", "size": 1, "anchor": "center", "range": { "status": "none", "cells": null } },
-    { "id": "keiko", "name": "稽古場", "glyph": "稽", "size": 1, "anchor": "center", "range": { "status": "none", "cells": null } }
+    { "id": "keiko", "name": "稽古場", "glyph": "稽", "size": 1, "anchor": "center", "range": { "status": "none", "cells": null } },
+    { "id": "gungaku", "name": "軍楽陣", "glyph": "楽", "size": 1, "anchor": "center", "range": { "status": "unconfirmed", "cells": null }, "clan": true, "vision": 2, "about": "有効範囲の中で、士気と負傷兵の回復が速くなります。" },
+    { "id": "monomi", "name": "物見櫓", "glyph": "物", "size": 1, "anchor": "center", "range": { "status": "unconfirmed", "cells": null }, "clan": true, "about": "視界を広げます。視界の範囲は物見櫓のレベルで変わります。" },
+    { "id": "chukai", "name": "仲介所", "glyph": "仲", "size": 1, "anchor": "center", "range": { "status": "confirmed", "cells": 1 }, "clan": true, "vision": 2, "about": "提携関係にある一門に、足場の機能を提供します。" }
   ]
 }
