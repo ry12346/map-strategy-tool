@@ -21,8 +21,8 @@ export function buildPlaceIndex(places) {
 
 /**
  * Can this facility stand here?
- * errors forbid the placement (overlap, off the map); warnings only mark it red, because the terrain data
- * says nothing certain about what the game lets you build on.
+ * errors forbid the placement (overlap, off the map); warnings mark it red and, for the main castle, ask first.
+ * They do not forbid it, because the terrain data does not say for certain what the game allows.
  */
 export function checkPlacement(spec, x, y, { occupied, placeIndex, terrainAt } = {}) {
   const rect = footprint(spec, x, y);
@@ -40,8 +40,7 @@ export function checkPlacement(spec, x, y, { occupied, placeIndex, terrainAt } =
     if (other) errors.add(`${FACILITY.get(other.t).name}${other.n ? `「${other.n}」` : ''}（${other.x},${other.y}）と重なっています`);
     if (place) errors.add(`${place.name}と重なっています`);
     if (terrain && !place) {
-      if (terrain.rule === 'blocked') warnings.add(`通れない地形です（${terrain.name}）`);
-      else if (terrain.rule === 'unconfirmed') warnings.add(terrain.reason);
+      if (terrain.rule !== 'normal') warnings.add(`${terrain.name}です（基本的に建設できません）`);
     }
     if (other || place || (terrain && !place && terrain.rule !== 'normal')) bad.push([cx, cy]);
   }

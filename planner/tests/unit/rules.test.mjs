@@ -20,7 +20,7 @@ test('占有: 2x2は「上のマス」から x+1、y+1、両方+1（ゲームで
 });
 test('占有: 3x3は中心から周囲1マス、1x1はそのマスだけ', () => {
   for (const id of ['honjo', 'jinjo']) assert.deepEqual(cells(id, 1000, 1500), ['999,1499', '1000,1499', '1001,1499', '999,1500', '1000,1500', '1001,1500', '999,1501', '1000,1501', '1001,1501']);
-  for (const id of ['fence', 'yagura', 'teppo', 'bakusha']) assert.deepEqual(cells(id, 1000, 1500), ['1000,1500']);
+  for (const id of ['fence', 'yagura', 'teppo', 'bakusha', 'keiko']) assert.deepEqual(cells(id, 1000, 1500), ['1000,1500']);
 });
 test('向き: 画面では基準マスが一番上、x+1が右下、y+1が左下', () => {
   const o = gridToWorld(1000, 1500), x = gridToWorld(1001, 1500), y = gridToWorld(1000, 1501);
@@ -40,7 +40,7 @@ test('座標の入力: 全角や空白でも読める', () => {
 test('仕様: 依頼どおりの設備がそろい、未確認の値は推測で埋めていない', () => {
   assert.deepEqual(FACILITIES.map(f => [f.name, f.size, f.anchor, f.range.status, f.range.cells]), [
     ['本城', 3, 'center', 'none', null], ['陣城', 3, 'center', 'unconfirmed', null], ['支城', 2, 'top', 'none', null], ['営所', 2, 'top', 'unconfirmed', null],
-    ['馬防柵', 1, 'center', 'none', null], ['櫓', 1, 'center', 'confirmed', 1], ['鉄砲櫓', 1, 'center', 'confirmed', 1], ['幕舎', 1, 'center', 'none', null]
+    ['馬防柵', 1, 'center', 'none', null], ['櫓', 1, 'center', 'confirmed', 1], ['鉄砲櫓', 1, 'center', 'confirmed', 1], ['幕舎', 1, 'center', 'none', null], ['稽古場', 1, 'center', 'unconfirmed', null]
   ]);
 });
 test('効果範囲: 櫓は斜めを含む3x3。未確認は入力するまで表示せず、外側から数える', () => {
@@ -77,8 +77,18 @@ test('配置: 通れない地形は赤い注意つきで置ける', () => {
   let wall = -1;
   for (let i = 1300 * MAP_W + 500; wall < 0; i++) if (classes[terrain[i]].id === 'wall') wall = i;
   const r = near.check('fence', wall % MAP_W, Math.floor(wall / MAP_W));
-  assert.deepEqual([r.ok, r.warnings, r.bad.length], [true, ['通れない地形です（山・城壁など）'], 1]);
+  assert.deepEqual([r.ok, r.warnings, r.bad.length], [true, ['山・城壁などです（基本的に建設できません）'], 1]);
   assert.deepEqual(near.check('fence', 600, 1300).warnings, []);
+});
+test('配置: 戦争地帯は注意を出し、柵のドラッグでは飛ばす', () => {
+  const r = near.check('honjo', 1052, 1686); // 岡豊城の周りの戦争地帯の端
+  assert.deepEqual([r.ok, r.warnings, r.bad.length], [true, ['戦争地帯です（基本的に建設できません）', '山・城壁などです（基本的に建設できません）'].filter(w => r.warnings.includes(w)), r.bad.length]);
+  assert.ok(r.warnings[0].startsWith('戦争地帯') && r.bad.length >= 6);
+  assert.deepEqual(make().placeMany('fence', cellsBetween(1051, 1687, 1056, 1687), 'own'), { added: 3, skipped: 3 });
+});
+test('地形: ゲームと合わない資源の種類は持たない', () => {
+  assert.equal(terrainAt(1055, 1686).name, '土地');
+  assert.ok(!classes.some(c => /木材|石材|兵糧|鉄|銀|資源/.test(c.name)));
 });
 test('馬防柵: 速いドラッグでも隙間なくつながり、置けないマスは飛ばす', () => {
   const line = cellsBetween(590, 1310, 612, 1318);

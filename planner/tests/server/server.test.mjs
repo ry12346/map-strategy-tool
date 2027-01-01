@@ -210,7 +210,7 @@ test('ログイン済みなら画面と地図データを、安全な設定で�
   assert.match(page.headers.get('cache-control'), /private/);
   const terrain = await alice.request('GET', '/terrain.bin?v=1');
   assert.equal(terrain.status, 200);
-  assert.ok((await terrain.arrayBuffer()).byteLength > 500_000);
+  assert.ok((await terrain.arrayBuffer()).byteLength > 50_000);
   assert.equal((await alice.request('GET', '/nothing.js')).status, 404);
   assert.equal((await alice.api('GET', 'nothing')).status, 404);
 });

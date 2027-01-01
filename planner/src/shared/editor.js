@@ -102,13 +102,13 @@ export class Editor {
     this.setScene({ items: [...this.scene.items, item] });
     return { ...res, item };
   }
-  /** Continuous placement: cells that are taken or impassable are skipped and counted. */
+  /** Continuous placement: cells that are taken or cannot be built on are skipped and counted. */
   placeMany(type, cells, faction) {
     const occupied = new Map(this.occupancy()), added = [], spec = FACILITY.get(type);
     let skipped = 0;
     for (const [x, y] of cells) {
       const res = checkPlacement(spec, x, y, { occupied, placeIndex: this.placeIndex, terrainAt: this.terrainAt });
-      if (!res.ok || this.terrainAt?.(x, y)?.rule === 'blocked' || this.roomFor(added.length + 1)) { skipped++; continue; }
+      if (!res.ok || res.warnings.length || this.roomFor(added.length + 1)) { skipped++; continue; }
       const item = { id: newId(), t: type, x, y, f: faction };
       added.push(item);
       occupied.set(cellKey(x, y), item);

@@ -72,9 +72,25 @@ const app = {
     const reason = check.errors[0] ?? check.warnings[0];
     app.say([`${spec.name}　基準 ${x},${y}`, span, reason ? `${check.ok ? '注意: ' : '置けません: '}${reason}` : '置けます'].filter(Boolean).join('　'), check.ok ? (reason ? 'warn' : 'ok') : 'bad');
   },
+  async moveBy(dx, dy) {
+    if (!await app.allowTerrain(editor.checkMove(dx, dy).map(k => ({ ...k, type: k.item.t })))) return { ok: false, cancelled: true };
+    return editor.move(dx, dy);
+  },
   preview(cell) { state.touchCell = cell; app.ghost(cell); renderTouchBar(); view.request(); },
-  placeAt([x, y]) {
-    const res = editor.place(state.tool.slice(6), x, y, state.faction);
+  /** The main castle on ground that normally cannot be built on: only after the person says so. */
+  async allowTerrain(checks) {
+    const risky = checks.filter(k => k.ok && k.warnings.length && FACILITY.get(k.type).confirmTerrain);
+    if (!risky.length) return true;
+    return await dialog({
+      title: `${FACILITY.get(risky[0].type).name}を基本的に置けない場所です`,
+      body: [...risky.slice(0, 5).map(k => `${k.x},${k.y}: ${k.warnings.join(' ')}`), 'それでも置きますか？'],
+      buttons: [{ id: 'no', label: 'やめる' }, { id: 'yes', label: 'このまま置く', kind: 'primary' }]
+    }) === 'yes';
+  },
+  async placeAt([x, y]) {
+    const type = state.tool.slice(6);
+    if (!await app.allowTerrain([{ type, x, y, ...editor.check(type, x, y) }])) return app.say('置くのをやめました');
+    const res = editor.place(type, x, y, state.faction);
     state.touchCell = null;
     state.ghosts = [];
     renderTouchBar();
@@ -355,7 +371,7 @@ function typed(el, get, set) {
   el.addEventListener('focus', () => editor.begin());
   el.addEventListener('input', () => set(el.value));
   el.addEventListener('blur', () => { set(el.value.trim()); editor.end(); });
-  if (el.tagName === 'INPUT') el.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) el.blur(); });
+  if (el.tagName === 'INPUT') el.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); el.blur(); } });
   live.push(() => { if (document.activeElement !== el) el.value = get(); });
   return el;
 }
@@ -370,10 +386,11 @@ function selectionSection(items, drawings) {
   const faction = () => choices('segmented colored', '勢力', FACTIONS.map(f => ({ text: f.name, color: f.color })), ro, i => editor.selectedItems().every(x => x.f === FACTIONS[i].id), i => editor.updateSelected({ f: FACTIONS[i].id }));
   if (items.length === 1 && !drawings.length) {
     const spec = FACILITY.get(items[0].t), item = () => editor.selectedItems()[0] ?? items[0], place = h('dd'), range = h('dd'), warn = h('p', { class: 'note bad' });
-    const coord = h('input', { type: 'text', class: 'field', id: 'item-coord', inputmode: 'numeric', disabled: ro, onkeydown: e => { if (e.key === 'Enter') e.target.blur(); }, onchange: e => {
-      const c = parseCoordinate(e.target.value), it = item(), m = c && editor.move(c[0] - it.x, c[1] - it.y);
+    const coord = h('input', { type: 'text', class: 'field', id: 'item-coord', inputmode: 'numeric', disabled: ro, onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } }, onchange: async e => {
+      const c = parseCoordinate(e.target.value), it = item(), m = c && await app.moveBy(c[0] - it.x, c[1] - it.y);
       if (m?.ok) return view.goTo(c[0] + 0.5, c[1] + 0.5);
       e.target.value = `${it.x},${it.y}`;
+      if (m?.cancelled) return app.say('移動をやめました');
       app.say(c ? `移動できません: ${m.errors[0]}` : '座標は「1000,1500」の形で入力してください', 'bad');
     } });
     live.push(() => {
@@ -561,7 +578,7 @@ function help() {
   return dialog({
     title: '使い方', wide: true, buttons: [{ id: 'ok', label: '閉じる', kind: 'primary' }], body: [
       h('h3', {}, '地図'), li('ドラッグで移動、ホイールか2本指で拡大・縮小します。', '上の検索欄に「1000,1500」や城の名前を入れると、その場所へ移ります。', '馬防柵や書き込みの最中に地図を動かすときは、右ボタンか、スペースキーを押しながらドラッグします（スマホは2本指）。'),
-      h('h3', {}, '設備'), li('勢力と設備を選び、地図をクリックして置きます。黄色い枠が座標の基準になるマスです。', '馬防柵はドラッグで続けて置けます。', 'スマホでは、1回目のタップで場所を確かめ、「ここに置く」で置きます。', '重なりとマップの外には置けません。通れない地形などは赤い破線で注意しますが、置くことはできます。', '建設できる場所かどうかの正確なデータはありません。最後はゲームで確かめてください。'),
+      h('h3', {}, '設備'), li('勢力と設備を選び、地図をクリックして置きます。黄色い枠が座標の基準になるマスです。', '馬防柵はドラッグで続けて置けます。', 'スマホでは、1回目のタップで場所を確かめ、「ここに置く」で置きます。', '重なりとマップの外には置けません。', '山・川・戦争地帯などは基本的に建設できないので、赤い破線で注意します。本城は、置く前に確認します。', '土地の資源の種類は表示しません。最後はゲームで確かめてください。'),
       h('h3', {}, '選択'), li('クリックで選び、ドラッグで動かします。', 'Shiftを押しながらクリックすると追加、ドラッグすると範囲でまとめて選べます。', 'Deleteで削除、Ctrl+Zで元に戻す、Ctrl+Yでやり直し、Ctrl+Sで保存です。'),
       h('h3', {}, '場面'), li('下の「場面を追加」で、今の配置を引き継いだ次の場面を作ります。開いている場面の名前を押すと、名前の変更や並べ替えができます。'),
       h('h3', {}, '保存'), store.shared ? li('「保存」を押すと全員に公開されます。それまでの変更は自分にしか見えません。', '他の人の案は見るだけです。「コピーして自分の案を作る」で自由に変えられます。', '他の人の保存は、タブの切り替えか更新ボタンで反映されます。')
@@ -618,7 +635,7 @@ $('copy').onclick = () => copyPlan(current);
 $('title').onfocus = () => editor.begin();
 $('title').oninput = e => editor.setTitle(e.target.value);
 $('title').onblur = e => { editor.setTitle(e.target.value.trim() || '無題の案'); editor.end(); };
-$('title').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) e.target.blur(); };
+$('title').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); e.target.blur(); } };
 $('zoom-in').onclick = () => view.zoomAt(1.5, view.width / 2, view.height / 2);
 $('zoom-out').onclick = () => view.zoomAt(1 / 1.5, view.width / 2, view.height / 2);
 $('zoom-fit').onclick = () => view.fit();
