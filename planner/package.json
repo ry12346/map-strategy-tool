@@ -1,0 +1,17 @@
+{
+  "name": "sakusen-board",
+  "version": "1.0.0",
+  "private": true,
+  "description": "真戦 作戦盤（一門の配置と戦略を共有するツール）",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "npm run build && node --test tests/unit/*.test.mjs tests/server/*.test.mjs",
+    "test:e2e": "npm run build && node tests/e2e/run.mjs",
+    "deploy": "npm run build && wrangler deploy"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "wrangler": "^4.0.0"
+  }
+}

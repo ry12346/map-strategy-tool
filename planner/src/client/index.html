@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#121820">
+  <meta name="robots" content="noindex, nofollow">
+  <title>真戦 作戦盤</title>
+  <!--HEAD-->
+</head>
+<body>
+  <header class="top">
+    <strong class="brand">作戦盤</strong>
+    <div id="tabs" class="tabs" role="tablist" aria-label="案の切り替え"></div>
+    <button id="new" class="icon-btn" type="button" aria-label="新しい案を作る" title="新しい案を作る" data-icon="plus"></button>
+    <button id="list" class="btn" type="button" data-icon="list"><span class="wide-only">一覧</span></button>
+  </header>
+
+  <div class="bar">
+    <div class="names">
+      <input id="title" class="title" type="text" maxlength="60" aria-label="案の名前" autocomplete="off">
+      <strong id="title-ro" class="title" hidden></strong>
+      <small id="source" hidden></small>
+    </div>
+    <button id="undo" class="icon-btn edit-only" type="button" aria-label="元に戻す" title="元に戻す（Ctrl+Z）" data-icon="undo"></button>
+    <button id="redo" class="icon-btn edit-only" type="button" aria-label="やり直す" title="やり直す（Ctrl+Y）" data-icon="redo"></button>
+    <button id="refresh" class="icon-btn" type="button" aria-label="他の人の保存を反映" title="他の人の保存を反映" data-icon="refresh"></button>
+    <button id="menu" class="icon-btn" type="button" aria-label="メニュー" title="メニュー" data-icon="more"></button>
+    <button id="panel-toggle" class="icon-btn narrow-only" type="button" aria-label="詳細と表示" title="詳細と表示" data-icon="sliders"></button>
+    <button id="save" class="btn primary" type="button" data-icon="save"><span id="save-label">保存</span></button>
+  </div>
+
+  <nav id="palette" class="palette" aria-label="道具"></nav>
+
+  <main class="stage">
+    <canvas id="map" aria-label="PK3マップ"></canvas>
+    <div class="over-top">
+      <div class="search">
+        <input id="search" type="search" placeholder="座標（1000,1500）か城の名前" aria-label="座標か城の名前へ移動" autocomplete="off">
+        <div id="search-results" class="search-results" hidden></div>
+      </div>
+      <div id="readonly" class="readonly" hidden><span id="readonly-text"></span><button id="copy" class="btn primary" type="button">コピーして自分の案を作る</button></div>
+      <div id="status" class="status" role="status"></div>
+    </div>
+    <div class="coord"><strong id="coord">--,--</strong><span id="ground"></span></div>
+    <div class="zoom">
+      <button id="zoom-in" class="icon-btn" type="button" aria-label="拡大" data-icon="plus"></button>
+      <button id="zoom-out" class="icon-btn" type="button" aria-label="縮小" data-icon="minus"></button>
+      <button id="zoom-fit" class="icon-btn" type="button" aria-label="全体を表示" title="全体を表示" data-icon="fit"></button>
+    </div>
+    <div id="touchbar" class="touchbar" hidden><button id="touch-cancel" class="btn" type="button">やめる</button><button id="touch-place" class="btn primary" type="button">ここに置く</button></div>
+    <div id="loading" class="loading">地図を読み込んでいます…</div>
+  </main>
+
+  <aside class="panel" aria-label="詳細と表示">
+    <button id="panel-close" class="icon-btn narrow-only" type="button" aria-label="閉じる" data-icon="close"></button>
+    <div id="panel-body"></div>
+  </aside>
+
+  <div id="scenes" class="scenes" role="tablist" aria-label="場面の切り替え"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <!--SCRIPT-->
+</body>
+</html>
