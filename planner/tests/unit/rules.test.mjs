@@ -1,0 +1,168 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { gunzipSync } from 'node:zlib';
+import { Editor } from '../../src/shared/editor.js';
+import { FACILITIES, FACILITY, effectCells, effectRect, footprint } from '../../src/shared/facilities.js';
+import { MAP_H, MAP_W, cellsBetween, gridToWorld, parseCoordinate, worldToGrid } from '../../src/shared/map.js';
+import { LIMITS, PlanError, cleanPlan, emptyPlan } from '../../src/shared/plan.js';
+
+const json = p => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
+const places = json('../../data/pk3-places.json'), classes = json('../../terrain.json').classes;
+const terrain = gunzipSync(readFileSync(new URL('../../data/pk3-terrain.bin.gz', import.meta.url)));
+const terrainAt = (x, y) => classes[terrain[y * MAP_W + x]];
+const cells = (id, x, y) => { const r = footprint(FACILITY.get(id), x, y), out = []; for (let cy = r.y0; cy <= r.y1; cy++) for (let cx = r.x0; cx <= r.x1; cx++) out.push(`${cx},${cy}`); return out; };
+const make = () => new Editor({ places, terrainAt });
+const near = make(); // 600,1300 の周辺は空き地と資源地
+
+test('占有: 2x2は「上のマス」から x+1、y+1、両方+1（ゲームで確認済みの並び）', () => {
+  for (const id of ['shijo', 'eisho']) assert.deepEqual(cells(id, 1000, 1500), ['1000,1500', '1001,1500', '1000,1501', '1001,1501']);
+});
+test('占有: 3x3は中心から周囲1マス、1x1はそのマスだけ', () => {
+  for (const id of ['honjo', 'jinjo']) assert.deepEqual(cells(id, 1000, 1500), ['999,1499', '1000,1499', '1001,1499', '999,1500', '1000,1500', '1001,1500', '999,1501', '1000,1501', '1001,1501']);
+  for (const id of ['fence', 'yagura', 'teppo', 'bakusha']) assert.deepEqual(cells(id, 1000, 1500), ['1000,1500']);
+});
+test('向き: 画面では基準マスが一番上、x+1が右下、y+1が左下', () => {
+  const o = gridToWorld(1000, 1500), x = gridToWorld(1001, 1500), y = gridToWorld(1000, 1501);
+  assert.ok(x.x > o.x && x.y > o.y && y.x < o.x && y.y > o.y);
+});
+test('座標: マスのどこを指しても、そのマスの座標になる（既存ツールの四捨五入のずれがない）', () => {
+  for (const [x, y] of [[0, 0], [592, 1284], [1999, 3249]]) for (const fx of [0.01, 0.5, 0.99]) for (const fy of [0.01, 0.5, 0.99]) {
+    const w = gridToWorld(x + fx, y + fy), g = worldToGrid(w.x, w.y);
+    assert.deepEqual([Math.floor(g.x), Math.floor(g.y)], [x, y]);
+  }
+});
+test('座標の入力: 全角や空白でも読める', () => {
+  for (const s of ['1000,1500', ' 1000 , 1500 ', '1000 1500', '１０００，１５００', '(1000,1500)', '1000、1500']) assert.deepEqual(parseCoordinate(s), [1000, 1500], s);
+  for (const s of ['', '1000', '金子城', '1000,15000', '-1,5', '1.5,3']) assert.equal(parseCoordinate(s), null, s);
+});
+
+test('仕様: 依頼どおりの設備がそろい、未確認の値は推測で埋めていない', () => {
+  assert.deepEqual(FACILITIES.map(f => [f.name, f.size, f.anchor, f.range.status, f.range.cells]), [
+    ['本城', 3, 'center', 'none', null], ['陣城', 3, 'center', 'unconfirmed', null], ['支城', 2, 'top', 'none', null], ['営所', 2, 'top', 'unconfirmed', null],
+    ['馬防柵', 1, 'center', 'none', null], ['櫓', 1, 'center', 'confirmed', 1], ['鉄砲櫓', 1, 'center', 'confirmed', 1], ['幕舎', 1, 'center', 'none', null]
+  ]);
+});
+test('効果範囲: 櫓は斜めを含む3x3。未確認は入力するまで表示せず、外側から数える', () => {
+  assert.deepEqual(effectRect(FACILITY.get('yagura'), 10, 10, {}), { x0: 9, y0: 9, x1: 11, y1: 11 });
+  assert.equal(effectRect(FACILITY.get('jinjo'), 10, 10, {}), null);
+  assert.deepEqual(effectRect(FACILITY.get('jinjo'), 10, 10, { jinjo: 2 }), { x0: 7, y0: 7, x1: 13, y1: 13 });
+  assert.deepEqual(effectRect(FACILITY.get('eisho'), 10, 10, { eisho: 1 }), { x0: 9, y0: 9, x1: 12, y1: 12 });
+  assert.equal(effectCells(FACILITY.get('honjo'), { honjo: 5 }), null);
+});
+
+test('配置: 重なりは置けず、相手の名前と座標を理由に出す', () => {
+  const e = make();
+  assert.ok(e.place('honjo', 600, 1300, 'own').ok);
+  for (const [type, x, y, ok] of [['fence', 601, 1301, false], ['fence', 602, 1301, true], ['eisho', 598, 1298, false], ['eisho', 597, 1298, true], ['jinjo', 602, 1302, false], ['jinjo', 602, 1303, true], ['jinjo', 603, 1300, true]]) {
+    const r = e.check(type, x, y);
+    assert.equal(r.ok, ok, `${type} ${x},${y}`);
+    if (!ok) assert.match(r.errors[0], /本城（600,1300）と重なっています/);
+  }
+  assert.equal(e.scene.items.length, 1);
+});
+test('配置: マップの外は置けない', () => {
+  for (const [type, x, y, ok] of [['honjo', 0, 1300, false], ['honjo', 1, 1, true], ['eisho', 1999, 5, false], ['eisho', 1998, 3248, true], ['fence', 1999, 3249, true], ['fence', -1, 0, false], ['fence', 0, 3250, false]]) {
+    const r = near.check(type, x, y);
+    assert.equal(r.ok, ok, `${type} ${x},${y}`);
+    if (!ok) assert.match(r.errors[0], /マップの外/);
+  }
+});
+test('配置: ゲームの城・関所の上には置けず、名前を出す', () => {
+  const r = near.check('fence', 594, 1286); // 金子城の端
+  assert.deepEqual([r.ok, r.errors], [false, ['金子城と重なっています']]);
+  assert.equal(near.check('fence', 595, 1286).ok, true);
+});
+test('配置: 通れない地形は赤い注意つきで置ける', () => {
+  let wall = -1;
+  for (let i = 1300 * MAP_W + 500; wall < 0; i++) if (classes[terrain[i]].id === 'wall') wall = i;
+  const r = near.check('fence', wall % MAP_W, Math.floor(wall / MAP_W));
+  assert.deepEqual([r.ok, r.warnings, r.bad.length], [true, ['通れない地形です（山・城壁など）'], 1]);
+  assert.deepEqual(near.check('fence', 600, 1300).warnings, []);
+});
+test('馬防柵: 速いドラッグでも隙間なくつながり、置けないマスは飛ばす', () => {
+  const line = cellsBetween(590, 1310, 612, 1318);
+  for (let i = 1; i < line.length; i++) assert.ok(Math.max(Math.abs(line[i][0] - line[i - 1][0]), Math.abs(line[i][1] - line[i - 1][1])) === 1);
+  assert.deepEqual([line[0], line.at(-1)], [[590, 1310], [612, 1318]]);
+  const e = make();
+  e.place('honjo', 600, 1300, 'own');
+  e.begin();
+  const a = e.placeMany('fence', cellsBetween(597, 1300, 600, 1300), 'own'), b = e.placeMany('fence', cellsBetween(601, 1300, 604, 1300), 'own');
+  e.end();
+  assert.deepEqual([a, b], [{ added: 2, skipped: 2 }, { added: 3, skipped: 1 }]);
+  e.undo();
+  assert.equal(e.scene.items.length, 1, '1回のドラッグは1回で元に戻る');
+});
+
+test('移動: まとめて動かせる。1つでも置けなければ全部動かさない', () => {
+  const e = make();
+  const a = e.place('honjo', 600, 1300, 'own').item, b = e.place('fence', 602, 1300, 'own').item;
+  e.place('fence', 610, 1300, 'enemy');
+  e.selection = new Set([a.id, b.id]);
+  assert.equal(e.move(1, 0).ok, true, '自分たち同士の元の位置とは重ならない');
+  assert.equal(e.move(7, 0).ok, false);
+  assert.deepEqual(e.scene.items.map(i => i.x), [601, 603, 610]);
+});
+test('元に戻す・やり直す: 置く、動かす、名前、削除、場面を順に戻せる', () => {
+  const e = make(), start = e.doc;
+  const a = e.place('honjo', 600, 1300, 'own').item;
+  e.selection = new Set([a.id]);
+  e.updateSelected({ n: '本陣', m: 'メモ', f: 'ally' });
+  e.move(2, 3);
+  const scene = e.addScene('1日目');
+  assert.equal(e.scene.id, scene.id);
+  e.selection = new Set([a.id]);
+  e.removeSelected();
+  assert.deepEqual(e.doc.scenes.map(s => s.items.length), [1, 0], '場面を変えても前の場面は残る');
+  const end = e.doc;
+  for (let i = 0; i < 5; i++) assert.ok(e.undo());
+  assert.equal(e.doc, start);
+  assert.equal(e.dirty, false, '全部戻せば未保存ではない');
+  assert.equal(e.undo(), false);
+  while (e.redo());
+  assert.equal(e.doc, end);
+});
+test('閲覧専用: 何をしても変わらない', () => {
+  const e = make(), plan = emptyPlan();
+  plan.scenes[0].items.push({ id: 'a1', t: 'honjo', x: 600, y: 1300, f: 'own' });
+  e.load({ title: '他人の案', plan, readonly: true });
+  const doc = e.doc;
+  e.selection = new Set(['a1']);
+  e.place('fence', 610, 1300, 'own'); e.placeMany('fence', [[611, 1300]], 'own'); e.move(1, 1); e.removeSelected(); e.updateSelected({ n: 'x' });
+  e.setTitle('x'); e.setRange('jinjo', 3); e.addScene('x'); e.renameScene('x'); e.addDrawing({ k: 'line', p: [1, 1, 2, 2], c: 0, w: 1 });
+  assert.equal(e.doc, doc);
+  assert.equal(e.dirty, false);
+});
+test('書き込み: 追加・移動・削除ができ、保存前の検査を通る', () => {
+  const e = make();
+  for (const [k, p, s] of [['arrow', [600, 1300, 620, 1310]], ['line', [1, 2, 3, 4, 5, 6]], ['area', [1, 1, 9, 1, 5, 9]], ['text', [600.123, 1300.456], '集合']]) assert.ok(e.addDrawing({ k, p, c: 1, w: 2, ...(s ? { s } : {}) }));
+  e.selection = new Set([e.scene.drawings[3].id]);
+  e.move(1, 1);
+  assert.deepEqual(e.scene.drawings[3].p, [601.12, 1301.46]);
+  assert.deepEqual(cleanPlan(e.plan), e.plan);
+  e.removeSelected();
+  assert.equal(e.scene.drawings.length, 3);
+});
+test('案の検査: 上限と不正な値をはじき、正しい案はそのまま通す', () => {
+  const plan = items => ({ ...emptyPlan(), scenes: [{ id: 's1', name: 'a', items, drawings: [] }] });
+  const fences = Array.from({ length: LIMITS.items + 1 }, (_, i) => ({ id: `f${i}`, t: 'fence', x: i % 1000, y: 1000 + Math.floor(i / 1000), f: 'own' }));
+  assert.equal(cleanPlan(plan(fences.slice(0, LIMITS.items))).scenes[0].items.length, LIMITS.items);
+  assert.throws(() => cleanPlan(plan(fences)), PlanError);
+  assert.throws(() => cleanPlan(plan([fences[0], { ...fences[1], id: 'f0' }])), /番号が重なって/);
+  assert.throws(() => cleanPlan({ ...emptyPlan(), ranges: { jinjo: 99 } }), PlanError);
+  assert.deepEqual(cleanPlan({ ...emptyPlan(), ranges: { jinjo: 3, yagura: 9 } }).ranges, { jinjo: 3 }, '確認済みの範囲は案から変えられない');
+  const d = { id: 'd1', k: 'line', p: [1, 1, 2, 2], c: 0, w: 1 };
+  for (const bad of [{ ...d, p: [1, 1] }, { ...d, p: [1, 1, NaN, 2] }, { ...d, c: 99 }, { ...d, k: 'constructor' }, { ...d, k: 'text', p: [1, 1], s: '' }]) assert.throws(() => cleanPlan({ ...emptyPlan(), scenes: [{ id: 's', name: 'a', items: [], drawings: [bad] }] }), PlanError);
+});
+
+test('地形データ: 元の通行データと食い違いがなく、城の位置も一致する', async () => {
+  const vm = await import('node:vm'), ctx = { window: {} };
+  vm.runInNewContext(readFileSync(new URL('../../../pk3_embedded_data.js', import.meta.url), 'utf8'), ctx);
+  const d = ctx.window.PK3_EMBEDDED, bits = Buffer.from(d.passableLandB64, 'base64');
+  assert.equal(terrain.length, MAP_W * MAP_H);
+  let wrong = 0;
+  for (let i = 0; i < terrain.length; i++) if (((bits[i >> 3] >> (i & 7)) & 1) !== (classes[terrain[i]].rule === 'blocked' ? 0 : 1)) wrong++;
+  assert.equal(wrong, 0);
+  assert.equal(places.length, d.cities.length + d.gates.length);
+  for (const p of places) for (const [x, y] of [[p.xmin, p.ymin], [p.xmax, p.ymax]]) assert.equal(terrainAt(x, y).id, p.kind);
+});

@@ -1,0 +1,8 @@
+node_modules/
+dist/
+dist-test/
+.wrangler/
+.dev.vars
+*.local
+backup-*.json
+backup-*.sql

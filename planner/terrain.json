@@ -1,0 +1,26 @@
+{
+  "説明": "data/pk3-terrain.bin.gz の番号順に並べた地形の種類。rule: blocked=通行できない地形、unconfirmed=建設できるか未確認、normal=通常の土地。",
+  "classes": [
+    { "id": "sea", "name": "海", "color": [36, 70, 92], "rule": "blocked" },
+    { "id": "outside", "name": "範囲外の土地", "color": [78, 88, 90], "rule": "unconfirmed", "reason": "城とつながらない範囲外の土地です" },
+    { "id": "wall", "name": "山・城壁など", "color": [82, 84, 78], "rule": "blocked" },
+    { "id": "river", "name": "河川", "color": [64, 119, 154], "rule": "blocked" },
+    { "id": "tributary", "name": "支流", "color": [55, 96, 123], "rule": "blocked" },
+    { "id": "bank", "name": "河岸", "color": [143, 120, 94], "rule": "blocked" },
+    { "id": "shoal", "name": "浅瀬", "color": [120, 155, 158], "rule": "unconfirmed", "reason": "浅瀬です（PK2では建設不可。PK3は未確認）" },
+    { "id": "waterway", "name": "水路", "color": [86, 127, 144], "rule": "unconfirmed", "reason": "水路です（PK2では建設不可。PK3は未確認）" },
+    { "id": "empty", "name": "空き地", "color": [180, 187, 159], "rule": "normal" },
+    { "id": "wood", "name": "木材の土地", "color": [171, 193, 155], "rule": "normal" },
+    { "id": "stone", "name": "石材の土地", "color": [186, 184, 162], "rule": "normal" },
+    { "id": "food", "name": "兵糧の土地", "color": [199, 197, 152], "rule": "normal" },
+    { "id": "iron", "name": "鉄鉱の土地", "color": [179, 184, 176], "rule": "normal" },
+    { "id": "silver", "name": "銀鉱の土地", "color": [184, 189, 162], "rule": "normal" },
+    { "id": "road", "name": "道路", "color": [202, 171, 105], "rule": "normal" },
+    { "id": "town", "name": "城下町", "color": [175, 132, 92], "rule": "normal" },
+    { "id": "contest", "name": "戦争地帯", "color": [150, 112, 92], "rule": "unconfirmed", "reason": "戦争地帯です（建設できるか未確認）" },
+    { "id": "reed", "name": "葦原", "color": [120, 140, 110], "rule": "unconfirmed", "reason": "葦原です（建設できるか未確認）" },
+    { "id": "city", "name": "城", "color": [132, 43, 39], "rule": "normal" },
+    { "id": "gate", "name": "関所・本陣", "color": [197, 133, 29], "rule": "normal" },
+    { "id": "unseen", "name": "地形データなし", "color": [36, 70, 92], "rule": "blocked" }
+  ]
+}

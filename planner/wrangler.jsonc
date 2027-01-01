@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sakusen-board",
+  "main": "src/worker/index.js",
+  "compatibility_date": "2026-12-01",
+  // Every request goes through the program first, so files are never sent to people who are not logged in.
+  "assets": { "directory": "./dist/site", "binding": "ASSETS", "run_worker_first": true, "html_handling": "none", "not_found_handling": "none" },
+  // No database_id on purpose: the database is created at the first deploy and reused afterwards.
+  "d1_databases": [{ "binding": "DB", "database_name": "sakusen-board-db" }],
+  // Once a day: remove plans that were deleted more than 30 days ago.
+  "triggers": { "crons": ["17 18 * * *"] },
+  "workers_dev": true,
+  "preview_urls": false,
+  "keep_vars": true,
+  "observability": { "enabled": true }
+}
