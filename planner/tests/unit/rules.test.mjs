@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { gunzipSync } from 'node:zlib';
 import { Editor } from '../../src/shared/editor.js';
+import { castleFacts, castleTotals, castlesFor, hoursTo } from '../../src/shared/castles.js';
 import { FACILITIES, FACILITY, effectCells, effectRect, footprint } from '../../src/shared/facilities.js';
 import { MAP_H, MAP_W, cellsBetween, gridToWorld, parseCoordinate, worldToGrid } from '../../src/shared/map.js';
 import { LIMITS, PlanError, cleanPlan, emptyPlan } from '../../src/shared/plan.js';
@@ -175,6 +176,46 @@ test('案の検査: 上限と不正な値をはじき、正しい案はそのま
   assert.deepEqual(cleanPlan({ ...emptyPlan(), ranges: { jinjo: 3, yagura: 9 } }).ranges, { jinjo: 3 }, '確認済みの範囲は案から変えられない');
   const d = { id: 'd1', k: 'line', p: [1, 1, 2, 2], c: 0, w: 1 };
   for (const bad of [{ ...d, p: [1, 1] }, { ...d, p: [1, 1, NaN, 2] }, { ...d, c: 99 }, { ...d, k: 'constructor' }, { ...d, k: 'text', p: [1, 1], s: '' }]) assert.throws(() => cleanPlan({ ...emptyPlan(), scenes: [{ id: 's', name: 'a', items: [], drawings: [bad] }] }), PlanError);
+});
+
+const place = name => places.find(p => p.name === name);
+test('城の数字: ゲームの画面どおりで、見ていないレベルは埋めない', () => {
+  const row = n => { const r = castleFacts(place(n)); return r && [r.level, r.durability, ...r.troops, ...r.guard, r.resource, r.treasury, r.members]; };
+  assert.deepEqual(row('犬墓城'), [4, 15000, 21000, 8, 2100, 1, 300, 100, 1]);
+  assert.deepEqual(row('井上城'), [5, 50000, 27000, 10, 3600, 1, 400, 110, 2]);
+  assert.deepEqual(row('粟井城'), [7, 200000, 45000, 18, 6000, 1, 750, 130, 4]);
+  assert.deepEqual(row('立川要害'), [8, 400000, 60000, 24, 7200, 1, 1000, 150, 5]);
+  assert.deepEqual(row('本山城'), [9, 800000, 75000, 40, 9600, 1, 2000, 170, 6]);
+  assert.deepEqual(row('助藤関所'), [8, 400000, 60000, 24, 7200, 1, 500, 120, 3]);
+  for (const n of ['岡豊城', '高峠城', '北山関所', '下小南川関所', '長畑関所']) assert.equal(row(n), null, n);
+});
+test('一門の計算: 自軍の城だけを足し、未確認の城は別に数える', () => {
+  const castles = Object.fromEntries([['立川要害', 'own'], ['本山城', 'own'], ['助藤関所', 'own'], ['岡豊城', 'own'], ['粟井城', 'enemy'], ['井上城', 'ally']].map(([n, f]) => [place(n).id, f]));
+  const t = castleTotals(castles, places);
+  assert.deepEqual([t.cities, t.gates, t.resource, t.treasury, t.members, t.hegemony, t.unknown.map(p => p.name)], [3, 1, 3500, 440, 14, 40, ['岡豊城']]);
+  assert.equal(castleTotals(undefined, places).members, 0);
+  assert.deepEqual(castlesFor(31, {}, places), [{ level: 5, count: 16 }, { level: 7, count: 8 }, { level: 8, count: 7 }], 'Lv.4は24城、Lv.9は3城しかないので出さない');
+  assert.deepEqual([hoursTo(980000, 920000, 600), hoursTo(10, 10, 0), hoursTo(10, 5, 0)], [100, 0, null]);
+});
+test('城の持ち主と一門の数字: 場面ごとに変えられ、元に戻せて、保存前の検査を通る', () => {
+  const e = make(), id = place('本山城').id;
+  e.setClan('members', 60);
+  e.addScene('3日目');
+  assert.ok(e.setCastles([id], 'own'));
+  assert.ok(!e.setCastles([id], 'own'), '同じ値では履歴を増やさない');
+  assert.deepEqual(e.doc.scenes.map(s => s.castles ?? {}), [{}, { [id]: 'own' }]);
+  const { clan, scenes } = cleanPlan(JSON.parse(JSON.stringify(e.plan)));
+  assert.deepEqual([clan, scenes[1].castles, 'castles' in scenes[0]], [{ members: 60 }, { [id]: 'own' }, false]);
+  e.undo();
+  assert.deepEqual(e.scene.castles ?? {}, {});
+  e.redo();
+  e.setCastles([id], null);
+  e.setClan('members', null);
+  assert.deepEqual(cleanPlan(JSON.parse(JSON.stringify(e.plan))).clan, undefined);
+  const scene = castles => ({ ...emptyPlan(), scenes: [{ id: 's', name: 'a', items: [], drawings: [], castles }] });
+  for (const bad of [[], 'x', { 1: 'boss' }, { '<b>': 'own' }, { 1: { toString: 'own' } }, Object.fromEntries(Array.from({ length: LIMITS.castles + 1 }, (_, i) => [i + 1, 'own']))]) assert.throws(() => cleanPlan(scene(bad)), PlanError);
+  for (const bad of [[], { members: -1 }, { funds: 1.5 }, { goal: '98' }, { treasury: 1e13 }]) assert.throws(() => cleanPlan({ ...emptyPlan(), clan: bad }), PlanError);
+  assert.deepEqual(cleanPlan({ ...emptyPlan(), clan: { members: 5, evil: 'x' } }).clan, { members: 5 });
 });
 
 test('地形データ: 元の通行データと食い違いがなく、城の位置も一致する', async () => {

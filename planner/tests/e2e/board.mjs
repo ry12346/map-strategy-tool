@@ -108,7 +108,7 @@ await step('ゲームの説明: 戦争地帯・戦略要地・関所を押すと
   await info(917, 1486, ['戦争地帯（917,1486）', '戦略要地では遷城できません。', '馬防柵、櫓、鉄砲櫓、仲介所、物見櫓と軍楽陣のみ建設できます。', '資源が100%増え、所要時間が50%増えます。']);
   await info(926, 1498, ['土地・戦略要地（926,1498）', '戦略要地には遷城できません。']);
   await shot(B.page, 'zones');
-  await info(901, 1540, ['西石原関所', 'Lv.6', '占領するとLv.8になります。']);
+  await info(901, 1540, ['西石原関所', 'Lv.6', '占領するとLv.8になり', '60,000×24']);
   await tool(B.page, 'place:honjo');
   assert.equal(await B.page.locator('#cell-info').count(), 0);
   await jump(B.page, '926,1496');

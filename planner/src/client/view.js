@@ -122,6 +122,8 @@ export class MapView {
     if (s.show.zones) this.paintAreas(env);
     if (s.show.range) { if (s.overlay) this.paintRanges(env, s.overlay.scene.items, s.overlay.ranges, 0.5); this.paintRanges(env, s.scene.items, s.ranges, 1); }
     if (s.overlay) { ctx.globalAlpha = 0.45; this.paintDrawings(env, s.overlay.scene.drawings); this.paintItems(env, s.overlay.scene.items, { overlay: true }); ctx.globalAlpha = 1; }
+    if (s.overlay) { ctx.globalAlpha = 0.45; this.paintCastles(env, s.overlay.scene.castles, true); ctx.globalAlpha = 1; }
+    this.paintCastles(env, s.scene.castles);
     this.paintPlaceNames(env);
     this.paintItems(env, s.scene.items, { live: o.live });
     this.paintDrawings(env, s.scene.drawings, o.live);
@@ -292,6 +294,33 @@ export class MapView {
     ctx.lineWidth = width;
     ctx.stroke();
     ctx.setLineDash([]);
+  }
+  /** Castles and gates that somebody owns in this scene, in the colour of that side. */
+  paintCastles(env, castles, overlay = false) {
+    if (!castles) return;
+    const { ctx, grid, screen, cellPx, visible, v } = env, base = ctx.globalAlpha;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (const p of this.places) {
+      const f = FACTION.get(castles[p.id]), r = { x0: p.xmin, y0: p.ymin, x1: p.xmax, y1: p.ymax };
+      if (!f || !this.state.show.factions[f.id] || !visible(r)) continue;
+      const n = p.xmax - p.xmin + 1, c = this.toScreen((p.xmin + p.xmax + 1) / 2, (p.ymin + p.ymax + 1) / 2, v), small = cellPx * n < 17, px = small ? 9 : Math.min(30, cellPx * n * 0.42);
+      if (small) { screen(); ctx.beginPath(); ctx.roundRect(c.x - 7, c.y - 7, 14, 14, 3); } else { grid(); ctx.beginPath(); ctx.rect(r.x0, r.y0, n, n); }
+      ctx.fillStyle = f.color;
+      ctx.globalAlpha = base * (small ? 1 : 0.82);
+      ctx.fill();
+      ctx.globalAlpha = base;
+      screen();
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = overlay ? f.dark : '#ffd166';
+      ctx.lineWidth = small ? 1.6 : 2.4;
+      if (overlay) ctx.setLineDash([5, 3]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#fff';
+      ctx.font = `800 ${Math.round(px)}px ${FONT}`;
+      ctx.fillText(p.kind === 'gate' ? '関' : '城', c.x, c.y + px * 0.04);
+    }
   }
   textWidth(text, font) {
     const key = font + text;
