@@ -1,24 +1,50 @@
-// Finds castles and camps in a screenshot of the game. Zoomed out, the game paints them in one colour per side:
-// red, blue and light blue. Zoomed in they look like real buildings, and then nothing is found here.
+// Finds castles and camps in a screenshot of the game. Zoomed out, the game paints them in one colour per side: red for enemies,
+// blue for the player's clan, emerald for allies, yellow for a captured enemy clan, light green for the player. Zoomed in they look like real buildings, and then nothing is found here.
 import { MAX_FAR, cameraAt, cellSize, fitCamera, toMap, toPicture, usualTilt } from './camera.js';
 
-export const TINTS = ['red', 'blue', 'teal'];
+export const TINTS = ['red', 'blue', 'teal', 'yellow', 'green'];
+const GREEN = TINTS.indexOf('green'), LIT = { red: 210, blue: 185, teal: 170, yellow: 186, green: 200 }; // brightest part of a building, strongest channel
 const SURE = 0.45; // below this line-up the known spots are taken to be wrong
-const S = 6, WHITE = 3; // samples per cell side on the straightened picture; index of the table that counts white
+const S = 6, WHITE = TINTS.length; // samples per cell side on the straightened picture; index of the table that counts white
 // Half sizes in cells: the building, the gap around it, and the ring that has to be free. `lean`: where its middle appears,
 // seen from the middle of its cells (roofs stand a little further up in the picture). `least`: how much has to be coloured;
 // `cells`: the same once the exact place is known.
 const SHAPES = {
-  honjo: { w: 0.85, h: 0.95, gap: 0.3, ring: 0.28, least: 0.27, apart: 2.5, keep: 1.7, px: 9, lean: [-0.06, -0.06], cells: 0.22, size: 3 },
-  shijo: { w: 0.55, h: 0.5, gap: 0.2, ring: 0.3, least: 0.55, apart: 1.6, keep: 1.1, px: 12, lean: [-0.06, -0.06], cells: 0.5, size: 2 },
+  honjo: { w: 0.85, h: 0.95, gap: 0.3, ring: 0.28, least: 0.27, apart: 2.5, keep: 1.7, px: 9, lean: [-0.06, -0.06], cells: 0.28, size: 3 },
+  shijo: { w: 0.55, h: 0.5, gap: 0.2, ring: 0.3, least: 0.55, apart: 1.6, keep: 1.1, px: 12, lean: [-0.06, -0.06], cells: 0.68, size: 2 },
   bakusha: { w: 0.17, h: 0.19, gap: 0.12, ring: 0.16, least: 0.5, apart: 0.8, keep: 0.5, px: 24, lean: [-0.16, -0.27], cells: 0.5, size: 1 }
 };
 
 function tintOf(r, g, b) {
-  if (r > 34 && r > 1.55 * g && r > 1.45 * b) return 0;
-  if (b > 60 && b > 1.35 * g && b > 1.5 * r) return 1;
+  if (r > 34 && r > 1.55 * g && r > 1.45 * b) return r > 110 && g < 0.25 * r ? -1 : 0; // the flags next to names are a purer red and blue
+  if (b > 60 && b > 1.35 * g && b > 1.5 * r) return b > 110 && b > 2.2 * g ? -1 : 1;
   if (b > 70 && g > 1.25 * r && b > 1.25 * r && Math.abs(g - b) < 0.28 * Math.max(g, b)) return 2;
+  if (r > 45 && r > 0.89 * g && r < 1.12 * g && b < 0.58 * r) return 3; // roads are more orange, the ground is greener
+  if (g > 130 && g > 1.2 * r && g > 1.2 * b && Math.abs(r - b) < 0.18 * g) return GREEN; // only the sunny side: the dark one looks like ground
   return r > 200 && g > 200 && b > 200 ? WHITE : -1;
+}
+
+/**
+ * Two cells wide: a branch castle ('shijo'), a clan camp ('eisho'), or null for a part of something else behind a banner. Seen from
+ * far away the game writes the name right below a camp but not below a branch castle; closer by both have one, and the camp is the
+ * duller one: it is hollow, while the roof of a branch castle is bright.
+ */
+function campOrBranch({ data, width, height }, camera, { x, y, tint }) {
+  const light = [], at = (u, v) => { const k = (Math.floor(v) * width + Math.floor(u)) * 4; return u >= 0 && v >= 0 && u < width && v < height ? [data[k], data[k + 1], data[k + 2]] : null; };
+  let banner = 0, seen = 0, white = 0, dark = 0, n = 0;
+  for (let b = -1.1; b <= 1.1; b += 0.05) for (let a = -1.1; a <= 1.1; a += 0.05) {
+    const s = toPicture(camera, x + 0.94 + a, y + 0.94 + b), c = at(s.u, s.v);
+    if (!c) continue;
+    seen++;
+    if ((c[2] >= 196 && c[0] < 140) || Math.min(...c) > 200) banner++;
+    if (Math.abs(a) < 0.51 && Math.abs(b) < 0.51) light.push(Math.max(...c));
+  }
+  if (!light.length || banner > seen * 0.1) return null;
+  const mid = toPicture(camera, x + 1, y + 1), unit = camera.f / 1302, bright = light.sort((p, q) => p - q)[Math.floor(light.length * 0.8)] / LIT[tint];
+  if (bright < 0.7) return null;
+  for (let v = mid.v + 7 * unit; v < mid.v + 25 * unit; v++) for (let u = mid.u - 30 * unit; u < mid.u + 30 * unit; u++) { const c = at(u, v); if (!c) continue; n++; if (Math.min(...c) > 185) white++; if (Math.max(...c) < 75) dark++; }
+  const named = white > n * 0.08 && dark > n * 0.45;
+  return named && (cellSize(camera, x + 1, y + 1) < 22 * unit || bright < 0.9) ? 'eisho' : 'shijo';
 }
 
 /** The ground seen from straight above, S samples per cell, as one summed table per colour. */
@@ -121,7 +147,7 @@ function onCells(image, camera, frame, fits) {
       if (cellSize(camera, x, y) < shape.px) continue;
       for (let t = 0; t < TINTS.length; t++) {
         const v = best(score, kind, t, x, y, room);
-        if (v < shape.cells) continue;
+        if (v < (kind === 'bakusha' && t > 2 ? 0.75 : shape.cells)) continue; // sunny grass and gold buttons look a little green and yellow
         if (kind === 'honjo' && Math.max(...[[-1, -1], [0, -1], [-1, 0], [0, 0]].map(([a, b]) => best(small, 'shijo', t, x + a, y + b, 2))) > Math.max(0.68, v + 0.12)) continue; // a small castle
         hits.push({ kind, x, y, tint: TINTS[t], score: v });
       }
@@ -132,12 +158,14 @@ function onCells(image, camera, frame, fits) {
       const c = cells(kind, o.x, o.y);
       if (c.some(k => used.has(k) || refused.has(k))) continue;
       const hidden = !inside(kind, o.x, o.y) || onButton(frame, toPicture(camera, o.x + mid, o.y + mid));
-      if (hidden || !fits(kind, o.x, o.y)) { for (const k of c) (hidden ? used : refused).add(k); continue; } // a hidden castle is no small castle either
+      if (kind === 'shijo' && !hidden) o.kind = campOrBranch(image, camera, o);
+      if (hidden || !o.kind || !fits(o.kind, o.x, o.y)) { for (const k of c) (hidden ? used : refused).add(k); continue; } // a hidden castle is no small castle either
       for (const k of c) used.add(k);
       found.push(o);
     }
   }
-  return found;
+  const own = found.find(o => o.tint === 'green' && o.kind === 'honjo'); // the best one: the player has one castle
+  return found.filter(o => o.tint !== 'green' || o === own || o.kind === 'bakusha');
 }
 
 /**
@@ -197,7 +225,7 @@ function firstFit(points, frame) {
 /** Buildings that are clear enough to measure with. The buttons of the game are at the edges of the picture. */
 function marks(image, camera, frame) {
   return findAll(image, camera, frame).map(o => { const s = toPicture(camera, o.x, o.y); return { ...o, u: s.u, v: s.v }; })
-    .filter(o => o.score > 0.5 && o.u > frame.left + frame.width * 0.14 && o.u < frame.left + frame.width * 0.9 && o.v > frame.top + frame.height * 0.2 && o.v < frame.top + frame.height * 0.88);
+    .filter(o => o.score > 0.5 && o.tint !== GREEN && o.u > frame.left + frame.width * 0.14 && o.u < frame.left + frame.width * 0.9 && o.v > frame.top + frame.height * 0.2 && o.v < frame.top + frame.height * 0.88);
 }
 
 /**

@@ -6,7 +6,9 @@ import { FACILITIES, FACILITY, FACTIONS, FACTION, footprint } from '../shared/fa
 import { inMap, parseCoordinate } from '../shared/map.js';
 import { h, icon, pickFile, toast } from './dom.js';
 
-const TINTS = { red: { name: '赤い建物', f: 'enemy' }, blue: { name: '青い建物', f: 'ally' }, teal: { name: '水色の建物', f: 'own' } };
+// what the colours of the game mean, and the side each becomes; the player's own green goes with the clan's blue
+const TINTS = { blue: { name: '青・緑（自分の一門）', f: 'own' }, teal: { name: 'エメラルド（味方）', f: 'ally' }, red: { name: '赤（敵）', f: 'enemy' }, yellow: { name: '黄色（捕虜の一門）', f: 'neutral' } };
+const groupOf = tint => tint === 'green' ? 'blue' : tint;
 const MAX_SIDE = 4096;
 
 /** Resolves with the facilities to place, [{t, x, y, f}], or null. */
@@ -82,7 +84,7 @@ export function openPhoto({ file = null, places, editor, terrain }) {
         Object.assign(s, { camera: r.camera, problem: r.problem, agree: r.agree, sure: r.sure });
         if (!r.camera) return render();
         done().forEach((p, i) => { p.miss = r.miss[i]; });
-        s.found = [...hand, ...r.found.map(o => ({ t: o.kind, x: o.x, y: o.y, tint: o.tint })).filter(o => !hand.some(q => overlap(o, q)))];
+        s.found = [...hand, ...r.found.map(o => ({ t: o.kind, x: o.x, y: o.y, tint: groupOf(o.tint) })).filter(o => !hand.some(q => overlap(o, q)))];
         s.ground = groundPaths();
         render();
       }, 30);
@@ -190,7 +192,7 @@ export function openPhoto({ file = null, places, editor, terrain }) {
     }
     const intro = () => [h('section', {}, h('h3', {}, 'ゲームの画面を用意する'),
       p('ゲームのスクリーンショットから、本城や幕舎をまとめて配置します。画面を切り取らず、そのまま使ってください。'),
-      p('地図を引いて、建物が赤・青・水色で塗られて見える画面だと、自動で見つけます。近づいた画面では、手で押して置けます。'),
+      p('地図を引いて、建物が赤・青・エメラルドなどの色で塗られて見える画面だと、自動で見つけます。近づいた画面では、手で押して置けます。'),
       p('引き具合は、いちばん近づいた画面から数えて、ホイール15回ほどで幕舎まで、20〜25回で主城を広く読み取れます。26回からは主城が消えるので使えません。'),
       p('座標がわかる場所（城・関所・自分の本城など）が1か所、写っている必要があります。'),
       h('button', { type: 'button', class: 'btn primary', id: 'photo-pick', onclick: choose }, icon('photo'), '画像を選ぶ'),
@@ -225,8 +227,8 @@ export function openPhoto({ file = null, places, editor, terrain }) {
       return h('section', {}, h('h3', {}, '2. 確かめて直す'),
         problem || p(s.sure ? '建物の並びと、川や山の位置が合いました。' : s.agree === null ? '黄色の線が道に、青い帯が川に重なっているか確かめてください。ずれていたら、場所を教え直してください。' : '建物の並びと合いました。黄色の線が道に重なっているか確かめてください。ずれていたら、もう1か所教えてください。'),
         s.found.length ? h('div', { class: 'photo-kinds', role: 'group', 'aria-label': '置く種類' }, FACILITIES.filter(f => count('t', f.id)).map(f => h('label', {}, h('input', { type: 'checkbox', checked: !s.off.has(f.id), 'data-kind': f.id, onchange: e => { s.off[e.target.checked ? 'delete' : 'add'](f.id); render(); } }), `${f.name} ${count('t', f.id)}`))) : null,
-        s.found.length ? p('置かない種類は、チェックを外します。陣城は本城、営所は支城と読み取ります。') : !s.problem ? p('建物を自動では見つけられませんでした。「足す」で、画像を押して置けます。') : null,
-        Object.entries(TINTS).filter(([k]) => count('tint', k)).map(([k, t]) => h('label', { class: 'row' }, h('span', {}, `${t.name}（${count('tint', k)}）`), factionSelect(s.factions[k], t.name, v => { s.factions[k] = v; }))),
+        s.found.length ? p('置かない種類は、チェックを外します。陣城は本城と読み取ります。') : !s.problem ? p('建物を自動では見つけられませんでした。「足す」で、画像を押して置けます。') : null,
+        Object.entries(TINTS).filter(([k]) => count('tint', k)).map(([k, t]) => h('label', { class: 'row' }, h('span', {}, `${t.name} ${count('tint', k)}`), factionSelect(s.factions[k], t.name, v => { s.factions[k] = v; }))),
         h('div', { class: 'segmented', role: 'group', 'aria-label': '画像の操作' }, tool('move', '動かす'), tool('add', '足す'), tool('erase', '消す')),
         s.tool === 'add' ? h('div', { class: 'row' }, h('select', { class: 'field small-select', 'aria-label': '足す設備', onchange: e => { s.add = e.target.value; } }, FACILITIES.map(f => h('option', { value: f.id, selected: f.id === s.add }, f.name))), factionSelect(s.faction, '足す設備の勢力', v => { s.faction = v; })) : null,
         p({ move: 'ドラッグで動かし、ホイールか2本指で拡大します。', add: '画像のマスを押すと、選んだ設備を足します。', erase: '押すと1つ、ドラッグで囲むとまとめて消します。' }[s.tool]),

@@ -73,6 +73,22 @@ test('座標が何マスか違っていても、地形と合う位置へ直す',
   assert.deepEqual([both.problem, both.sure, both.miss.map(Math.round)], ['', true, [5, 0]], '食い違うときは、地形と合うほうを使う');
   assert.equal(readPicture(image, [{ ...at, x: at.x + 100 }], frame, ground).problem, 'ground', '遠く違えば知らせる');
 });
+test('5つの色を見分け、自分の緑の本城は1つだけ', () => {
+  const tints = ['red', 'blue', 'teal', 'yellow'], many = list.map((o, i) => ({ ...o, tint: tints[i % 4] }));
+  many[7] = { ...many[7], tint: 'green' };
+  const r = readPicture(gamePicture(camera, many), [spot(...A), spot(...B)], frame);
+  assert.deepEqual(keys(r.found), keys(many));
+});
+test('営所と支城: 引いた画面では名札で、近い画面では明るさで見分ける', () => {
+  for (const [far, step] of [[73, 7], [36.1, 5]]) {
+    const cam = { ...CAMERA, far, tilt: usualTilt(far), x0: 600.3, y0: 1300.4 }, all = [];
+    for (let b = -3; b <= 3; b++) for (let a = -3; a <= 3; a++) all.push({ kind: (a + b) % 2 ? 'honjo' : a % 2 ? 'eisho' : 'shijo', x: 600 + a * step, y: 1300 + b * step, tint: ['red', 'blue', 'teal', 'yellow'][(a + b + 8) % 4], named: far < 50 && !((a + b) % 2) });
+    const near = all.filter(o => { const s = toPicture(cam, o.x, o.y); return s.u > 250 && s.u < 1350 && s.v > 190 && s.v < 620; }), at = (x, y) => { const s = toPicture(cam, x, y); return { x, y, u: s.u, v: s.v }; };
+    const r = readPicture(gamePicture(cam, all), [at(600.5 - step, 1300.5), at(600.5 + step, 1300.5)], frame), got = new Set(r.found.map(key));
+    assert.ok(near.filter(o => o.kind === 'eisho').length > 1 && near.filter(o => o.kind === 'shijo').length > 1);
+    assert.deepEqual(near.map(key).filter(k => !got.has(k)), [], `${far}マス`);
+  }
+});
 test('主城が見えないほど引いた画面は、そう伝える', () => {
   const far = { ...CAMERA, tilt: usualTilt(132), far: 132, x0: 600, y0: 1300 }, at = (x, y) => { const s = toPicture(far, x, y); return { x, y, u: s.u, v: s.v }; };
   assert.equal(readPicture(gamePicture(far, []), [at(580.5, 1290.5), at(620.5, 1310.5)], frame).problem, 'far');

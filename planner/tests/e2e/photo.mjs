@@ -37,6 +37,7 @@ await step('画像を選び、1か所を教えるだけで、建物が正しい�
   assert.deepEqual(got.filter(k => !all.has(k)), []);
   assert.deepEqual(seen.map(o => `honjo ${o.x},${o.y} ${o.tint}`).filter(k => !got.includes(k)), []);
   await shot(page, 'photo');
+  assert.deepEqual(await page.evaluate(() => window.__photo.s.factions), { blue: 'own', teal: 'ally', red: 'enemy', yellow: 'neutral' });
 });
 await step('2か所目の座標が違うと知らせて、置けない。直すと置ける', async () => {
   await tell(known.x + 0.5, known.y + 0.5, `${known.x},${known.y}`);
@@ -68,7 +69,7 @@ await step('消す・足す・勢力を選ぶ', async () => {
   await page.getByLabel('足す設備の勢力').selectOption('neutral');
   await page.mouse.click(...await inPicture(known2.x + 0.5, known2.y + 0.5));
   assert.ok((await found()).includes(`bakusha ${known2.x},${known2.y} neutral`));
-  await page.getByLabel('赤い建物').selectOption('own');
+  await page.getByLabel('赤（敵）').selectOption('own');
   await page.click('[data-kind="honjo"]');
   await page.getByRole('button', { name: '1個を今の場面に置く' }).waitFor();
   await page.click('[data-kind="honjo"]');
@@ -80,6 +81,7 @@ await step('まとめて置き、1回で元に戻せる', async () => {
   const now = await items(page), red = plan.list.filter(o => o.tint === 'red').map(o => `${o.x},${o.y}`);
   assert.equal(now.length, n);
   assert.ok(now.filter(i => red.includes(`${i.x},${i.y}`)).every(i => i.f === 'own' || i.t === 'bakusha'));
+  for (const [tint, f] of [['blue', 'own'], ['teal', 'ally']]) { const at = plan.list.filter(o => o.tint === tint).map(o => `${o.x},${o.y}`); assert.ok(now.filter(i => at.includes(`${i.x},${i.y}`) && i.t === 'honjo').every(i => i.f === f), tint); }
   await page.keyboard.press('Control+z');
   assert.deepEqual(await items(page), []);
   await page.keyboard.press('Control+Shift+z');
