@@ -4,7 +4,7 @@ import { FACILITIES, FACILITY, FACTIONS, FACTION, MAX_RANGE, effectCells, footpr
 import { inMap, parseCoordinate } from '../shared/map.js';
 import { DRAW_COLORS, DRAW_KINDS, LIMITS, PlanError, cleanPlan, cleanTitle, emptyPlan } from '../shared/plan.js';
 import { MEMBER_GOAL, castleFacts, castleTotals } from '../shared/castles.js';
-import { GATE_PLUS, inArea } from '../shared/zones.js';
+import { GATE_GUESS, GATE_PLUS, inArea } from '../shared/zones.js';
 import { ask, dialog, download, formatDate, h, icon, pickFile, toast } from './dom.js';
 import { attachInput } from './input.js';
 import { factLines, memberState, openClan, sumText } from './clan.js';
@@ -29,7 +29,7 @@ let me = null, plans = [], current = null, terrain = null; // current: server me
 const editor = new Editor({ places: placesData, terrainAt: (x, y) => terrain?.at(x, y) });
 const view = new MapView($('map'), state);
 view.areas = editor.strategic;
-view.places = placesData.map(p => GATE_PLUS.has(p.name) ? { ...p, taken: p.level + GATE_PLUS.get(p.name) } : p).sort((a, b) => b.level - a.level || a.id - b.id);
+view.places = placesData.map(p => GATE_PLUS.get(p.name) ? { ...p, taken: p.level + GATE_PLUS.get(p.name) } : p).sort((a, b) => b.level - a.level || a.id - b.id);
 
 const warnCache = new WeakMap();
 function terrainWarnings(item) {
@@ -460,25 +460,23 @@ function cellSection(x, y) {
 }
 /** A castle or gate of the game: its numbers, and who owns it in this scene. */
 function placeSection(place) {
-  const row = castleFacts(place), gate = place.kind === 'gate', sides = [null, ...FACTIONS.map(f => f.id)], owner = () => editor.scene.castles?.[place.id] ?? null;
+  const gate = place.kind === 'gate', sides = [null, ...FACTIONS.map(f => f.id)], owner = () => editor.scene.castles?.[place.id] ?? null;
   return h('section', { id: 'cell-info' }, h('h3', {}, `${place.name}（${place.cx},${place.cy}）`), h('p', { class: 'note' }, `${gate ? '関所など' : '城'}　Lv.${place.level}　${place.province.replace('|', '・')}`),
     h('span', { class: 'note' }, 'この場面の持ち主'), choices('segmented colored', 'この場面の持ち主', [{ text: 'なし', color: 'var(--accent)' }, ...FACTIONS.map(f => ({ text: f.name, color: f.color }))], editor.readonly, i => owner() === sides[i], i => editor.setCastles([place.id], sides[i])),
-    place.taken ? h('p', { class: 'note' }, `占領するとLv.${place.taken}になり、耐久度が最大まで回復します。敵に取り返されると、元のレベルに下がります。下の数字はLv.${place.taken}のものです。`)
-      : gate ? h('p', { class: 'note' }, '出生地方の関所などは、占領するとレベルが2上がります。この関所が当てはまるかは未確認です。') : null,
-    row ? h('dl', {}, factLines(row).map(([k, v]) => [h('dt', {}, k), h('dd', {}, v)])) : h('p', { class: 'note' }, '耐久度・駐城部隊・占領報酬は未確認です。'));
+    place.taken ? h('p', { class: 'note' }, `占領するとLv.${place.taken}になり、耐久度が最大まで回復します。敵に取り返されると、元のレベルに下がります。「→」の右が、占領した後の数字です。${GATE_GUESS.has(place.name) ? 'ゲームに「関所昇格」と出ていることからの推定です。' : ''}`)
+      : gate && !GATE_PLUS.has(place.name) ? h('p', { class: 'note' }, '出生地方の関所などは、占領するとレベルが2上がります。この関所が当てはまるかは未確認です。') : null,
+    h('dl', {}, factLines(castleFacts(place)).map(([k, v]) => [h('dt', {}, k), h('dd', {}, v)])));
 }
 function clanSection() {
-  const count = h('dd'), resource = h('dd'), treasury = h('dd'), members = h('dd'), missing = h('p', { class: 'note bad' });
+  const count = h('dd'), resource = h('dd'), treasury = h('dd'), members = h('dd');
   live.push(() => {
     const t = castleTotals(editor.scene.castles, view.places), m = memberState(editor.doc.clan, t);
     count.textContent = sumText(t);
     resource.textContent = `+${t.resource.toLocaleString('ja-JP')}/時間`;
     treasury.textContent = `+${(t.treasury + (editor.doc.clan?.treasury ?? 0)).toLocaleString('ja-JP')}/時間`;
     members.textContent = m ? `${m.total} / ${MEMBER_GOAL}${m.left ? `（あと${m.left}）` : ''}` : `城の分 +${t.members}`;
-    missing.textContent = `数字が未確認の${t.unknown.length}か所は入っていません。`;
-    missing.hidden = !t.unknown.length;
   });
-  return h('section', { id: 'clan' }, h('h3', {}, '自軍の城と一門'), h('dl', {}, h('dt', {}, '持っている所'), count, h('dt', {}, '資源'), resource, h('dt', {}, '一門蔵入金'), treasury, h('dt', {}, 'メンバー上限'), members), missing,
+  return h('section', { id: 'clan' }, h('h3', {}, '自軍の城と一門'), h('dl', {}, h('dt', {}, '持っている所'), count, h('dt', {}, '資源'), resource, h('dt', {}, '一門蔵入金'), treasury, h('dt', {}, 'メンバー上限'), members),
     h('button', { type: 'button', class: 'btn', id: 'open-clan', onclick: () => openClan({ editor, places: view.places, goTo: p => { view.goTo(p.cx + 0.5, p.cy + 0.5, 5); app.lookAt([p.cx, p.cy]); } }) }, icon('castle'), '城を選ぶ・計算する'));
 }
 function rangeSection() {
@@ -642,8 +640,8 @@ function help() {
     title: '使い方', wide: true, buttons: [{ id: 'ok', label: '閉じる', kind: 'primary' }], body: [
       h('h3', {}, '地図'), li('ドラッグで移動、ホイールか2本指で拡大・縮小します。', '上の検索欄に「1000,1500」や城の名前を入れると、その場所へ移ります。', '馬防柵や書き込みの最中に地図を動かすときは、右ボタンか、スペースキーを押しながらドラッグします（スマホは2本指）。'),
       h('h3', {}, '設備'), li('勢力と設備を選び、地図をクリックして置きます。黄色い枠が座標の基準になるマスです。', '馬防柵はドラッグで続けて置けます。', 'スマホでは、1回目のタップで場所を確かめ、「ここに置く」で置きます。', '重なりとマップの外には置けません。', '山や川、戦争地帯で建設できない設備は、赤い破線で注意します。本城は、戦略要地も含めて、置く前に確認します。', '設備を選んでいないときに何もないマスを押すと、ゲーム内の説明が右に出ます。', '土地の資源の種類は表示しません。最後はゲームで確かめてください。'),
-      h('h3', {}, '画像からまとめて配置'), li('ゲームのスクリーンショットから、本城・支城・幕舎を読み取って置きます。Ctrl+Vで貼り付けても始められます。', '画像の中で、座標のわかる場所を2か所教えると、残りの位置は自動で決まります。', '画像はこの端末の中だけで使い、どこにも送りません。'),
-      h('h3', {}, '城と一門の計算'), li('城や関所を押すと、耐久度・駐城部隊・占領報酬が右に出ます。そこで、場面ごとに持ち主を決められます。', '右の「城を選ぶ・計算する」で、自軍の城の資源・一門蔵入金・メンバー上限を合計します。150人まであと何人か、必要な蔵入金がいつたまるかもわかります。', '場面を「今」「3日目」のように分けると、城を取った後の数字と比べられます。', 'ゲームで確かめていないレベルの城は「未確認」と出し、合計に入れません。'),
+      h('h3', {}, '画像からまとめて配置'), li('ゲームのスクリーンショットから、本城・支城・幕舎を読み取って置きます。Ctrl+Vで貼り付けても始められます。', '画像の中で、座標のわかる場所を1か所教えると、残りの位置は建物の並びと地形から自動で決まります。', 'いちばん近づいた画面から、ホイールを15回ほど引くと幕舎まで、20〜25回引くと主城を広く読み取れます。26回からは主城が消えるので使えません。', '画像はこの端末の中だけで使い、どこにも送りません。'),
+      h('h3', {}, '城と一門の計算'), li('城や関所を押すと、耐久度・駐城部隊・占領報酬が右に出ます。そこで、場面ごとに持ち主を決められます。', '右の「城を選ぶ・計算する」で、自軍の城の資源・一門蔵入金・メンバー上限を合計します。150人まであと何人か、必要な蔵入金がいつたまるかもわかります。', '場面を「今」「3日目」のように分けると、城を取った後の数字と比べられます。'),
       h('h3', {}, '選択'), li('クリックで選び、ドラッグで動かします。', 'Shiftを押しながらクリックすると追加、ドラッグすると範囲でまとめて選べます。', 'Deleteで削除、Ctrl+Zで元に戻す、Ctrl+Yでやり直し、Ctrl+Sで保存です。'),
       h('h3', {}, '場面'), li('下の「場面を追加」で、今の配置を引き継いだ次の場面を作ります。開いている場面の名前を押すと、名前の変更や並べ替えができます。'),
       h('h3', {}, '保存'), store.shared ? li('「保存」を押すと全員に公開されます。それまでの変更は自分にしか見えません。', '他の人の案は見るだけです。「コピーして自分の案を作る」で自由に変えられます。', '他の人の保存は、タブの切り替えか更新ボタンで反映されます。')

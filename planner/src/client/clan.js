@@ -7,6 +7,7 @@ import { ask, dialog, h, toast } from './dom.js';
 
 const num = n => n.toLocaleString('ja-JP'), MAN = 10000;
 const man = n => n % MAN || !n ? num(n) : `${num(n / MAN)}万`;
+const seen = n => n ? num(n) : '未確認', force = a => a ? `${num(a[0])}×${a[1]}` : '未確認';
 const placeKind = p => p.kind === 'gate' ? '関所' : '城';
 export const sumText = t => `城${t.cities}・関所${t.gates}`;
 const duration = hours => {
@@ -16,7 +17,8 @@ const duration = hours => {
 
 /** The numbers of one castle as [name, value], for the panel. */
 export function factLines(row) {
-  return [['種類', row.type], ['耐久度', num(row.durability)], ['駐城部隊', `${num(row.troops[0])}×${row.troops[1]}`], ['城防衛軍', `${num(row.guard[0])}×${row.guard[1]}`],
+  const both = (key, show) => 'before' in row ? `${show(row.before[key])} → ${show(row[key])}` : show(row[key]);
+  return [['種類', row.type], ['耐久度', both('durability', seen) + (row.raised ? '（上昇中の値）' : '')], ['駐城部隊', both('troops', force)], ['城防衛軍', both('guard', force)],
     row.hegemony ? ['覇業枠', `+${row.hegemony}`] : null, ['資源', `+${num(row.resource)}/時間`], ['一門蔵入金', `+${num(row.treasury)}/時間`], ['メンバー上限', `+${row.members}`]].filter(Boolean);
 }
 /** Member limit of a scene: {total, left} or null while the part that does not come from castles is unknown. */
@@ -89,26 +91,21 @@ export function openClan({ editor, places, goTo }) {
   const option = (v, t) => h('option', { value: v }, t), pick = (id, label, options) => h('select', { class: 'field', id, 'aria-label': label, onchange: () => fill() }, options);
   const provinces = [...new Set(places.flatMap(p => p.province.split('|')))], province = pick('castle-province', '地方', [option('', 'すべての地方'), ...provinces.map(p => option(p, p))]);
   const level = pick('castle-level', 'レベル', [option('', 'すべてのレベル'), ...[...new Set(places.map(p => p.level))].sort((a, b) => b - a).map(l => option(l, `Lv.${l}`))]);
-  const only = h('input', { type: 'checkbox', id: 'castle-only', onchange: () => fill() }), list = h('div', { class: 'castle-list' }), unknown = text(() => {
-    const u = totals().unknown;
-    return u.length ? `数字が未確認のため、合計に入っていない所: ${u.map(p => p.name).join('、')}` : '';
-  }, 'p', 'note bad');
+  const only = h('input', { type: 'checkbox', id: 'castle-only', onchange: () => fill() }), list = h('div', { class: 'castle-list' });
   function fill() {
     const word = search.value.normalize('NFKC').trim(), owned = editor.scene.castles ?? {};
     const hit = places.filter(p => p.name.includes(word) && (!province.value || p.province.split('|').includes(province.value)) && (!level.value || p.level === Number(level.value)) && (!only.checked || owned[p.id] === 'own'));
     list.replaceChildren(...(hit.length ? hit.map(p => {
       const r = castleFacts(p), side = owned[p.id];
       return h('div', { class: 'castle-row' }, h('label', {}, h('input', { type: 'checkbox', checked: side === 'own', disabled: ro, 'data-castle': p.id, onchange: e => { editor.setCastles([p.id], e.target.checked ? 'own' : null); update(); } }),
-        h('span', {}, h('b', {}, p.name), h('small', {}, `${placeKind(p)} Lv.${p.level}${p.taken ? `→${p.taken}` : ''}　${p.province.replace('|', '・')}${side && side !== 'own' ? `　${FACTION.get(side).name}` : ''}`), h('small', {}, r ? `資源+${num(r.resource)}　蔵入金+${r.treasury}　上限+${r.members}` : '数字は未確認'))),
+        h('span', {}, h('b', {}, p.name), h('small', {}, `${placeKind(p)} Lv.${p.level}${p.taken ? `→${p.taken}` : ''}　${p.province.replace('|', '・')}${side && side !== 'own' ? `　${FACTION.get(side).name}` : ''}`), h('small', {}, `資源+${num(r.resource)}　蔵入金+${r.treasury}　上限+${r.members}`))),
         h('button', { type: 'button', class: 'btn small', onclick: () => { close(null); goTo(p); } }, '地図'));
     }) : [h('p', { class: 'note' }, '当てはまる城がありません。')]));
   }
 
   // ---- by level ----
-  const levels = ['city', 'gate'].flatMap(kind => [...new Set(places.filter(p => p.kind === kind).map(p => p.level))].sort((a, b) => a - b).map(l => {
-    const r = CASTLE_ROWS.find(q => q.kind === kind && (q.from ?? q.level) === l), name = `${kind === 'gate' ? '関所' : '城'} Lv.${l}${r?.from ? `→${r.level}` : ''}`;
-    return h('tr', {}, h('th', { scope: 'row' }, name), r ? [num(r.durability), `${num(r.troops[0])}×${r.troops[1]}`, `${num(r.guard[0])}×${r.guard[1]}`, `+${num(r.resource)}`, `+${r.treasury}`, `+${r.members}`].map(t => h('td', {}, t)) : h('td', { colspan: 6, class: 'dim' }, '未確認'));
-  }));
+  const levels = CASTLE_ROWS.map(r => h('tr', {}, h('th', { scope: 'row' }, `${placeKind(r)} Lv.${r.level}`),
+    [seen(r.durability) + (r.raised ? '↑' : ''), force(r.troops), force(r.guard), `+${num(r.resource)}`, `+${r.treasury}`, `+${r.members}`].map(t => h('td', { class: t === '未確認' ? 'dim' : '' }, t))));
 
   let close = () => {};
   fill();
@@ -116,8 +113,8 @@ export function openClan({ editor, places, goTo }) {
   return dialog({
     title: `城と一門の計算（${editor.scene.name}）`, wide: true, buttons: [{ id: 'ok', label: '閉じる', kind: 'primary' }], onOpen: (el, c) => { close = c; el.classList.add('clan'); },
     body: [h('div', { class: 'clan-cards' }, members, money, sceneBox),
-      h('h3', {}, '自軍の城・関所'), h('p', { class: 'note' }, ro ? 'この場面で、作者が自軍とした城です。' : 'この場面で一門が持っている（取る予定の）城に、チェックを入れます。'), unknown, h('div', { class: 'castle-filter' }, search, province, level, h('label', { class: 'check-line' }, only, '自軍だけ')), list,
+      h('h3', {}, '自軍の城・関所'), h('p', { class: 'note' }, ro ? 'この場面で、作者が自軍とした城です。' : 'この場面で一門が持っている（取る予定の）城に、チェックを入れます。'), h('div', { class: 'castle-filter' }, search, province, level, h('label', { class: 'check-line' }, only, '自軍だけ')), list,
       h('h3', {}, 'レベルごとの数字'), table(['', '耐久度', '駐城部隊', '城防衛軍', '資源/時間', '蔵入金/時間', 'メンバー上限'], levels, 'レベルごとの数字'),
-      h('p', { class: 'note' }, 'ゲームの画面で確かめた数字です。「→8」は、占領でレベルが上がった後の数字です。耐久度は、軍勢技術「難攻不落」で10%増えます。')]
+      h('p', { class: 'note' }, 'ゲームの画面で確かめた数字です。占領でレベルが上がる関所は、守りは上がった後のレベル、資源・蔵入金・上限は元のレベルの数字になります。「↑」は、ゲームで上昇中の印がついていた数字です。耐久度は、軍勢技術「難攻不落」で10%増えます。')]
   });
 }

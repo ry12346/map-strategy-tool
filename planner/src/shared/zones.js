@@ -2,7 +2,8 @@
 import spec from '../../zones.json' with { type: 'json' };
 import { MAP_W, cellKey } from './map.js';
 
-export const GATE_PLUS = new Map(spec.gates.map(g => [g.place, g.plus]));
+/** Gates whose level after they are taken is known: name -> levels they go up (0: none). GATE_GUESS: not yet seen after it went up. */
+export const GATE_PLUS = new Map(spec.gates.map(g => [g.place, g.plus])), GATE_GUESS = new Set(spec.gates.filter(g => g.guess).map(g => g.place));
 const sure = new Set([...spec.war, ...spec.strategic].flatMap(z => z.confirmed.map(([x, y]) => cellKey(x, y))));
 
 /** What lies on each cell: the map data plus the war zones. `cells` is changed in place, so the picture shows them too. */

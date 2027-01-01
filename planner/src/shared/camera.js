@@ -10,6 +10,10 @@ export function usualTilt(far) {
   return Math.min(0.82, Math.max(0.45, a[1] + (b[1] - a[1]) * (far - a[0]) / (b[0] - a[0])));
 }
 
+// The wheel moves the game's camera away by about 9.6 % a step, from 8.7 cells. Castles are drawn up to step 25 (86 cells), then only
+// symbols; measured on screenshots and with the counts of a player. The rest is room for spots that were pressed roughly.
+export const MAX_FAR = 115;
+
 /** Grid position -> picture. `depth` is the distance along the view; nothing is visible when it is not positive. */
 export function toPicture(p, x, y) {
   const r = (x - p.x0 - (y - p.y0)) / R2, a = -(x - p.x0 + y - p.y0) / R2, depth = p.far + a * Math.cos(p.tilt);
@@ -24,6 +28,12 @@ export function toMap(p, u, v) {
 }
 /** Length of one cell side near this spot, in pixels. */
 export const cellSize = (p, x, y) => p.f / Math.max(1, toPicture(p, x, y).depth);
+
+/** The game's camera at this distance, placed so that the known spot {x, y} appears at its {u, v}. */
+export function cameraAt(point, far, frame) {
+  const p = { f: LENS * frame.height, cu: frame.left + frame.width / 2, cv: frame.top + frame.height / 2, tilt: usualTilt(far), far, x0: 0, y0: 0 }, at = toMap(p, point.u, point.v);
+  return at && { ...p, x0: point.x - at.x, y0: point.y - at.y };
+}
 
 const pack = p => [Math.log(p.f), p.cu, p.cv, p.tilt, Math.log(p.far), p.x0, p.y0];
 const unpack = q => ({ f: Math.exp(q[0]), cu: q[1], cv: q[2], tilt: q[3], far: Math.exp(q[4]), x0: q[5], y0: q[6] });

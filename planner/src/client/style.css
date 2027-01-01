@@ -186,7 +186,7 @@ dt { color: var(--muted); } dd { margin: 0; }
 .table th:first-child { text-align: left; }
 .table thead th { color: var(--muted); font-weight: 600; }
 .table .now { background: #173a63; }
-.table .dim { color: var(--muted); text-align: left; }
+.table .dim { color: var(--muted); }
 .castle-filter { display: grid; grid-template-columns: 1.4fr 1fr 1fr auto; gap: 8px; align-items: center; }
 .check-line { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .castle-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; height: 300px; align-content: start; overflow-y: auto; border: 1px solid var(--line); border-radius: var(--r); padding: 4px 10px; }

@@ -4,7 +4,7 @@ import { FACILITY, FACTION, FACTIONS, effectRect, footprint } from '../shared/fa
 import { DRAW_COLORS } from '../shared/plan.js';
 
 const FONT = '"Noto Sans JP","Hiragino Sans","Yu Gothic UI",system-ui,sans-serif';
-const MIN = 0.12, MAX = 44;
+const MAX = 44;
 export const CELL = 1.2; // screen pixels per cell side at scale 1, roughly
 const LINE_W = [0, 2.5, 4.5, 8], TEXT_PX = [0, 14, 20, 30];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -44,13 +44,16 @@ export class MapView {
   local(e) { const r = this.canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
   get cellPx() { return this.view.scale * CELL; }
 
+  /** The whole map in sight; like in the game, there is nothing further out. */
+  get least() { return Math.max(0.05, Math.min((this.width - 24) / DISPLAY.width, (this.height - 24) / DISPLAY.height)); }
   fit() {
-    const scale = clamp(Math.min((this.width - 24) / DISPLAY.width, (this.height - 24) / DISPLAY.height), MIN, MAX);
+    const scale = this.least;
     this.view = { scale, x: (this.width - DISPLAY.width * scale) / 2, y: (this.height - DISPLAY.height * scale) / 2 };
     this.request();
   }
   zoomAt(factor, px, py) {
-    const v = this.view, scale = clamp(v.scale * factor, MIN, MAX), k = scale / v.scale;
+    const v = this.view, scale = Math.min(v.scale * factor, MAX), k = scale / v.scale;
+    if (scale <= this.least) return this.fit();
     this.view = { scale, x: px - (px - v.x) * k, y: py - (py - v.y) * k };
     this.request();
   }

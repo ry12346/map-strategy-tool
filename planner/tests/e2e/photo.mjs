@@ -28,19 +28,20 @@ const settled = () => page.waitForFunction(() => window.__photo.s.camera && !win
 const found = () => page.evaluate(() => window.__photo.s.found.map(o => `${o.t} ${o.x},${o.y} ${o.tint ?? o.f}`).sort());
 const open = async () => { const [c] = await Promise.all([page.waitForEvent('filechooser'), page.click('#from-photo').then(() => page.click('#photo-pick'))]); await c.setFiles(file); await page.waitForFunction(() => window.__photo.s.image); };
 
-await step('画像を選び、2か所を教えると、建物が正しいマスに読み取られる', async () => {
+await step('画像を選び、1か所を教えるだけで、建物が正しいマスに読み取られる', async () => {
   assert.ok(seen.length >= 12, `${seen.length}`);
   await open();
   await tell(plan.x, plan.y, plan.name);
-  assert.equal(await page.locator('#photo-place').count(), 0);
-  await tell(known.x + 0.5, known.y + 0.5, `${known.x},${known.y}`);
   await settled();
   const all = new Set(plan.list.map(o => `honjo ${o.x},${o.y} ${o.tint}`)), got = await found();
   assert.deepEqual(got.filter(k => !all.has(k)), []);
   assert.deepEqual(seen.map(o => `honjo ${o.x},${o.y} ${o.tint}`).filter(k => !got.includes(k)), []);
   await shot(page, 'photo');
 });
-await step('座標が違うと知らせて、置けない。直すと置ける', async () => {
+await step('2か所目の座標が違うと知らせて、置けない。直すと置ける', async () => {
+  await tell(known.x + 0.5, known.y + 0.5, `${known.x},${known.y}`);
+  await settled();
+  await page.locator('#photo-place:enabled').waitFor();
   const input = page.locator('.spot input').nth(1);
   await input.fill(`${known.x + 6},${known.y}`);
   await input.press('Enter');
