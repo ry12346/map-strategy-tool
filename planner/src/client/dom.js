@@ -17,7 +17,7 @@ const ICONS = {
   close: 'm5 5 10 10M15 5 5 15', list: 'M3 5h14M3 10h14M3 15h14', refresh: 'M16 10a6 6 0 1 1-2-4.5M16 3v4h-4', more: 'M4 10h.01M10 10h.01M16 10h.01',
   search: 'M9 14A5 5 0 1 0 9 4a5 5 0 0 0 0 10ZM13 13l4 4', fit: 'M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4', sliders: 'M3 6h8M15 6h2M3 14h2M9 14h8M13 4v4M7 12v4',
   cursor: 'm5 3 10 7-5 1-2 5Z', box: 'M3 3h3M9 3h3M15 3h2v2M17 9v2M17 15v2h-2M11 17H9M5 17H3v-2M3 11V9M3 5V3', save: 'M4 3h9l3 3v11H4ZM7 3v4h5V3M7 17v-5h6v5',
-  arrow: 'M4 16 16 4M9 4h7v7', line: 'M4 16 16 4', free: 'M3 14c3-8 5 4 8-2s3-6 6-5', area: 'm4 8 6-4 7 5-3 7H6Z', text: 'M4 5h12M10 5v11', trash: 'M4 6h12M8 6V4h4v2M6 6l1 11h6l1-11'
+  arrow: 'M4 16 16 4M9 4h7v7', line: 'M4 16 16 4', free: 'M3 14c3-8 5 4 8-2s3-6 6-5', area: 'm4 8 6-4 7 5-3 7H6Z', text: 'M4 5h12M10 5v11', photo: 'M3 5h14v11H3ZM3 13l4-4 4 4 2-2 4 3M13.5 8h.01', trash: 'M4 6h12M8 6V4h4v2M6 6l1 11h6l1-11'
 };
 export function icon(name) {
   const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'), path = document.createElementNS(ns, 'path');

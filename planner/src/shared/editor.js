@@ -118,6 +118,21 @@ export class Editor {
     if (added.length && !this.readonly) this.setScene({ items: [...this.scene.items, ...added] });
     return { added: added.length, skipped };
   }
+  /** Many facilities at once as one undo step, in the given order. What is already taken is left out and counted. */
+  addMany(list) {
+    const occupied = new Map(this.occupancy()), added = [];
+    let skipped = 0, full = 0;
+    for (const { t, x, y, f } of this.readonly ? [] : list) {
+      const { ok, rect } = this.check(t, x, y, occupied);
+      if (!ok) { skipped++; continue; }
+      if (this.roomFor(added.length + 1)) { full++; continue; }
+      const item = { id: newId(), t, x, y, f };
+      added.push(item);
+      for (let cy = rect.y0; cy <= rect.y1; cy++) for (let cx = rect.x0; cx <= rect.x1; cx++) occupied.set(cellKey(cx, cy), item);
+    }
+    if (added.length) this.setScene({ items: [...this.scene.items, ...added] });
+    return { added, skipped, full };
+  }
   selectedItems() { return this.scene.items.filter(i => this.selection.has(i.id)); }
   selectedDrawings() { return this.scene.drawings.filter(d => this.selection.has(d.id)); }
 
