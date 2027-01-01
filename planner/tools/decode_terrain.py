@@ -5,6 +5,10 @@ but pk3_map.png was drawn by ../tools/render_season_map.py with a fixed palette,
 supersampling, so each pixel is the mean of four known cells. This tool solves that backwards and then
 re-renders the image from the result: the output is written only if every pixel matches.
 
+Resource types are then thrown away: the picture shows them, but they do not match the live game (checked in the game at
+1055,1686, which is empty ground there and iron here), while castles, towns and roads line up with the facility
+list. Every ordinary cell becomes "land".
+
 Input files are read only. Output: data/pk3-terrain.bin.gz (one byte per cell, row by row, gzip).
 """
 import gzip
@@ -26,6 +30,8 @@ W, H, TX, TY = 2000, 3250, 1836.0, -633.0  # seasons.js, pk3
 NAMES = list(PALETTE)
 FLAT = ('sea', 'outside', 'city', 'gate')
 UNKNOWN = 255
+RESOURCES = ('empty', 'wood', 'stone', 'food', 'iron', 'silver')
+KEPT = ['land' if n == 'empty' else n for n in NAMES if n == 'empty' or n not in RESOURCES] + ['unseen']  # order of terrain.json
 
 
 def sample_cells(out_w, out_h):
@@ -132,10 +138,11 @@ def main():
         raise SystemExit('Not written: the recovered terrain does not reproduce the image exactly')
     # Cells the image does not show lie outside the playable land; keep only what the passable data says.
     grid = np.where(grid == UNKNOWN, np.where(passable, NAMES.index('outside'), len(NAMES)), grid).astype(np.uint8)
+    grid = np.array([KEPT.index('land' if n in RESOURCES else n) for n in NAMES + ['unseen']], np.uint8)[grid]
     out = HERE.parent / 'data' / 'pk3-terrain.bin.gz'
     raw = grid.tobytes()
     out.write_bytes(gzip.compress(raw, 9, mtime=0))
-    print(json.dumps({'out': str(out.relative_to(ROOT)), 'bytes': out.stat().st_size, 'classes': NAMES + ['unseen'],
+    print(json.dumps({'out': str(out.relative_to(ROOT)), 'bytes': out.stat().st_size, 'classes': KEPT,
                       'raw_sha256': hashlib.sha256(raw).hexdigest()}))
 
 

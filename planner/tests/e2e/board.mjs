@@ -71,6 +71,37 @@ await step('書き込み: 矢印・直線・自由線・範囲・文字', async 
   await save(B.page);
   await shot(B.page, 'drawings');
 });
+await step('本城を戦争地帯や山に置くときは確認する。ほかの設備は注意だけ', async () => {
+  const count = (await items(B.page)).length, honjo = async () => (await items(B.page)).filter(i => i.t === 'honjo').map(i => [i.x, i.y]);
+  await jump(B.page, '1050,1690');
+  await tool(B.page, 'place:honjo');
+  await click(B.page, 1050, 1690);
+  await B.page.getByText('本城を基本的に置けない場所です').waitFor();
+  await B.page.getByText('1050,1690: 戦争地帯です（基本的に建設できません）').waitFor();
+  await shot(B.page, 'confirm');
+  await press(B.page, 'やめる');
+  assert.equal((await items(B.page)).length, count);
+  await click(B.page, 1050, 1690);
+  await press(B.page, 'このまま置く');
+  await B.page.waitForFunction(n => window.__app.editor.scene.items.length === n, count + 1);
+  await tool(B.page, 'place:keiko');
+  await click(B.page, 1049, 1687);
+  assert.match(await B.page.textContent('#status'), /稽古場を置きました（1049,1687）　注意: 戦争地帯/);
+  assert.equal(await B.page.locator('#range-keiko').getAttribute('placeholder'), '未確認');
+  await tool(B.page, 'select');
+  await jump(B.page, '600,1300');
+  const before = await honjo();
+  await drag(B.page, [600, 1300], [603, 1297]);
+  assert.deepEqual((await honjo())[0], [603, 1297], '普通の土地への移動では聞かない');
+  await B.page.fill('#item-coord', '1055,1681');
+  await B.page.press('#item-coord', 'Enter');
+  await press(B.page, 'やめる');
+  assert.deepEqual((await honjo())[0], [603, 1297]);
+  await B.page.getByText('移動をやめました').waitFor();
+  assert.equal(await B.page.inputValue('#item-coord'), '603,1297');
+  for (let i = 0; i < 3; i++) await B.page.keyboard.press('Control+z');
+  assert.deepEqual([(await items(B.page)).length, await honjo()], [count, before.slice(0, 1)]);
+});
 await step('重ねて比較: 他の案を半透明で重ね、保存内容には入らない', async () => {
   await A.page.evaluate(async () => {
     const items = [{ id: 'o1', t: 'honjo', x: 590, y: 1318, f: 'enemy' }], data = { format: 1, season: 'pk3', ranges: {}, scenes: [{ id: 's1', name: '開戦前', items, drawings: [] }] };
@@ -124,6 +155,11 @@ await step('スマホ: 閲覧、2本指の拡大、1回目のタップで確認�
   const size = await P.page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
   assert.ok(size[0] <= size[1], `横にはみ出さない ${size}`);
   await shot(P.page, 'phone-fit');
+  const overlaps = await P.page.evaluate(() => {
+    const b = [...document.querySelectorAll('#palette button')].map(e => e.getBoundingClientRect()).filter(r => r.width);
+    return b.slice(1).filter((r, i) => r.left < b[i].right - 0.5).length;
+  });
+  assert.equal(overlaps, 0, '下の帯のボタンが重ならない');
   await jump(P.page, '600,1300');
   await P.page.waitForTimeout(150);
   await shot(P.page, 'phone-zoom');

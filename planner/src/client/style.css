@@ -167,6 +167,7 @@ dt { color: var(--muted); } dd { margin: 0; }
   #save .icon { display: none; }
   .palette { display: flex; gap: 10px; padding: 6px 8px; overflow: auto hidden; border: 0; border-top: 1px solid var(--line); scrollbar-width: none; }
   .is-readonly .palette { display: none; }
+  .palette > * { flex: none; }
   .palette h3 { display: none; }
   .group { margin: 0; display: flex; gap: 6px; }
   .tools.two, .factions { display: flex; gap: 5px; }

@@ -134,8 +134,7 @@ export function attachInput(app) {
     } else if (was.mode === 'move') {
       state.ghosts = [];
       state.draft = null;
-      const r = editor.move(was.dx ?? 0, was.dy ?? 0);
-      app.say(r.ok ? '' : `移動できません: ${r.errors[0]}`, 'bad');
+      app.moveBy(was.dx ?? 0, was.dy ?? 0).then(r => app.say(r.ok ? '' : r.cancelled ? '移動をやめました' : `移動できません: ${r.errors[0]}`, r.cancelled ? '' : 'bad'));
     } else if (was.mode === 'draw') {
       const d = state.draft;
       state.draft = null;
