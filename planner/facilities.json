@@ -17,6 +17,6 @@
     { "id": "yagura", "name": "櫓", "glyph": "櫓", "size": 1, "anchor": "center", "range": { "status": "confirmed", "cells": 1 } },
     { "id": "teppo", "name": "鉄砲櫓", "glyph": "鉄", "size": 1, "anchor": "center", "range": { "status": "confirmed", "cells": 1 } },
     { "id": "bakusha", "name": "幕舎", "glyph": "幕", "size": 1, "anchor": "center", "range": { "status": "none", "cells": null } },
-    { "id": "keiko", "name": "稽古場", "glyph": "稽", "size": 1, "anchor": "center", "range": { "status": "unconfirmed", "cells": null } }
+    { "id": "keiko", "name": "稽古場", "glyph": "稽", "size": 1, "anchor": "center", "range": { "status": "none", "cells": null } }
   ]
 }

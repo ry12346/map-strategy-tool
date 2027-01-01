@@ -40,7 +40,7 @@ test('座標の入力: 全角や空白でも読める', () => {
 test('仕様: 依頼どおりの設備がそろい、未確認の値は推測で埋めていない', () => {
   assert.deepEqual(FACILITIES.map(f => [f.name, f.size, f.anchor, f.range.status, f.range.cells]), [
     ['本城', 3, 'center', 'none', null], ['陣城', 3, 'center', 'unconfirmed', null], ['支城', 2, 'top', 'none', null], ['営所', 2, 'top', 'unconfirmed', null],
-    ['馬防柵', 1, 'center', 'none', null], ['櫓', 1, 'center', 'confirmed', 1], ['鉄砲櫓', 1, 'center', 'confirmed', 1], ['幕舎', 1, 'center', 'none', null], ['稽古場', 1, 'center', 'unconfirmed', null]
+    ['馬防柵', 1, 'center', 'none', null], ['櫓', 1, 'center', 'confirmed', 1], ['鉄砲櫓', 1, 'center', 'confirmed', 1], ['幕舎', 1, 'center', 'none', null], ['稽古場', 1, 'center', 'none', null]
   ]);
 });
 test('効果範囲: 櫓は斜めを含む3x3。未確認は入力するまで表示せず、外側から数える', () => {
@@ -87,7 +87,7 @@ test('配置: 戦争地帯は注意を出し、柵のドラッグでは飛ばす
   assert.deepEqual(make().placeMany('fence', cellsBetween(1051, 1687, 1056, 1687), 'own'), { added: 3, skipped: 3 });
 });
 test('地形: ゲームと合わない資源の種類は持たない', () => {
-  assert.equal(terrainAt(1055, 1686).name, '土地');
+  assert.deepEqual([[1055, 1686], [1057, 1687], [1053, 1687]].map(([x, y]) => terrainAt(x, y).name), ['土地', '駅路', '戦争地帯'], 'ゲームで見比べた3か所');
   assert.ok(!classes.some(c => /木材|石材|兵糧|鉄|銀|資源/.test(c.name)));
 });
 test('馬防柵: 速いドラッグでも隙間なくつながり、置けないマスは飛ばす', () => {

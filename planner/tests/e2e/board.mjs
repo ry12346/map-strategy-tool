@@ -76,7 +76,7 @@ await step('本城を戦争地帯や山に置くときは確認する。ほか�
   await jump(B.page, '1050,1690');
   await tool(B.page, 'place:honjo');
   await click(B.page, 1050, 1690);
-  await B.page.getByText('本城を基本的に置けない場所です').waitFor();
+  await B.page.getByText('置けない場所が含まれています').waitFor();
   await B.page.getByText('1050,1690: 戦争地帯です（基本的に建設できません）').waitFor();
   await shot(B.page, 'confirm');
   await press(B.page, 'やめる');
@@ -87,7 +87,7 @@ await step('本城を戦争地帯や山に置くときは確認する。ほか�
   await tool(B.page, 'place:keiko');
   await click(B.page, 1049, 1687);
   assert.match(await B.page.textContent('#status'), /稽古場を置きました（1049,1687）　注意: 戦争地帯/);
-  assert.equal(await B.page.locator('#range-keiko').getAttribute('placeholder'), '未確認');
+  assert.equal(await B.page.locator('#range-keiko').count(), 0, '効果範囲なしの設備に入力欄は出さない');
   await tool(B.page, 'select');
   await jump(B.page, '600,1300');
   const before = await honjo();

@@ -10,7 +10,7 @@
     { "id": "shoal", "name": "浅瀬", "color": [120, 155, 158], "rule": "unbuildable" },
     { "id": "waterway", "name": "水路", "color": [86, 127, 144], "rule": "unbuildable" },
     { "id": "land", "name": "土地", "color": [180, 187, 159], "rule": "normal" },
-    { "id": "road", "name": "道路", "color": [202, 171, 105], "rule": "normal" },
+    { "id": "road", "name": "駅路", "color": [202, 171, 105], "rule": "normal" },
     { "id": "town", "name": "城下町", "color": [175, 132, 92], "rule": "normal" },
     { "id": "contest", "name": "戦争地帯", "color": [150, 112, 92], "rule": "unbuildable" },
     { "id": "reed", "name": "葦原", "color": [120, 140, 110], "rule": "unbuildable" },
