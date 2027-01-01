@@ -160,6 +160,7 @@ export function attachInput(app) {
     const next = was.add ? new Set(editor.selection) : new Set();
     if (hit) { if (was.add && next.has(hit.id)) next.delete(hit.id); else next.add(hit.id); }
     editor.selection = next;
+    app.lookAt(hit ? null : cell);
     editor.changed();
     app.hover(cell);
   }
@@ -178,7 +179,7 @@ export function attachInput(app) {
     if (mod && key === 's') { e.preventDefault(); if (!document.querySelector('dialog[open]')) app.save(); return; }
     if (typing(e)) return;
     if (e.key === ' ' && !e.target.closest?.('button')) { space = true; e.preventDefault(); } else if (mod && key === 'z') { e.preventDefault(); if (e.shiftKey) editor.redo(); else editor.undo(); } else if (mod && key === 'y') { e.preventDefault(); editor.redo(); } else if (mod && key === 'a' && editable()) { e.preventDefault(); editor.selection = new Set(editor.scene.items.filter(i => state.show.factions[i.f]).map(i => i.id)); editor.changed(); } else if (e.key === 'Delete' || e.key === 'Backspace') { if (editable()) app.removeSelected(); } else if (e.key === 'Escape') {
-      if (g?.moved) { abort(); pointers.clear(); } else if (state.tool !== 'select') app.setTool('select'); else { editor.selection = new Set(); editor.changed(); }
+      if (g?.moved) { abort(); pointers.clear(); } else if (state.tool !== 'select') app.setTool('select'); else { editor.selection = new Set(); app.lookAt(null); editor.changed(); }
     }
   });
   window.addEventListener('keyup', e => { if (e.key === ' ') space = false; });

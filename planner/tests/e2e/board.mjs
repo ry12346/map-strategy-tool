@@ -77,7 +77,7 @@ await step('本城を戦争地帯や山に置くときは確認する。ほか�
   await tool(B.page, 'place:honjo');
   await click(B.page, 1050, 1690);
   await B.page.getByText('置けない場所が含まれています').waitFor();
-  await B.page.getByText('1050,1690: 戦争地帯です（基本的に建設できません）').waitFor();
+  await B.page.getByText('1050,1690: 戦争地帯です。戦略要地では遷城できません').waitFor();
   await shot(B.page, 'confirm');
   await press(B.page, 'やめる');
   assert.equal((await items(B.page)).length, count);
@@ -101,6 +101,24 @@ await step('本城を戦争地帯や山に置くときは確認する。ほか�
   assert.equal(await B.page.inputValue('#item-coord'), '603,1297');
   for (let i = 0; i < 3; i++) await B.page.keyboard.press('Control+z');
   assert.deepEqual([(await items(B.page)).length, await honjo()], [count, before.slice(0, 1)]);
+});
+await step('ゲームの説明: 戦争地帯・戦略要地・関所を押すと、ゲームと同じ説明が出る', async () => {
+  await tool(B.page, 'select');
+  const info = async (x, y, expected) => { await jump(B.page, `${x},${y}`); await click(B.page, x, y); for (const t of expected) await B.page.locator('#cell-info', { hasText: t }).waitFor(); };
+  await info(917, 1486, ['戦争地帯（917,1486）', '戦略要地では遷城できません。', '馬防柵、櫓、鉄砲櫓、仲介所、物見櫓と軍楽陣のみ建設できます。', '資源が100%増え、所要時間が50%増えます。']);
+  await info(926, 1498, ['土地・戦略要地（926,1498）', '戦略要地には遷城できません。']);
+  await shot(B.page, 'zones');
+  await info(901, 1540, ['西石原関所', 'Lv.6', '占領するとLv.8になります。']);
+  await tool(B.page, 'place:honjo');
+  assert.equal(await B.page.locator('#cell-info').count(), 0);
+  await jump(B.page, '926,1496');
+  await click(B.page, 926, 1496);
+  await B.page.getByText('926,1496: 戦略要地には遷城できません').waitFor();
+  await press(B.page, 'やめる');
+  for (const id of ['gungaku', 'monomi', 'chukai']) assert.equal(await B.page.locator(`[data-tool="place:${id}"]`).count(), 1, id);
+  assert.deepEqual(await B.page.locator('[id^="range-"]').evaluateAll(l => l.map(e => e.id)), ['range-jinjo', 'range-eisho', 'range-gungaku', 'range-monomi']);
+  await tool(B.page, 'select');
+  await jump(B.page, '600,1300');
 });
 await step('重ねて比較: 他の案を半透明で重ね、保存内容には入らない', async () => {
   await A.page.evaluate(async () => {

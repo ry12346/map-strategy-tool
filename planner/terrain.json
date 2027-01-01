@@ -1,5 +1,5 @@
 {
-  "説明": "data/pk3-terrain.bin.gz の番号順に並べた地形の種類。rule: blocked=通行できない地形、unbuildable=通れるが基本的に建設できない地形、normal=通常の土地。資源の種類は実際のゲームと合わないため持っていません。",
+  "説明": "data/pk3-terrain.bin.gz の番号順に並べた地形の種類。rule: blocked=通行できない地形、unbuildable=通れるが基本的に建設できない地形、normal=通常の土地。allow=建設できない地形でも例外として建設できる設備。about=ゲーム内の説明。資源の種類は実際のゲームと合わないため持っていません。",
   "classes": [
     { "id": "sea", "name": "海", "color": [36, 70, 92], "rule": "blocked" },
     { "id": "outside", "name": "範囲外の土地", "color": [78, 88, 90], "rule": "unbuildable" },
@@ -12,7 +12,9 @@
     { "id": "land", "name": "土地", "color": [180, 187, 159], "rule": "normal" },
     { "id": "road", "name": "駅路", "color": [202, 171, 105], "rule": "normal" },
     { "id": "town", "name": "城下町", "color": [175, 132, 92], "rule": "normal" },
-    { "id": "contest", "name": "戦争地帯", "color": [150, 112, 92], "rule": "unbuildable" },
+    { "id": "contest", "name": "戦争地帯", "color": [150, 112, 92], "rule": "unbuildable",
+      "allow": ["fence", "yagura", "teppo", "chukai", "monomi", "gungaku"],
+      "about": ["戦略要地では遷城できません。", "馬防柵、櫓、鉄砲櫓、仲介所、物見櫓と軍楽陣のみ建設できます。", "馬防柵の建設と昇格にかかる資源が100%増え、所要時間が50%増えます。"] },
     { "id": "reed", "name": "葦原", "color": [120, 140, 110], "rule": "unbuildable" },
     { "id": "city", "name": "城", "color": [132, 43, 39], "rule": "normal" },
     { "id": "gate", "name": "関所・本陣", "color": [197, 133, 29], "rule": "normal" },

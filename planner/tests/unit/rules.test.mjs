@@ -6,11 +6,12 @@ import { Editor } from '../../src/shared/editor.js';
 import { FACILITIES, FACILITY, effectCells, effectRect, footprint } from '../../src/shared/facilities.js';
 import { MAP_H, MAP_W, cellsBetween, gridToWorld, parseCoordinate, worldToGrid } from '../../src/shared/map.js';
 import { LIMITS, PlanError, cleanPlan, emptyPlan } from '../../src/shared/plan.js';
+import { GATE_PLUS, groundOf, strategicAreas } from '../../src/shared/zones.js';
 
 const json = p => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
 const places = json('../../data/pk3-places.json'), classes = json('../../terrain.json').classes;
 const terrain = gunzipSync(readFileSync(new URL('../../data/pk3-terrain.bin.gz', import.meta.url)));
-const terrainAt = (x, y) => classes[terrain[y * MAP_W + x]];
+const terrainAt = groundOf(Uint8Array.from(terrain), classes);
 const cells = (id, x, y) => { const r = footprint(FACILITY.get(id), x, y), out = []; for (let cy = r.y0; cy <= r.y1; cy++) for (let cx = r.x0; cx <= r.x1; cx++) out.push(`${cx},${cy}`); return out; };
 const make = () => new Editor({ places, terrainAt });
 const near = make(); // 600,1300 の周辺は空き地と資源地
@@ -20,7 +21,7 @@ test('占有: 2x2は「上のマス」から x+1、y+1、両方+1（ゲームで
 });
 test('占有: 3x3は中心から周囲1マス、1x1はそのマスだけ', () => {
   for (const id of ['honjo', 'jinjo']) assert.deepEqual(cells(id, 1000, 1500), ['999,1499', '1000,1499', '1001,1499', '999,1500', '1000,1500', '1001,1500', '999,1501', '1000,1501', '1001,1501']);
-  for (const id of ['fence', 'yagura', 'teppo', 'bakusha', 'keiko']) assert.deepEqual(cells(id, 1000, 1500), ['1000,1500']);
+  for (const id of ['fence', 'yagura', 'teppo', 'bakusha', 'keiko', 'gungaku', 'monomi', 'chukai']) assert.deepEqual(cells(id, 1000, 1500), ['1000,1500']);
 });
 test('向き: 画面では基準マスが一番上、x+1が右下、y+1が左下', () => {
   const o = gridToWorld(1000, 1500), x = gridToWorld(1001, 1500), y = gridToWorld(1000, 1501);
@@ -40,8 +41,10 @@ test('座標の入力: 全角や空白でも読める', () => {
 test('仕様: 依頼どおりの設備がそろい、未確認の値は推測で埋めていない', () => {
   assert.deepEqual(FACILITIES.map(f => [f.name, f.size, f.anchor, f.range.status, f.range.cells]), [
     ['本城', 3, 'center', 'none', null], ['陣城', 3, 'center', 'unconfirmed', null], ['支城', 2, 'top', 'none', null], ['営所', 2, 'top', 'unconfirmed', null],
-    ['馬防柵', 1, 'center', 'none', null], ['櫓', 1, 'center', 'confirmed', 1], ['鉄砲櫓', 1, 'center', 'confirmed', 1], ['幕舎', 1, 'center', 'none', null], ['稽古場', 1, 'center', 'none', null]
+    ['馬防柵', 1, 'center', 'none', null], ['櫓', 1, 'center', 'confirmed', 1], ['鉄砲櫓', 1, 'center', 'confirmed', 1], ['幕舎', 1, 'center', 'none', null], ['稽古場', 1, 'center', 'none', null],
+    ['軍楽陣', 1, 'center', 'unconfirmed', null], ['物見櫓', 1, 'center', 'unconfirmed', null], ['仲介所', 1, 'center', 'confirmed', 1]
   ]);
+  assert.deepEqual(FACILITIES.filter(f => f.clan).map(f => f.name), ['陣城', '営所', '軍楽陣', '物見櫓', '仲介所']);
 });
 test('効果範囲: 櫓は斜めを含む3x3。未確認は入力するまで表示せず、外側から数える', () => {
   assert.deepEqual(effectRect(FACILITY.get('yagura'), 10, 10, {}), { x0: 9, y0: 9, x1: 11, y1: 11 });
@@ -80,11 +83,20 @@ test('配置: 通れない地形は赤い注意つきで置ける', () => {
   assert.deepEqual([r.ok, r.warnings, r.bad.length], [true, ['山・城壁などです（基本的に建設できません）'], 1]);
   assert.deepEqual(near.check('fence', 600, 1300).warnings, []);
 });
-test('配置: 戦争地帯は注意を出し、柵のドラッグでは飛ばす', () => {
-  const r = near.check('honjo', 1052, 1686); // 岡豊城の周りの戦争地帯の端
-  assert.deepEqual([r.ok, r.warnings, r.bad.length], [true, ['戦争地帯です（基本的に建設できません）', '山・城壁などです（基本的に建設できません）'].filter(w => r.warnings.includes(w)), r.bad.length]);
-  assert.ok(r.warnings[0].startsWith('戦争地帯') && r.bad.length >= 6);
-  assert.deepEqual(make().placeMany('fence', cellsBetween(1051, 1687, 1056, 1687), 'own'), { added: 3, skipped: 3 });
+test('配置: 戦争地帯に建設できるのは、ゲームの説明にある6つだけ', () => {
+  const can = (x, y) => FACILITIES.filter(f => !near.check(f.id, x, y).warnings.some(w => w.includes('戦争地帯'))).map(f => f.name);
+  for (const [x, y] of [[1050, 1690], [917, 1486], [943, 1516]]) assert.deepEqual(can(x, y), ['馬防柵', '櫓', '鉄砲櫓', '軍楽陣', '物見櫓', '仲介所'], `${x},${y}`);
+  assert.deepEqual(near.check('honjo', 1050, 1690).warnings, ['戦争地帯です。戦略要地では遷城できません']);
+  assert.deepEqual(near.check('bakusha', 1050, 1690).warnings, ['戦争地帯です。建設できるのは馬防柵、櫓、鉄砲櫓、仲介所、物見櫓、軍楽陣だけです']);
+  assert.deepEqual(make().placeMany('fence', cellsBetween(1051, 1687, 1056, 1687), 'own'), { added: 6, skipped: 0 }, '馬防柵は戦争地帯にも並べられる');
+  assert.equal(make().placeMany('keiko', cellsBetween(1051, 1687, 1056, 1687), 'own').skipped, 3);
+});
+test('地域: 戦争地帯の推定と、本山城のまわり3マスの戦略要地', () => {
+  assert.deepEqual([[917, 1486], [918, 1486], [1053, 1687]].map(([x, y]) => terrainAt(x, y).name), ['戦争地帯', '戦争地帯（推定）', '戦争地帯'], 'ゲームで確かめたマスだけ推定と出さない');
+  assert.deepEqual(strategicAreas(places), [{ name: '本山城', x0: 922, y0: 1497, x1: 933, y1: 1508 }]);
+  for (const [x, y, ok] of [[926, 1498, false], [925, 1496, false], [925, 1495, true], [935, 1499, true], [934, 1499, false], [923, 1510, true], [920, 1504, true]]) assert.deepEqual(near.check('honjo', x, y).warnings, ok ? [] : ['戦略要地には遷城できません'], `${x},${y}`);
+  for (const f of FACILITIES) if (f.id !== 'honjo') assert.ok(!near.check(f.id, 923, 1498).warnings.length, f.name);
+  for (const name of GATE_PLUS.keys()) assert.equal(places.find(p => p.name === name).level + GATE_PLUS.get(name), 8, 'ゲームの画面では Lv.8');
 });
 test('地形: ゲームと合わない資源の種類は持たない', () => {
   assert.deepEqual([[1055, 1686], [1057, 1687], [1053, 1687]].map(([x, y]) => terrainAt(x, y).name), ['土地', '駅路', '戦争地帯'], 'ゲームで見比べた3か所');
@@ -175,4 +187,8 @@ test('地形データ: 元の通行データと食い違いがなく、城の位
   assert.equal(wrong, 0);
   assert.equal(places.length, d.cities.length + d.gates.length);
   for (const p of places) for (const [x, y] of [[p.xmin, p.ymin], [p.xmax, p.ymax]]) assert.equal(terrainAt(x, y).id, p.kind);
+  const painted = Uint8Array.from(terrain);
+  groundOf(painted, classes);
+  const changed = [...painted.keys()].filter(i => painted[i] !== terrain[i]);
+  assert.ok(changed.length > 200 && changed.every(i => classes[terrain[i]].id === 'land' && classes[painted[i]].id === 'contest'), '推定で変えるのは普通の土地だけ');
 });
