@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
+import { readdirSync } from 'node:fs';
 import { after, before, test } from 'node:test';
+import { gzipSync } from 'node:zlib';
 import { ADMIN, Client, PEOPLE, samplePlan, startServer } from '../harness.mjs';
 
 let server, alice, bob, admin, guest;
@@ -25,7 +27,7 @@ test('未ログイン: 案・地図データ・プログラムのどれも返さ
   assert.match(html, /Discordでログイン/);
   assert.ok(!html.includes('秘密の案') && !html.includes('app.js'));
   assert.ok(html.includes(encodeURIComponent(`/?plan=${plan.id}`)), 'ログイン後は元の案に戻る');
-  for (const path of ['/api/me', '/api/plans', `/api/plans/${plan.id}`, '/api/deleted', '/terrain.bin', '/app.js', '/app.css', '/index.html', '/favicon.svg', '/%61pp.js', '//app.js', '/./terrain.bin']) {
+  for (const path of ['/api/me', '/api/plans', `/api/plans/${plan.id}`, '/api/deleted', '/terrain.bin', '/app.js', '/app.css', '/index.html', '/favicon.svg', '/%61pp.js', '//app.js', '/./terrain.bin', ...readdirSync(new URL('../../dist/site', import.meta.url)).map(f => `/${f}`)]) {
     const r = await guest.request('GET', path), body = await r.text();
     assert.equal(r.status, 401, path);
     assert.ok(body.length < 400, path);
@@ -201,6 +203,35 @@ test('検査: 正しくないデータは保存しない', async () => {
   const odd = await alice.api('POST', 'plans', { title: 'x', data: { ...samplePlan([castle(600, 1300, { extra: 'x' })]), junk: 1 } });
   const { data } = await read(alice, odd.body.plan.id);
   assert.ok(!('junk' in data) && !('extra' in data.scenes[0].items[0]), '知らない項目は捨てる');
+});
+test('通信量: 変わっていない案と一覧は送り直さない。未ログインの人には、それも答えない', async () => {
+  const plan = await make(alice, '通信量'), paths = ['plans', `plans/${plan.id}`];
+  for (const path of paths) {
+    const first = await bob.api('GET', path), tag = first.headers.get('etag');
+    assert.match(tag, /^W\/"[0-9a-f]{24}"$/);
+    assert.equal(first.headers.get('cache-control'), 'private, no-cache', '毎回サーバーに確かめる');
+    const again = await bob.request('GET', `/api/${path}`, undefined, { 'if-none-match': tag });
+    assert.deepEqual([again.status, await again.text()], [304, '']);
+    const out = await guest.request('GET', `/api/${path}`, undefined, { 'if-none-match': tag });
+    assert.equal(out.status, 401);
+    assert.notEqual((await alice.api('GET', path)).headers.get('etag'), tag, '人によって違う内容は、別のものとして扱う');
+  }
+  const tags = await Promise.all(paths.map(async p => (await bob.api('GET', p)).headers.get('etag')));
+  assert.equal((await alice.api('PUT', `plans/${plan.id}`, { title: '変えた', data: samplePlan([castle(700, 1400)]), baseVersion: 1 })).status, 200);
+  for (const [i, path] of paths.entries()) {
+    const r = await bob.api('GET', path, undefined, { 'if-none-match': tags[i] });
+    assert.equal(r.status, 200);
+    assert.ok(JSON.stringify(r.body).includes('変えた'));
+  }
+});
+test('通信量: 圧縮した案を保存できる。大きすぎるもの、壊れたものは断る', async () => {
+  const send = async bytes => { const r = await fetch(`${server.origin}/api/plans`, { method: 'POST', body: bytes, headers: { origin: server.origin, 'content-type': 'application/gzip', cookie: [...alice.cookies].map(([k, v]) => `${k}=${v}`).join('; ') } }); return { status: r.status, body: await r.json() }; };
+  const ok = await send(gzipSync(JSON.stringify({ title: '圧縮', data: samplePlan([castle(800, 1500)]) })));
+  assert.equal(ok.status, 201);
+  assert.equal((await read(bob, ok.body.plan.id)).data.scenes[0].items[0].x, 800);
+  assert.equal((await send(gzipSync(' '.repeat(50_000_000)))).status, 413, '小さく圧縮しても、中身の大きさで断る');
+  assert.equal((await send(Buffer.from('{"title":"x"}'))).status, 400);
+  assert.equal((await send(gzipSync('[1]'))).status, 400);
 });
 test('ログイン済みなら画面と地図データを、安全な設定で受け取れる', async () => {
   const page = await alice.request('GET', '/');

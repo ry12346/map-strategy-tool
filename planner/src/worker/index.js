@@ -1,4 +1,4 @@
-import { APP_CSP, HttpError, errorJson, json, page, secure } from './http.js';
+import { APP_CSP, HttpError, errorJson, json, keepable, page, secure } from './http.js';
 import { currentUser, finishLogin, loginPage, logout, requireSameSite, startLogin } from './auth.js';
 import * as plans from './plans.js';
 import { SCHEMA } from './schema.js';
@@ -56,13 +56,13 @@ async function handle(request, rawEnv) {
     if (request.method === 'GET' && path === '/') return loginPage(url);
     throw new HttpError(401, 'login', 'ログインの期限が切れました。もう一度ログインしてください');
   }
-  if (isApi) return api(request, env, url, me);
+  if (isApi) return request.method === 'GET' ? keepable(request, await api(request, env, url, me)) : api(request, env, url, me);
   if (request.method !== 'GET' && request.method !== 'HEAD') throw new HttpError(405, 'method', 'この操作はできません');
   const asset = await env.ASSETS.fetch(new Request(new URL(path === '/' ? '/index.html' : path, url), { method: request.method, headers: request.headers }));
   if (asset.status === 404) throw new HttpError(404, 'not_found', '見つかりません');
   return secure(asset, {
     'content-security-policy': APP_CSP,
-    'cache-control': url.searchParams.has('v') ? 'private, max-age=31536000, immutable' : 'private, no-cache'
+    'cache-control': url.searchParams.has('v') || /-[A-Z0-9]{8}\.js$/.test(path) ? 'private, max-age=31536000, immutable' : 'private, no-cache'
   });
 }
 

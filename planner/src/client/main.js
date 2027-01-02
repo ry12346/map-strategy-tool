@@ -5,10 +5,9 @@ import { inMap, parseCoordinate } from '../shared/map.js';
 import { DRAW_COLORS, DRAW_KINDS, LIMITS, PlanError, cleanPlan, cleanTitle, emptyPlan } from '../shared/plan.js';
 import { MEMBER_GOAL, castleFacts, castleTotals } from '../shared/castles.js';
 import { GATE_GUESS, GATE_PLUS, inArea } from '../shared/zones.js';
-import { ask, dialog, download, formatDate, h, icon, pickFile, toast } from './dom.js';
+import { ask, dialog, download, formatDate, h, icon, imageIn, pickFile, toast } from './dom.js';
 import { attachInput } from './input.js';
 import { factLines, memberState, openClan, sumText } from './clan.js';
-import { imageIn, openPhoto } from './photo.js';
 import { LocalStore, ServerStore } from './stores.js';
 import { loadTerrain } from './terrain.js';
 import { MapView } from './view.js';
@@ -156,11 +155,14 @@ async function loginAgain() {
   });
   if (id === 'go') { leaving = true; location.href = `/auth/login?next=${encodeURIComponent(location.pathname + location.search)}`; }
 }
-async function refreshList() {
-  plans = (await store.list()).sort((a, b) => b.mine - a.mine || a.author.name.localeCompare(b.author.name, 'ja') || b.updatedAt - a.updatedAt);
+async function refreshList() { setPlans(await store.list()); }
+function setPlans(list) {
+  plans = list.sort((a, b) => b.mine - a.mine || a.author.name.localeCompare(b.author.name, 'ja') || b.updatedAt - a.updatedAt);
   renderTabs();
   if (current) renderPanel();
 }
+/** After a change of one's own: nothing has to be fetched again. */
+const putPlan = plan => setPlans([...plans.filter(p => p.id !== plan.id), plan]);
 /** false when the person decided to stay. */
 async function leaveCurrent() {
   if (!editor.dirty) return true;
@@ -200,7 +202,7 @@ async function openPlan(id, { check = true } = {}) {
   } catch (e) { showProblem(e); return false; }
 }
 const offerDraft = async draft => 'yes' === await dialog({
-  title: '保存していない変更が残っています', body: [`「${draft.title}」を ${formatDate(draft.at)} に編集した内容が、この端末に残っています。`, '別の画面で今も編集中の場合は、そちらで保存してください。'],
+  title: '保存していない変更が残っています', body: [`「${draft.title}」（${formatDate(draft.at)} に編集）`],
   buttons: [{ id: 'no', label: '破棄する', kind: 'danger' }, { id: 'yes', label: '復元する', kind: 'primary' }]
 });
 function blank(title = '新しい案') { show({ id: null, title, mine: true, author: { id: me.id, name: me.name }, version: 0, source: null }, emptyPlan()); }
@@ -231,13 +233,13 @@ async function doSave({ force = false } = {}) {
     if (editor.dirty) writeDraft(); // edited again while it was being sent
     keep('last', plan.id);
     try { if (store.shared) history.replaceState(null, '', `?plan=${plan.id}`); } catch { /* file:// */ }
-    await refreshList().catch(() => {});
+    putPlan(plan);
     toast(store.shared ? '保存しました。全員に公開されています' : '保存しました（このパソコンのブラウザに保存）', 'good');
     return true;
   } catch (e) {
     if (e.code === 'conflict') return resolveConflict(e.plan);
     if (e.code === 'not_found') {
-      const id = await dialog({ title: 'この案は削除されています', body: ['別の画面か管理者が、この案を削除しました。今の内容は新しい案として残せます。'], buttons: [{ id: 'no', label: 'あとで決める' }, { id: 'new', label: '新しい案として保存', kind: 'primary' }] });
+      const id = await dialog({ title: 'この案は削除されています', body: ['今の内容は、新しい案として残せます。'], buttons: [{ id: 'no', label: 'あとで決める' }, { id: 'new', label: '新しい案として保存', kind: 'primary' }] });
       return id === 'new' ? saveAsNew() : false;
     }
     showProblem(e);
@@ -247,7 +249,7 @@ async function doSave({ force = false } = {}) {
 async function resolveConflict(latest) {
   const id = await dialog({
     title: '別の画面で先に保存されています', wide: true,
-    body: [`この案は、あなたが開いたあとに別の画面で保存されました（${formatDate(latest.updatedAt)}）。黙って上書きはしていません。`, 'どうするか選んでください。'],
+    body: [`${formatDate(latest.updatedAt)} に保存されています。どちらを残しますか？`],
     buttons: [{ id: 'stay', label: '編集に戻る' }, { id: 'theirs', label: '先に保存された内容を開く', kind: 'danger' }, { id: 'mine', label: 'この内容で上書きする', kind: 'danger' }, { id: 'new', label: '別の案として保存', kind: 'primary' }]
   });
   if (id === 'new') return saveAsNew();
@@ -280,7 +282,7 @@ async function deletePlan(plan) {
   try {
     await store.remove(plan.id);
     dropDraft(plan.id);
-    await refreshList();
+    setPlans(plans.filter(p => p.id !== plan.id));
     if (current?.id === plan.id) { editor.markSaved(); await openFirst(); }
     toast('削除しました');
     return true;
@@ -295,9 +297,9 @@ async function refreshAll() {
   try {
     await refreshList();
     const latest = plans.find(p => p.id === current?.id);
-    if (current?.id && !latest) toast('開いている案は削除されています。今の表示は残しています', 'bad');
+    if (current?.id && !latest) toast('開いている案は削除されています', 'bad');
     else if (latest && latest.version !== current.version) {
-      if (editor.dirty) toast('この案は別の画面で保存されています。保存するときにどちらを残すか選べます', 'bad');
+      if (editor.dirty) toast('この案は別の画面で保存されています', 'bad');
       else { const { plan, data } = await store.get(latest.id), scene = editor.sceneIndex; show(plan, cleanPlan(data)); editor.goScene(editor.doc.scenes[Math.min(scene, editor.doc.scenes.length - 1)].id); toast(`「${plan.title}」を最新の内容にしました`, 'good'); }
     } else toast('最新の一覧です');
     if (state.overlay) await setOverlay(state.overlay.plan.id, state.overlay.index);
@@ -357,7 +359,9 @@ function renderPalette() {
 async function placeFromPhoto(file = null) {
   if (editor.readonly || !terrain || document.querySelector('dialog[open]')) return;
   app.setTool('select');
-  const list = await openPhoto({ file, places: view.places, editor, terrain });
+  let photo;
+  try { photo = await import('./photo.js'); } catch { return toast('読み込めませんでした。電波を確かめて、ページを開き直してください', 'bad'); } // fetched only when it is used
+  const list = await photo.openPhoto({ file, places: view.places, editor, terrain });
   if (!list?.length) return;
   const { added, skipped, full } = editor.addMany(list);
   if (!added.length) return toast('置ける設備がありませんでした', 'bad');
@@ -413,7 +417,7 @@ function choices(cls, label, options, disabled, isOn, pick) {
 function selectionSection(items, drawings) {
   const ro = editor.readonly, n = items.length + drawings.length, del = ro ? null : h('button', { type: 'button', class: 'btn danger', onclick: app.removeSelected }, icon('trash'), n > 1 ? `${n}個を削除` : '削除');
   if (!n && state.cell) return cellSection(...state.cell);
-  if (!n) return h('section', {}, h('h3', {}, '選んだもの'), h('p', { class: 'note' }, `${ro ? '設備を選ぶと、名前とメモを見られます。' : '設備を選ぶと、名前・メモ・勢力を変えられます。Shiftを押しながらドラッグすると、まとめて選べます。'}城や何もないマスを押すと、その場所の説明を見られます。`));
+  if (!n) return h('section', {}, h('h3', {}, '選んだもの'), h('p', { class: 'note' }, '設備・城・マスを押すと、ここに内容が出ます。'));
   const faction = () => choices('segmented colored', '勢力', FACTIONS.map(f => ({ text: f.name, color: f.color })), ro, i => editor.selectedItems().every(x => x.f === FACTIONS[i].id), i => editor.updateSelected({ f: FACTIONS[i].id }));
   if (items.length === 1 && !drawings.length) {
     const spec = FACILITY.get(items[0].t), item = () => editor.selectedItems()[0] ?? items[0], place = h('dd'), range = h('dd'), warn = h('p', { class: 'note bad' });
@@ -454,7 +458,7 @@ function selectionSection(items, drawings) {
 function cellSection(x, y) {
   const place = view.places.find(p => x >= p.xmin && x <= p.xmax && y >= p.ymin && y <= p.ymax), ground = terrain?.at(x, y);
   if (place) return placeSection(place);
-  const about = [...(ground?.about ?? (ground?.rule === 'normal' ? [] : ['基本的に建設できません。'])), ground?.estimated ? 'ここが戦争地帯かどうかは、ゲームの画面からの推定です。' : '', inArea(editor.strategic, x, y) ? '戦略要地には遷城できません。' : ''];
+  const about = [...(ground?.about ?? (ground?.rule === 'normal' ? [] : ['基本的に建設できません。'])), inArea(editor.strategic, x, y) ? '戦略要地には遷城できません。' : ''];
   return h('section', { id: 'cell-info' }, h('h3', {}, `${groundNames(x, y).join('・')}（${x},${y}）`), about.filter(Boolean).map(t => h('p', { class: 'note' }, t)),
     about.some(Boolean) ? null : h('p', { class: 'note' }, '設備を置ける普通の土地です。'));
 }
@@ -463,8 +467,8 @@ function placeSection(place) {
   const gate = place.kind === 'gate', sides = [null, ...FACTIONS.map(f => f.id)], owner = () => editor.scene.castles?.[place.id] ?? null;
   return h('section', { id: 'cell-info' }, h('h3', {}, `${place.name}（${place.cx},${place.cy}）`), h('p', { class: 'note' }, `${gate ? '関所など' : '城'}　Lv.${place.level}　${place.province.replace('|', '・')}`),
     h('span', { class: 'note' }, 'この場面の持ち主'), choices('segmented colored', 'この場面の持ち主', [{ text: 'なし', color: 'var(--accent)' }, ...FACTIONS.map(f => ({ text: f.name, color: f.color }))], editor.readonly, i => owner() === sides[i], i => editor.setCastles([place.id], sides[i])),
-    place.taken ? h('p', { class: 'note' }, `占領するとLv.${place.taken}になり、耐久度が最大まで回復します。敵に取り返されると、元のレベルに下がります。「→」の右が、占領した後の数字です。${GATE_GUESS.has(place.name) ? 'ゲームに「関所昇格」と出ていることからの推定です。' : ''}`)
-      : gate && !GATE_PLUS.has(place.name) ? h('p', { class: 'note' }, '出生地方の関所などは、占領するとレベルが2上がります。この関所が当てはまるかは未確認です。') : null,
+    place.taken ? h('p', { class: 'note' }, `占領するとLv.${place.taken}になります${GATE_GUESS.has(place.name) ? '（推定）' : ''}。「→」の右が占領後の数字です。`)
+      : gate && !GATE_PLUS.has(place.name) ? h('p', { class: 'note' }, '占領後のレベルは未確認です。') : null,
     h('dl', {}, factLines(castleFacts(place)).map(([k, v]) => [h('dt', {}, k), h('dd', {}, v)])));
 }
 function clanSection() {
@@ -480,7 +484,7 @@ function clanSection() {
     h('button', { type: 'button', class: 'btn', id: 'open-clan', onclick: () => openClan({ editor, places: view.places, goTo: p => { view.goTo(p.cx + 0.5, p.cy + 0.5, 5); app.lookAt([p.cx, p.cy]); } }) }, icon('castle'), '城を選ぶ・計算する'));
 }
 function rangeSection() {
-  return h('section', {}, h('h3', {}, '未確認の効果範囲'), h('p', { class: 'note' }, 'ゲームで確認できていない範囲です。設備の外側へ何マスかを入れると、仮の範囲を破線で表示します。'),
+  return h('section', {}, h('h3', {}, '未確認の効果範囲'), h('p', { class: 'note' }, 'マス数を入れると、仮の範囲を破線で出します。'),
     FACILITIES.filter(f => f.range.status === 'unconfirmed').map(f => h('label', { class: 'row', for: `range-${f.id}` }, h('span', {}, f.name),
       h('span', { class: 'unit' }, rangeField(f), 'マス'))));
 }
@@ -505,8 +509,7 @@ function overlaySection() {
   return h('section', {}, h('h3', {}, '他の案を重ねる'),
     h('select', { class: 'field', 'aria-label': '重ねる案', id: 'overlay-plan', onchange: e => setOverlay(e.target.value) },
       h('option', { value: '' }, others.length ? '重ねない' : '重ねられる案がありません'), others.map(p => h('option', { value: p.id, selected: p.id === o?.plan.id }, `${planName(p)}「${p.title}」`))),
-    o && o.doc.scenes.length > 1 ? h('select', { class: 'field', 'aria-label': '重ねる場面', onchange: e => setOverlay(o.plan.id, Number(e.target.value)) }, o.doc.scenes.map((s, i) => h('option', { value: i, selected: i === o.index }, s.name))) : null,
-    o ? h('p', { class: 'note' }, '重ねた案は半透明・破線で表示しています。') : null);
+    o && o.doc.scenes.length > 1 ? h('select', { class: 'field', 'aria-label': '重ねる場面', onchange: e => setOverlay(o.plan.id, Number(e.target.value)) }, o.doc.scenes.map((s, i) => h('option', { value: i, selected: i === o.index }, s.name))) : null);
 }
 
 // ---------------------------------------------------------------- scenes
@@ -518,7 +521,7 @@ function renderScenes() {
 }
 async function addScene() {
   const days = editor.doc.scenes.map(s => s.name.match(/^(\d+)日目$/)?.[1]).filter(Boolean).map(Number);
-  const name = await ask({ title: '場面を追加', label: '今の場面の配置を引き継いだ、新しい場面を作ります。', value: `${Math.max(0, ...days) + 1}日目`, max: LIMITS.sceneName, ok: '追加' });
+  const name = await ask({ title: '場面を追加', label: '場面の名前（今の配置を引き継ぎます）', value: `${Math.max(0, ...days) + 1}日目`, max: LIMITS.sceneName, ok: '追加' });
   if (name && !editor.addScene(name)) toast('場面か設備の数が上限に達しています', 'bad');
 }
 async function sceneMenu() {
@@ -559,7 +562,7 @@ async function openTrash() {
   try { list = await store.deleted(); } catch (e) { return showProblem(e); }
   const box = h('div', { class: 'plan-list' });
   const row = p => h('div', { class: 'plan-row' }, h('div', { class: 'plan-open' }, h('b', {}, p.title), h('small', {}, `${planName(p)}　${formatDate(p.deletedAt)} に削除${p.deletedByAuthor ? '' : '（管理者）'}　あと${Math.max(1, Math.ceil((p.deletedAt + 30 * 86400_000 - Date.now()) / 86400_000))}日`)),
-    h('button', { type: 'button', class: 'btn small', onclick: async () => { try { await store.restore(p.id); list = list.filter(x => x !== p); fill(); await refreshList(); toast('復元しました', 'good'); } catch (e) { showProblem(e); } } }, '復元'));
+    h('button', { type: 'button', class: 'btn small', onclick: async () => { try { const back = await store.restore(p.id); list = list.filter(x => x !== p); fill(); putPlan(back); toast('復元しました', 'good'); } catch (e) { showProblem(e); } } }, '復元'));
   const fill = () => box.replaceChildren(...(list.length ? list.map(row) : [h('p', { class: 'note' }, '復元できる案はありません。')]));
   fill();
   await dialog({ title: '削除した案（30日間）', wide: true, body: [box], buttons: [] });
@@ -638,14 +641,14 @@ function help() {
   const li = (...t) => h('ul', {}, t.map(x => h('li', {}, x)));
   return dialog({
     title: '使い方', wide: true, buttons: [{ id: 'ok', label: '閉じる', kind: 'primary' }], body: [
-      h('h3', {}, '地図'), li('ドラッグで移動、ホイールか2本指で拡大・縮小します。', '上の検索欄に「1000,1500」や城の名前を入れると、その場所へ移ります。', '馬防柵や書き込みの最中に地図を動かすときは、右ボタンか、スペースキーを押しながらドラッグします（スマホは2本指）。'),
-      h('h3', {}, '設備'), li('勢力と設備を選び、地図をクリックして置きます。黄色い枠が座標の基準になるマスです。', '馬防柵はドラッグで続けて置けます。', 'スマホでは、1回目のタップで場所を確かめ、「ここに置く」で置きます。', '重なりとマップの外には置けません。', '山や川、戦争地帯で建設できない設備は、赤い破線で注意します。本城は、戦略要地も含めて、置く前に確認します。', '設備を選んでいないときに何もないマスを押すと、ゲーム内の説明が右に出ます。', '土地の資源の種類は表示しません。最後はゲームで確かめてください。'),
-      h('h3', {}, '画像からまとめて配置'), li('ゲームのスクリーンショットから、本城・支城・営所・幕舎・稽古場・馬防柵・櫓を読み取って置きます。Ctrl+Vで貼り付けても始められます。', '青と緑は自軍、エメラルドは同盟、赤と黄色（捕虜にした敵の一門）は敵として置きます。置く前に変えられます。', '画像の中で、座標のわかる場所を1か所教えると（「930,1507」「稽古場 930,1507」、城の名前のどれでも入ります）、残りの位置は建物の並びと地形から自動で決まります。', 'いちばん近づいた画面から、ホイールを15回ほど引くと幕舎・稽古場・馬防柵・櫓まで、20〜25回引くと主城を広く読み取れます。26回からは主城が消えるので使えません。', '画像はこの端末の中だけで使い、どこにも送りません。'),
-      h('h3', {}, '城と一門の計算'), li('城や関所を押すと、耐久度・駐城部隊・占領報酬が右に出ます。そこで、場面ごとに持ち主を決められます。', '右の「城を選ぶ・計算する」で、自軍の城の資源・一門蔵入金・メンバー上限を合計します。150人まであと何人か、必要な蔵入金がいつたまるかもわかります。', '場面を「今」「3日目」のように分けると、城を取った後の数字と比べられます。'),
-      h('h3', {}, '選択'), li('クリックで選び、ドラッグで動かします。', 'Shiftを押しながらクリックすると追加、ドラッグすると範囲でまとめて選べます。', 'Deleteで削除、Ctrl+Zで元に戻す、Ctrl+Yでやり直し、Ctrl+Sで保存です。'),
-      h('h3', {}, '場面'), li('下の「場面を追加」で、今の配置を引き継いだ次の場面を作ります。開いている場面の名前を押すと、名前の変更や並べ替えができます。'),
-      h('h3', {}, '保存'), store.shared ? li('「保存」を押すと全員に公開されます。それまでの変更は自分にしか見えません。', '他の人の案は見るだけです。「コピーして自分の案を作る」で自由に変えられます。', '他の人の保存は、タブの切り替えか更新ボタンで反映されます。')
-        : li('この版は、案をこのパソコンのブラウザの中に保存します。他の人には見えません。', 'ブラウザの履歴やデータを消すと案も消えます。大事な案は「ファイルに書き出す」で残してください。')]
+      h('h3', {}, '地図'), li('ドラッグで移動、ホイールか2本指で拡大・縮小します。', '検索欄に座標か城の名前を入れると、そこへ移ります。', '馬防柵や書き込みの途中で動かすときは、右ボタンでドラッグします（スマホは2本指）。'),
+      h('h3', {}, '設備'), li('勢力と設備を選び、置きたいマスを押します。', '馬防柵はドラッグで続けて置けます。', '赤い破線は、ゲームでは建てられない場所です。'),
+      h('h3', {}, '画像からまとめて配置'), li('ゲームのスクリーンショットから、城や設備をまとめて置きます。', '座標のわかる建物を1つ押して、「稽古場 930,1507」のように入れます。'),
+      h('h3', {}, '城と一門'), li('城や関所を押すと、耐久度や占領報酬が出ます。', '「城を選ぶ・計算する」で、資源・蔵入金・メンバー上限を合計します。'),
+      h('h3', {}, '選択'), li('押して選び、ドラッグで動かします。Shiftを押しながらだと、まとめて選べます。', 'Delete で削除、Ctrl+Z で元に戻す、Ctrl+S で保存です。'),
+      h('h3', {}, '場面'), li('「場面を追加」で、今の配置を引き継いだ次の場面を作ります。', '開いている場面の名前を押すと、名前や順番を変えられます。'),
+      h('h3', {}, '保存'), store.shared ? li('「保存」を押すと全員に見えます。押すまでは自分だけです。', '他の人の案は、「コピーして自分の案を作る」で変えられます。', '他の人の保存は、更新ボタンで反映されます。')
+        : li('案は、このブラウザの中だけに保存します。', '大事な案は「ファイルに書き出す」で残してください。')]
   });
 }
 

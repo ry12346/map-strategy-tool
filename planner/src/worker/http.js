@@ -17,6 +17,17 @@ export function json(body, status = 200, headers = {}) {
     status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'private, no-store', ...headers }
   }));
 }
+/** Lets the browser keep an answer and ask only whether it changed: then 304 and nothing else is sent. It always has to ask, so a login is always needed. */
+export async function keepable(request, response) {
+  if (response.status !== 200) return response;
+  const body = await response.arrayBuffer(), sum = new Uint8Array(await crypto.subtle.digest('SHA-256', body));
+  const tag = [...sum.slice(0, 12)].map(b => b.toString(16).padStart(2, '0')).join(''), headers = new Headers(response.headers);
+  headers.set('etag', `W/"${tag}"`);
+  headers.set('cache-control', 'private, no-cache');
+  const same = (request.headers.get('if-none-match') ?? '').includes(`"${tag}"`);
+  if (same) headers.delete('content-type');
+  return new Response(same ? null : body, { status: same ? 304 : 200, headers });
+}
 export const errorJson = e => json({ error: { code: e.code, message: e.message, ...e.extra } }, e.status);
 
 export function redirect(location, cookies = []) {

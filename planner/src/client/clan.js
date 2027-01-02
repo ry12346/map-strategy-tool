@@ -44,10 +44,10 @@ export function openClan({ editor, places, goTo }) {
     return h('label', { class: 'row', for: el.id }, h('span', {}, label), h('span', { class: 'unit' }, el, after));
   }
   async function fromGame() {
-    const sum = totals(), t = await ask({ title: 'ゲームの上限から計算', label: `ゲームに出ている、今の一門メンバーの上限（この場面の城の分は+${sum.members}）`, max: 4, ok: '計算' });
+    const sum = totals(), t = await ask({ title: 'ゲームの上限から計算', label: 'ゲームに出ている、今の上限', max: 4, ok: '計算' });
     if (t === null) return;
     const n = Number(t.normalize('NFKC'));
-    if (!t || !Number.isInteger(n) || n < sum.members) return toast(`${sum.members}以上の整数を入れてください。城の選び方も確かめてください`, 'bad');
+    if (!t || !Number.isInteger(n) || n < sum.members) return toast(`${sum.members}以上の整数を入れてください`, 'bad');
     editor.setClan('members', n - sum.members);
     update();
   }
@@ -57,7 +57,7 @@ export function openClan({ editor, places, goTo }) {
     text(() => { const m = memberState(clan(), totals()); return m ? `${m.total} / ${MEMBER_GOAL}` : `城の分 +${totals().members}`; }, 'p', 'big'), h('div', { class: 'meter', 'aria-hidden': 'true' }, bar),
     text(() => {
       const m = memberState(clan(), totals());
-      if (!m) return `城以外の分を入れると、${MEMBER_GOAL}まであと何人かがわかります。`;
+      if (!m) return `「城以外の分」を入れると、${MEMBER_GOAL}まであと何人か出ます。`;
       if (!m.left) return `${MEMBER_GOAL}に届いています。`;
       const ways = castlesFor(m.left, editor.scene.castles, places);
       return `あと${m.left}人。${ways.length ? `同じレベルの城だけで増やすなら、${ways.map(c => `Lv.${c.level}をあと${c.count}城`).join('、')}です。` : ''}`;
@@ -71,12 +71,11 @@ export function openClan({ editor, places, goTo }) {
   const money = h('section', {}, h('h3', {}, '一門蔵入金'), text(() => `+${num(income())}/時間`, 'p', 'big'),
     text(() => {
       const { funds, goal } = clan();
-      if (goal === undefined) return '今ある額と必要な額を入れると、たまるまでの時間がわかります。';
+      if (goal === undefined) return '「必要な額」を入れると、たまるまでの時間が出ます。';
       const t = hoursTo(goal, funds ?? 0, income());
       return t === null ? '収入がないので、たまりません。' : t ? `${man(goal)}まで、あと${duration(t)}です。` : `${man(goal)}に足りています。`;
     }),
-    h('dl', {}, h('dt', {}, '城の分'), text(() => `+${num(totals().treasury)}/時間`, 'dd', '')), field('treasury', '城以外の分', 1, '/時間'), field('funds', '今ある額', MAN, '万'), field('goal', '必要な額', MAN, '万'),
-    h('p', { class: 'note' }, '例: 軍勢技術「難攻不落」の研究は98万です。'));
+    h('dl', {}, h('dt', {}, '城の分'), text(() => `+${num(totals().treasury)}/時間`, 'dd', '')), field('treasury', '城以外の分', 1, '/時間'), field('funds', '今ある額', MAN, '万'), field('goal', '必要な額', MAN, '万'));
 
   // ---- every scene ----
   const table = (head, rows, label) => h('div', { class: 'table', role: 'region', 'aria-label': label, tabindex: 0 }, h('table', {}, h('thead', {}, h('tr', {}, head.map(t => h('th', { scope: 'col' }, t)))), h('tbody', {}, rows)));
@@ -113,8 +112,8 @@ export function openClan({ editor, places, goTo }) {
   return dialog({
     title: `城と一門の計算（${editor.scene.name}）`, wide: true, buttons: [{ id: 'ok', label: '閉じる', kind: 'primary' }], onOpen: (el, c) => { close = c; el.classList.add('clan'); },
     body: [h('div', { class: 'clan-cards' }, members, money, sceneBox),
-      h('h3', {}, '自軍の城・関所'), h('p', { class: 'note' }, ro ? 'この場面で、作者が自軍とした城です。' : 'この場面で一門が持っている（取る予定の）城に、チェックを入れます。'), h('div', { class: 'castle-filter' }, search, province, level, h('label', { class: 'check-line' }, only, '自軍だけ')), list,
+      h('h3', {}, '自軍の城・関所'), ro ? null : h('p', { class: 'note' }, '持っている城にチェックを入れます。'), h('div', { class: 'castle-filter' }, search, province, level, h('label', { class: 'check-line' }, only, '自軍だけ')), list,
       h('h3', {}, 'レベルごとの数字'), table(['', '耐久度', '駐城部隊', '城防衛軍', '資源/時間', '蔵入金/時間', 'メンバー上限'], levels, 'レベルごとの数字'),
-      h('p', { class: 'note' }, 'ゲームの画面で確かめた数字です。占領でレベルが上がる関所は、守りは上がった後のレベル、資源・蔵入金・上限は元のレベルの数字になります。「↑」は、ゲームで上昇中の印がついていた数字です。耐久度は、軍勢技術「難攻不落」で10%増えます。')]
+      h('p', { class: 'note' }, '「↑」は、ゲームで上昇中だった数字です。')]
   });
 }
