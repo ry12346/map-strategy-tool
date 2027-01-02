@@ -5,12 +5,20 @@ export class StoreError extends Error {
   constructor(code, message, extra = {}) { super(message); this.code = code; Object.assign(this, extra); }
 }
 
+/** Large plans go out compressed: about a tenth of the size. */
+async function packed(body) {
+  const text = JSON.stringify(body);
+  if (text.length < 1500 || !('CompressionStream' in globalThis)) return { type: 'application/json', body: text };
+  return { type: 'application/gzip', body: await new Response(new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer() };
+}
+
 export class ServerStore {
   shared = true;
   async call(method, path, body) {
+    const send = body && await packed(body);
     let res;
     try {
-      res = await fetch(`/api/${path}`, { method, headers: body ? { 'content-type': 'application/json' } : {}, body: body && JSON.stringify(body) });
+      res = await fetch(`/api/${path}`, { method, headers: send ? { 'content-type': send.type } : {}, body: send?.body });
     } catch {
       throw new StoreError('offline', '通信できませんでした。電波やネットの接続を確かめてください');
     }

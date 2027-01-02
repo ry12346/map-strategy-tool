@@ -5,7 +5,7 @@ import { readPicture } from '../shared/detect.js';
 import { FACILITIES, FACILITY, FACTIONS, FACTION, footprint } from '../shared/facilities.js';
 import { inMap, parseCoordinate } from '../shared/map.js';
 import { inWar } from '../shared/zones.js';
-import { h, icon, pickFile, toast } from './dom.js';
+import { h, icon, imageIn, pickFile, toast } from './dom.js';
 
 // what the colours of the game mean, and the side each becomes; the player's own green goes with the clan's blue
 const TINTS = { blue: { name: '青・緑（自分の一門）', f: 'own' }, teal: { name: 'エメラルド（味方）', f: 'ally' }, red: { name: '赤（敵）', f: 'enemy' }, yellow: { name: '黄色（捕虜の敵）', f: 'enemy' } };
@@ -199,27 +199,25 @@ export function openPhoto({ file = null, places, editor, terrain }) {
       if (focus) side.querySelector(`#${CSS.escape(focus)}`)?.focus();
     }
     const intro = () => [h('section', {}, h('h3', {}, 'ゲームの画面を用意する'),
-      p('ゲームのスクリーンショットから、本城や幕舎をまとめて配置します。画面を切り取らず、そのまま使ってください。'),
-      p('地図を引いて、建物が赤・青・エメラルドなどの色で塗られて見える画面だと、自動で見つけます。近づいた画面では、手で押して置けます。'),
-      p('引き具合は、いちばん近づいた画面から数えて、ホイール15回ほどで幕舎・稽古場・馬防柵・櫓まで、20〜25回で主城を広く読み取れます。スマホの画面なら、主城が見える範囲でいちばん引いても、小さな建物まで読み取れます。26回からは主城が消えるので使えません。'),
-      p('座標がわかる場所（城・関所・自分の本城など）が1か所、写っている必要があります。'),
+      p('ゲームのスクリーンショットを、切り取らずに選んでください。座標のわかる建物が1つ写っていれば使えます。'),
       h('button', { type: 'button', class: 'btn primary', id: 'photo-pick', onclick: choose }, icon('photo'), '画像を選ぶ'),
-      p('画像をここへドラッグするか、Ctrl+V で貼り付けることもできます。画像はこの端末の中だけで使い、どこにも送りません。'))];
+      h('p', { class: 'note wide-only' }, 'Ctrl+V の貼り付けや、ドラッグでも入れられます。'),
+      p('画像は送信しません。'))];
     const missNote = o => {
       if (!s.camera || s.busy || s.problem === 'spots' || !o.at || o.miss < (s.sure ? 1.6 : 0.9)) return null;
-      return s.sure ? h('p', { class: 'note' }, `約${Math.round(o.miss)}マスずれていたので、建物と地形に合わせて直しました。`) : h('p', { class: 'note bad' }, `画像と約${Math.round(o.miss)}マスずれています。押した場所と座標を確かめてください。`);
+      return s.sure ? h('p', { class: 'note' }, `約${Math.round(o.miss)}マスのずれを直しました。`) : h('p', { class: 'note bad' }, `約${Math.round(o.miss)}マスずれています。`);
     };
     const PROBLEMS = {
-      more: '建物が少なくて、1か所だけでは位置が決まりません。もう1か所教えてください。',
-      far: '引きすぎていて、主城が写っていません。いちばん近づいた画面から、ホイール25回までの画面を使ってください。',
-      spots: '教えてもらった座標と画像が合いません。押した場所と座標を確かめるか、もう1か所教えてください。',
-      apart: '場所どうしの間隔が、画像と合いません。どれかの座標か、押した場所が違っています。直すか、もう1か所教えてください。',
-      ground: '川や山に重なる建物が多すぎます。座標か押した場所が違うようです。黄色の線が道に重なっているか確かめてください。'
+      more: 'もう1か所、場所を教えてください。',
+      far: '引きすぎです。主城が見えるところまで近づいた画面を使ってください。',
+      spots: '座標と画像が合いません。場所か座標を直してください。',
+      apart: 'どれかの場所か座標が違います。直してください。',
+      ground: '座標が違うようです。黄色の線が道に重なっているか見てください。'
     };
     function spots() {
       const first = !done().length, more = s.problem && s.problem !== 'far';
       return h('section', {}, h('h3', {}, '1. 場所を教える'),
-        p(first ? '座標のわかる場所を1か所、画像の中で押してください。旗や名前の札ではなく、建物の真ん中を押します。' : more ? '画像を押して、もう1か所教えてください。離れた場所ほど正確です。' : '画像を押すと、場所を足せます。'),
+        first ? p('座標のわかる建物の真ん中を押してください。') : more ? p('離れた場所を押すと、もう1か所足せます。') : null,
         h('datalist', { id: 'photo-places' }, places.map(q => h('option', { value: q.name }))),
         h('div', { class: 'spots' }, s.points.map((o, i) => h('div', { class: 'spot' }, h('b', {}, i + 1),
           h('div', {}, h('input', { type: 'text', class: 'field', id: `spot-${o.id}`, list: 'photo-places', autocomplete: 'off', value: o.text, placeholder: '稽古場 930,1507 か 城の名前', 'aria-label': `${i + 1}番の座標か城の名前`, onchange: e => setPlace(o, e.target.value), onkeydown: e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); e.target.blur(); } } }),
@@ -233,16 +231,16 @@ export function openPhoto({ file = null, places, editor, terrain }) {
       const problem = s.problem && h('p', { class: 'note bad', id: 'photo-problem' }, PROBLEMS[s.problem]), blocked = !!s.problem && s.problem !== 'ground';
       if (!s.camera) return h('section', {}, h('h3', {}, '2. 確かめて直す'), problem);
       return h('section', {}, h('h3', {}, '2. 確かめて直す'),
-        problem || p(s.sure ? '建物の並びと、川や山の位置が合いました。' : s.agree === null ? '黄色の線が道に、青い帯が川に重なっているか確かめてください。ずれていたら、場所を教え直してください。' : '建物の並びと合いました。黄色の線が道に重なっているか確かめてください。ずれていたら、もう1か所教えてください。'),
+        problem || p(s.sure ? '位置が合いました。' : '黄色の線が道に重なっていれば合っています。ずれていたら、もう1か所押してください。'),
         s.found.length ? h('div', { class: 'photo-kinds', role: 'group', 'aria-label': '置く種類' }, FACILITIES.filter(f => count('t', f.id)).map(f => h('label', {}, h('input', { type: 'checkbox', checked: !s.off.has(f.id), 'data-kind': f.id, onchange: e => { s.off[e.target.checked ? 'delete' : 'add'](f.id); render(); } }), `${f.name} ${count('t', f.id)}`))) : null,
-        s.found.length ? p('置かない種類は、チェックを外します。陣城は本城と読み取ります。鉄砲櫓・軍楽陣・物見櫓・仲介所は読み取らないので、「足す」で置いてください。') : !s.problem ? p('建物を自動では見つけられませんでした。「足す」で、画像を押して置けます。') : null,
+        s.found.length ? p('陣城は本城として読み取ります。鉄砲櫓・軍楽陣・物見櫓・仲介所は読み取れません。') : !s.problem ? p('建物が見つかりません。「足す」で置けます。') : null,
         Object.entries(TINTS).filter(([k]) => count('tint', k)).map(([k, t]) => h('label', { class: 'row' }, h('span', {}, `${t.name} ${count('tint', k)}`), factionSelect(s.factions[k], t.name, v => { s.factions[k] = v; }))),
         h('div', { class: 'segmented', role: 'group', 'aria-label': '画像の操作' }, tool('move', '動かす'), tool('add', '足す'), tool('erase', '消す')),
         s.tool === 'add' ? h('div', { class: 'row' }, h('select', { class: 'field small-select', 'aria-label': '足す設備', onchange: e => { s.add = e.target.value; } }, FACILITIES.map(f => h('option', { value: f.id, selected: f.id === s.add }, f.name))), factionSelect(s.faction, '足す設備の勢力', v => { s.faction = v; })) : null,
-        p({ move: 'ドラッグで動かし、ホイールか2本指で拡大します。', add: '画像のマスを押すと、選んだ設備を足します。', erase: '押すと1つ、ドラッグで囲むとまとめて消します。' }[s.tool]),
+        s.tool === 'move' ? null : p(s.tool === 'add' ? '置きたいマスを押します。' : '押すと1つ、囲むとまとめて消します。'),
         h('button', { type: 'button', class: 'btn primary', id: 'photo-place', disabled: !fresh || blocked, onclick: () => close(shown().map(o => ({ t: o.t, x: o.x, y: o.y, f: factionOf(o) }))) }, fresh ? `${fresh}個を今の場面に置く` : '置けるものがありません'),
-        odd ? p(`${odd}個は、マップでは置けない地面（川・山など）にかかっています。画像のとおりに置きます。`) : null,
-        n > fresh ? p(`${n - fresh}個は、今の場面の設備や城と重なるため置きません。`) : null);
+        odd ? p(`${odd}個は川や山に重なっています。`) : null,
+        n > fresh ? p(`${n - fresh}個は重なるため置きません。`) : null);
     }
 
     // ---- pointer ----
@@ -315,4 +313,3 @@ export function openPhoto({ file = null, places, editor, terrain }) {
     if (__TEST__) window.__photo = { s, toPicture: (x, y) => toPicture(s.camera, x, y) };
   });
 }
-export const imageIn = data => [...(data?.files ?? [])].find(f => /^image\//.test(f.type)) ?? null;

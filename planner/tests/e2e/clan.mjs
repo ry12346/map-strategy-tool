@@ -15,10 +15,10 @@ await step('城を押すと、ゲームと同じ数字が出る。見ていな�
   for (const t of ['1,800,000（上昇中の値）', '90,000×60', '+80', '+10']) await info().getByText(t, { exact: true }).waitFor();
   await look(1079, 1287);
   for (const t of ['200,000 → 800,000', '45,000×18 → 75,000×40', '+750/時間', '+4']) await info().getByText(t, { exact: true }).waitFor();
-  await info().getByText('「関所昇格」と出ていることからの推定です').waitFor();
+  await info().getByText('になります（推定）').waitFor();
   await look(921, 1446);
   assert.equal(await info().getByText('未確認', { exact: true }).count(), 3);
-  await info().getByText('当てはまるかは未確認です').waitFor();
+  await info().getByText('占領後のレベルは未確認です').waitFor();
 });
 await step('持ち主を決めると、右の合計に入る。元に戻せる', async () => {
   await look(959, 1426);

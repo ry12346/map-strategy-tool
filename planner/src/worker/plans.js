@@ -16,17 +16,28 @@ const meta = (r, me) => ({
 const notFound = () => new HttpError(404, 'not_found', 'この案は見つかりません（削除された可能性があります）');
 const notYours = () => new HttpError(403, 'forbidden', '作者本人だけが変更できます');
 
+const tooBig = () => new HttpError(413, 'too_big', '案のデータが大きすぎます。設備や書き込みを減らしてください');
+/** The bytes of a stream, or null when there are more than allowed. `whole`: read on to the end even then, keeping nothing more. */
+async function bytesOf(stream, whole) {
+  const parts = [];
+  let size = 0;
+  for await (const part of stream ?? []) {
+    if ((size += part.byteLength) <= LIMITS.bytes) parts.push(part);
+    else if (!whole) return null;
+  }
+  return size > LIMITS.bytes ? null : new Blob(parts);
+}
 async function readBody(request) {
-  if (!/^application\/json\b/i.test(request.headers.get('content-type') ?? '')) throw new HttpError(415, 'type', '送信形式が正しくありません');
-  // Reads to the end even when it is too long (keeping nothing more), because answering half-way would cut the connection
-  // and the person would see "network error" instead of the reason. Counted in bytes: Japanese takes 3 per letter.
-  const decoder = new TextDecoder();
-  let text = '', size = 0;
-  for await (const chunk of request.body ?? []) if ((size += chunk.byteLength) <= LIMITS.bytes) text += decoder.decode(chunk, { stream: true });
-  if (size > LIMITS.bytes) throw new HttpError(413, 'too_big', '案のデータが大きすぎます。設備や書き込みを減らしてください');
-  text += decoder.decode();
+  const type = request.headers.get('content-type') ?? '', packed = /^application\/gzip\b/i.test(type); // the page sends large plans compressed
+  if (!packed && !/^application\/json\b/i.test(type)) throw new HttpError(415, 'type', '送信形式が正しくありません');
+  // Received to the end even when it is too long, because answering half-way would cut the connection and the person would see
+  // "network error" instead of the reason. Counted in bytes: Japanese takes 3 per letter. Unpacking stops at the limit.
+  let data = await bytesOf(request.body, true);
+  if (!data) throw tooBig();
+  try { if (packed) data = await bytesOf(data.stream().pipeThrough(new DecompressionStream('gzip')), false); } catch { throw new HttpError(400, 'json', '送信内容を読み取れませんでした'); }
+  if (!data) throw tooBig();
   try {
-    const body = JSON.parse(text);
+    const body = JSON.parse(await data.text());
     if (body && typeof body === 'object' && !Array.isArray(body)) return body;
   } catch { /* falls through */ }
   throw new HttpError(400, 'json', '送信内容を読み取れませんでした');

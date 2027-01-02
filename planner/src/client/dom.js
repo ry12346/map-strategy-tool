@@ -84,3 +84,5 @@ export function pickFile(accept) {
 }
 const DATE = new Intl.DateTimeFormat('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 export const formatDate = ms => DATE.format(new Date(ms));
+/** The first picture among files that were pasted or dropped. */
+export const imageIn = data => [...(data?.files ?? [])].find(f => /^image\//.test(f.type)) ?? null;
