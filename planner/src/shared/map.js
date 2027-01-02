@@ -38,6 +38,6 @@ export function cellsBetween(x0, y0, x1, y1) {
 
 /** "1000,1500", "1000 1500" or full-width input -> [x, y], otherwise null. */
 export function parseCoordinate(text) {
-  const m = String(text ?? '').normalize('NFKC').trim().match(/^[（(]?\s*(\d{1,4})\s*[,、\s/]\s*(\d{1,4})\s*[)）]?$/);
+  const t = String(text ?? '').normalize('NFKC'), m = t.match(/(?<![\d.-])(\d{1,4})\s*[,、]\s*(\d{1,4})(?![\d.])/) ?? t.match(/^[（(\s]*(\d{1,4})[\s/]+(\d{1,4})[)）\s]*$/);
   return m ? [Number(m[1]), Number(m[2])] : null;
 }

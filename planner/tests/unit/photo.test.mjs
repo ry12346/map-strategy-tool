@@ -40,6 +40,7 @@ test('建てられないマスには読み取らない', () => {
 test('座標が食い違うときは知らせ、3か所目があれば正しい2か所を使う', () => {
   const wrong = { ...spot(...B), x: B[0] + 5 };
   assert.equal(readPicture(image, [spot(...A), wrong], frame).problem, 'apart');
+  for (const [dx, dy] of [[6, 0], [0, 6], [8, 0]]) assert.equal(readPicture(image, [spot(...A), { ...spot(...B), x: B[0] + dx, y: B[1] + dy }], frame).problem, 'apart', `${dx},${dy}`);
   const r = readPicture(image, [wrong, spot(...A), spot(...C)], frame);
   assert.equal(r.problem, '');
   assert.deepEqual(keys(r.found), keys(list));

@@ -27,3 +27,5 @@ export function strategicAreas(places) {
   });
 }
 export const inArea = (areas, x, y) => areas.find(a => x >= a.x0 && x <= a.x1 && y >= a.y0 && y <= a.y1) ?? null;
+/** Inside a war zone, its roads included: nothing but defences is ever built there. */
+export const inWar = (x, y) => !!inArea(spec.war.map(z => z.area), x, y);
