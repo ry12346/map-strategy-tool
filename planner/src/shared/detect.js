@@ -3,7 +3,8 @@
 import { MAX_FAR, cameraAt, cellSize, fitCamera, toMap, toPicture, usualTilt } from './camera.js';
 
 export const TINTS = ['red', 'blue', 'teal', 'yellow', 'green'];
-const GREEN = TINTS.indexOf('green'), LIT = { red: 210, blue: 185, teal: 170, yellow: 186, green: 200 }; // brightest part of a building, strongest channel
+const BLUE = TINTS.indexOf('blue'), TEAL = TINTS.indexOf('teal'), GREEN = TINTS.indexOf('green'), LIT = { red: 210, blue: 185, teal: 170, yellow: 186, green: 200 }; // brightest part of a building, strongest channel
+const SMALL_PX = 16, SMALL = new Set(['bakusha', 'keiko', 'fence', 'yagura']); // one-cell buildings: how large a cell has to be to tell them apart
 const SURE = 0.45; // below this line-up the known spots are taken to be wrong
 const S = 6, WHITE = TINTS.length; // samples per cell side on the straightened picture; index of the table that counts white
 // Half sizes in cells: the building, the gap around it, and the ring that has to be free. `lean`: where its middle appears,
@@ -11,40 +12,137 @@ const S = 6, WHITE = TINTS.length; // samples per cell side on the straightened 
 // `cells`: the same once the exact place is known.
 const SHAPES = {
   honjo: { w: 0.85, h: 0.95, gap: 0.3, ring: 0.28, least: 0.27, apart: 2.5, keep: 1.7, px: 9, lean: [-0.06, -0.06], cells: 0.28, size: 3 },
-  shijo: { w: 0.55, h: 0.5, gap: 0.2, ring: 0.3, least: 0.55, apart: 1.6, keep: 1.1, px: 12, lean: [-0.06, -0.06], cells: 0.68, size: 2 },
+  shijo: { w: 0.55, h: 0.5, gap: 0.2, ring: 0.3, least: 0.55, apart: 1.6, keep: 1.1, px: 12, lean: [-0.06, -0.06], cells: 0.7, size: 2 },
   bakusha: { w: 0.17, h: 0.19, gap: 0.12, ring: 0.16, least: 0.5, apart: 0.8, keep: 0.5, px: 24, lean: [-0.16, -0.27], cells: 0.5, size: 1 }
 };
 
 function tintOf(r, g, b) {
-  if (r > 34 && r > 1.55 * g && r > 1.45 * b) return r > 110 && g < 0.25 * r ? -1 : 0; // the flags next to names are a purer red and blue
+  if (r > 34 && r > 1.55 * g && r > 1.45 * b) return r > 110 && (g < 0.25 * r || b < 0.2 * r) ? -1 : 0; // the flags next to names are a purer red and blue, and so is the mark for news on a button
   if (b > 60 && b > 1.35 * g && b > 1.5 * r) return b > 110 && b > 2.2 * g ? -1 : 1;
   if (b > 70 && g > 1.25 * r && b > 1.25 * r && Math.abs(g - b) < 0.28 * Math.max(g, b)) return 2;
   if (r > 45 && r > 0.89 * g && r < 1.12 * g && b < 0.58 * r) return 3; // roads are more orange, the ground is greener
-  if (g > 130 && g > 1.2 * r && g > 1.2 * b && Math.abs(r - b) < 0.18 * g) return GREEN; // only the sunny side: the dark one looks like ground
+  if (g > 130 && g > 1.3 * r && g > 1.3 * b && b > 0.9 * r && b < 1.15 * r) return GREEN; // only the sunny side: the dark one looks like ground, and sunny ground has less blue
   return r > 200 && g > 200 && b > 200 ? WHITE : -1;
 }
+
+// One-cell buildings as the game draws them, seen from straight above: how much of each tenth of a cell is coloured (0 to 9), from
+// 0.3 cells before the cell to 0.1 behind it. Measured on real pictures. Teppo towers and clan facilities have
+// not been seen yet and are left out.
+const STEP = 0.1, FROM = -0.3, GRID = 14;
+const LOOKS = [
+  ['bakusha', '00000000000000 00000000000000 00000330000000 00000775000000 00004899000000 00003999500000 00004999400000 00000998000000 00000065000000 00000000000000 00000000000000 00000000000000 00000000000000 00000000000000'],
+  ['keiko', '00000000000000 00000000020000 00000024453000 00000004445100 00000000002400 00221643002400 00430796302400 00440794001300 02640494000000 05960010000000 02798000200000 00287865530000 00022133310000 00000000000000'],
+  ['keiko', '00000000000000 00000000356330 00000003655500 00000000000400 00000062302300 00060397202200 00070396000000 00080050000000 00994000000000 00698322200000 00255443000000 00000000000000 00000000000000 00000000000000'], // close by it shows its height
+  ['fence', '00000000000000 00000030000000 00000031000000 00000034000000 00000265200000 00000286000000 00000398000000 00000488000000 00000197000000 00000058000000 00000037200000 00000002000000 00000000000000 00000000000000'],
+  ['yagura', '00000265320000 00007883200000 00028973000000 00009980000000 00006985006000 00000896029200 00005985506000 00005977520000 00005905500000 00006902000000 00007800000000 00000500000000 00000000000000 00000000000000'],
+  ['yagura', '00000000000000 00002000000000 00002200000000 00036730000000 00058950000000 00048983053000 00005876376000 00007987400000 00007766400000 00008602400000 00008500000000 00038300000000 00000000000000 00000000000000']
+].flatMap(([kind, text]) => { // close by the edges of the cells are drawn too
+  const plain = Float32Array.from(text.replaceAll(' ', ''), v => v / 9), line = k => k === 2 || k === 12;
+  return [[kind, plain], [kind, plain.map((v, k) => line(k % GRID) || line(Math.floor(k / GRID)) ? Math.max(v, 0.35) : v)]];
+});
+// also the dark side of a wall counts here
+const ANY_TINT = [(r, g, b) => r > 34 && r > 1.35 * g && r > 1.3 * b, (r, g, b) => b > 34 && b > 1.05 * g && b > 1.25 * r, (r, g, b) => g > 34 && b > 0.8 * g && g > 1.25 * r && b > 1.25 * r,
+  (r, g, b) => r > 60 && r > 0.89 * g && r < 1.14 * g && b < 0.62 * r, (r, g, b) => g > 105 && g > 1.3 * r && g > 1.15 * b && b > 0.9 * r];
+function alike(a, b, open) { // correlation of two pictures of the same size, as far as the cells are `open` to sight
+  const n = open.length, mean = l => open.reduce((s, i) => s + l[i], 0) / n, ma = mean(a), mb = mean(b);
+  let s = 0, p = 0, q = 0;
+  for (const i of open) { const c = a[i] - ma, d = b[i] - mb; s += c * d; p += c * c; q += d * d; }
+  return p && q ? s / Math.sqrt(p * q) : 0;
+}
+/** The one-cell building on a cell, {kind, tint, score}, or null when nothing there looks like one. */
+function smallOne(image, camera, x, y) {
+  let hits = 0; // a quick look first: most cells are empty
+  for (let b = 0; b < 0.9; b += 0.14) for (let a = 0; a < 0.9; a += 0.14) { const s = toPicture(camera, x + a, y + b), c = pixel(image, s.u, s.v); if (c && ANY_TINT.some(is => is(...c))) hits++; }
+  if (hits < 2) return null;
+  const at = lookAt(image, camera, x, y);
+  if (!at || at.found || at.near < 0.4) return at?.found ?? null;
+  let best = null; // not clear: near the edges of a picture a cell can be a pixel or two off, which is a lot for a small building
+  for (const [a, b] of [[-0.07, 0], [0.07, 0], [0, -0.07], [0, 0.07], [-0.07, -0.07], [0.07, 0.07], [-0.07, 0.07], [0.07, -0.07]]) { const o = lookAt(image, camera, x + a, y + b)?.found; if (o && o.score > (best?.score ?? 0)) best = o; }
+  return best;
+}
+function lookAt(image, camera, x, y) {
+  const wide = TINTS.map(() => new Float32Array(GRID * GRID)), bright = TINTS.map(() => new Float32Array(GRID * GRID)); // with the dark sides of the walls; only what is clearly coloured
+  const behind = new Uint8Array(GRID * GRID);
+  let signs = 0, dark = 0, bare = 0, cool = 0, blue = 0, glow = 0;
+  for (let j = 0; j < GRID; j++) for (let i = 0; i < GRID; i++) for (const q of [0.25, 0.75]) for (const p of [0.25, 0.75]) {
+    const s = toPicture(camera, x + FROM + (i + p) * STEP, y + FROM + (j + q) * STEP), c = pixel(image, s.u, s.v), at = j * GRID + i;
+    if (!c) return null;
+    if (c[2] > 150 && c[1] > 110) glow++;
+    if (isSign(c)) { signs++; behind[at] = 1; continue; }
+    const t = tintOf(...c);
+    let any = false;
+    if (t >= 0 && t !== WHITE) bright[t][at] += 0.25;
+    ANY_TINT.forEach((is, k) => { if (is(...c)) { wide[k][at] += 0.25; any = true; } });
+    if (ANY_TINT[TEAL](...c)) { cool++; if (c[2] > c[1]) blue++; }
+    if (!any) { bare++; if (Math.max(...c) < 62) dark++; }
+  }
+  const covered = signs / (GRID * GRID * 4), lit = glow / (GRID * GRID * 4); // the glow at the foot of a banner can look like a thin building
+  if (covered > 0.25 || dark > bare * 0.5) return null; // behind a button, or behind a name
+  const open = [...behind.keys()].filter(k => !behind[k]);
+  let found = null, near = 0;
+  for (const looks of [wide, bright]) looks.forEach((look, t) => {
+    const full = look.reduce((s, v) => s + v, 0) / look.length, top = new Map();
+    if (full < 0.03 || full > 0.5) return;
+    for (const [kind, m] of LOOKS) top.set(kind, Math.max(top.get(kind) ?? 0, alike(look, m, open)));
+    const [a, b] = [...top].sort((p, q) => q[1] - p[1]);
+    near = Math.max(near, a[1]);
+    if (a[1] < (t <= TEAL ? (a[0] === 'yagura' ? 0.55 : 0.5) : a[0] === 'fence' ? 0.9 : 0.65) || a[1] < b[1] + 0.08 || a[1] < (found?.score ?? 0) || (a[0] === 'fence' && covered > 0.1) || (a[1] < 0.7 && ((a[0] === 'fence' && lit > 0.04) || (a[0] === 'yagura' && lit > 0.08)))) return; // a fence is thin, and the edge of a banner looks like one
+    found = { kind: a[0], tint: TINTS[t === TEAL && blue > cool * 0.2 ? BLUE : t], score: a[1] }; // the edges of blue run into the green ground and look emerald
+  });
+  return { found, near };
+}
+
+const pixel = ({ data, width, height }, u, v) => { const k = (Math.floor(v) * width + Math.floor(u)) * 4; return u >= 0 && v >= 0 && u < width && v < height ? [data[k], data[k + 1], data[k + 2]] : null; };
+const unitOf = camera => camera.f / 1302; // everything the game writes on the map grows with the height of the picture
+/** Parts of the game's screen that lie over the map: white and gold signs, faces, banners, the glow below a banner, marks for news. */
+const isSign = ([r, g, b]) => Math.min(r, g, b) > 165 || (r > 185 && g > 140) || (b > 196 && r < 150) || (r > 170 && g < 0.34 * r && b < 0.2 * r) || (g > 205 && r < 190);
+
+/** What is seen where a castle should stand, as shares: `sign` and bare `ground`. */
+function covered(image, camera, kind, { x, y, tint }) {
+  const { w, h, lean, size } = SHAPES[kind], off = size === 2 ? 1 : 0.5, own = TINTS.indexOf(tint);
+  let n = 0, sign = 0, ground = 0;
+  for (let b = -1; b <= 1; b += 0.08) for (let a = -1; a <= 1; a += 0.08) {
+    const s = toPicture(camera, x + off + lean[0] + a * w, y + off + lean[1] + b * h), c = pixel(image, s.u, s.v);
+    if (!c) continue;
+    n++;
+    if (isSign(c)) sign++; else if (Math.max(...c) >= 62 && c[1] > 1.12 * c[0] && c[1] > 1.25 * c[2] && tintOf(...c) !== own) ground++;
+  }
+  return { sign: sign / n, ground: ground / n };
+}
+
+/** Whether these 2x2 cells have a name: white signs on a dark strip right below. The strip reaches equally far to both sides of its building. */
+function named(image, camera, x, y) {
+  const mid = toPicture(camera, x + 1, y + 1), unit = unitOf(camera);
+  const column = d => { let white = 0, dark = 0, n = 0; for (let v = 9; v < 24; v++) { const c = pixel(image, mid.u + d * unit, mid.v + v * unit); if (!c) continue; n++; if (Math.min(...c) > 160) white++; if (Math.max(...c) < 75) dark++; } return n ? { white: white / n, dark: dark / n } : { white: 0, dark: 0 }; };
+  const inner = [];
+  for (let d = -30; d < 30; d += 2) inner.push(column(d));
+  const share = key => inner.reduce((s, c) => s + c[key], 0) / inner.length;
+  if (share('white') < 0.08 || share('dark') < 0.45) return false;
+  if (!isFar(camera, x, y)) return true; // closer by there are names everywhere
+  const reach = way => { let end = 0; for (let d = 2; d - end < 12; d += 2) if (column(way * d).dark > 0.35) end = d; return end; };
+  return Math.abs(reach(1) - reach(-1)) < 16;
+}
+const isFar = (camera, x, y) => cellSize(camera, x + 1, y + 1) < 22 * unitOf(camera); // here only clan camps, castles of the map and gates have a name
 
 /**
  * Two cells wide: a branch castle ('shijo'), a clan camp ('eisho'), or null for a part of something else behind a banner. Seen from
  * far away the game writes the name right below a camp but not below a branch castle; closer by both have one, and the camp is the
  * duller one: it is hollow, while the roof of a branch castle is bright.
  */
-function campOrBranch({ data, width, height }, camera, { x, y, tint }) {
-  const light = [], at = (u, v) => { const k = (Math.floor(v) * width + Math.floor(u)) * 4; return u >= 0 && v >= 0 && u < width && v < height ? [data[k], data[k + 1], data[k + 2]] : null; };
-  let banner = 0, seen = 0, white = 0, dark = 0, n = 0;
+function campOrBranch(image, camera, { x, y, tint }) {
+  const light = [];
+  let banner = 0, seen = 0;
   for (let b = -1.1; b <= 1.1; b += 0.05) for (let a = -1.1; a <= 1.1; a += 0.05) {
-    const s = toPicture(camera, x + 0.94 + a, y + 0.94 + b), c = at(s.u, s.v);
+    const s = toPicture(camera, x + 0.94 + a, y + 0.94 + b), c = pixel(image, s.u, s.v);
     if (!c) continue;
     seen++;
     if ((c[2] >= 196 && c[0] < 140) || Math.min(...c) > 200) banner++;
     if (Math.abs(a) < 0.51 && Math.abs(b) < 0.51) light.push(Math.max(...c));
   }
   if (!light.length || banner > seen * 0.1) return null;
-  const mid = toPicture(camera, x + 1, y + 1), unit = camera.f / 1302, bright = light.sort((p, q) => p - q)[Math.floor(light.length * 0.8)] / LIT[tint];
+  const bright = light.sort((p, q) => p - q)[Math.floor(light.length * 0.8)] / LIT[tint];
   if (bright < 0.7) return null;
-  for (let v = mid.v + 7 * unit; v < mid.v + 25 * unit; v++) for (let u = mid.u - 30 * unit; u < mid.u + 30 * unit; u++) { const c = at(u, v); if (!c) continue; n++; if (Math.min(...c) > 185) white++; if (Math.max(...c) < 75) dark++; }
-  const named = white > n * 0.08 && dark > n * 0.45;
-  return named && (cellSize(camera, x + 1, y + 1) < 22 * unit || bright < 0.9) ? 'eisho' : 'shijo';
+  return named(image, camera, x, y) && (isFar(camera, x, y) || bright < 0.9) ? 'eisho' : 'shijo';
 }
 
 /** The ground seen from straight above, S samples per cell, as one summed table per colour. */
@@ -76,8 +174,15 @@ function scorer({ W, H, sums }, shape) {
     if (i < c[0] || j < c[1] || i > W - c[0] || j > H - c[1]) return 0;
     const inside = count(t, i, j, a) / size(a);
     if (inside < shape.least) return 0;
-    if (inside > 0.5 && count(WHITE, i, j, a) / size(a) > 0.035) return 0; // a banner: plain colour with a white sign on it
+    if (inside > 0.5 && count(WHITE, i, j, a) / size(a) > (shape.white ?? 0.035)) return 0; // a banner: plain colour with a white sign on it
     return inside - 1.5 * (count(t, i, j, c) - count(t, i, j, b)) / free;
+  };
+  /** How full a 2x2 outline is, or 0 when the building goes on behind it: a name below a large castle does not make it a clan camp. */
+  score.camp = (t, i, j) => {
+    if (i < c[0] || j < c[1] || i > W - c[0] || j > H - c[1]) return 0;
+    const full = count(t, i, j, a) / size(a), s = sums[t], n = W + 1, sum = (i0, j0, i1, j1) => s[j1 * n + i1] - s[j0 * n + i1] - s[j1 * n + i0] + s[j0 * n + i0], d = b[0] - a[0];
+    const back = [sum(i - a[0] - d, j - a[1], i - a[0], j + a[1]) / (d * 2 * a[1]), sum(i - a[0], j - a[1] - d, i + a[0], j - a[1]) / (d * 2 * a[0])].sort((p, q) => p - q);
+    return full >= shape.least && back[0] < 0.35 && back[1] < 0.75 ? full : 0; // on one side a neighbour may touch it
   };
   /** How much of the gap around the building is coloured: a lot when the building is really larger than this outline. */
   score.spill = (t, i, j) => (count(t, i, j, b) - count(t, i, j, a)) / (size(b) - size(a));
@@ -117,17 +222,21 @@ function findAll(image, camera, frame) {
   return all.map(o => ({ ...o, ...snap(o) }));
 }
 
-/** Where the game keeps its buttons. They hang on the edges and grow with the height of the picture: [side they hang on, width, top, bottom]. */
-const BUTTONS = [['left', 99, 0, 0.105], ['left', 0.44, 0.12, 0.225], ['left', 0.185, 0.22, 0.84], ['left', 0.61, 0.87, 1], ['middle', 0.26, 0.8, 0.88], ['right', 0.31, 0.1, 0.19], ['right', 0.235, 0.19, 0.78]];
+/**
+ * Where the game keeps its buttons. They hang on the edges and grow with the height of the picture: [side they hang on, width, top, bottom].
+ * On a phone they keep clear of the rounded corners and the camera: `PHONE` has [side, from, to, top, bottom].
+ */
+const BUTTONS = [['left', 99, 0, 0.105], ['left', 0.44, 0.12, 0.225], ['left', 0.185, 0.22, 0.84], ['left', 0.61, 0.87, 1], ['middle', 0.26, 0.8, 0.88], ['right', 0.31, 0.1, 0.19], ['right', 0.185, 0.19, 0.78]];
+const PHONE = [['left', 0, 99, 0, 0.125], ['left', 0.25, 0.56, 0.155, 0.24], ['left', 0.2, 0.312, 0.25, 0.79], ['left', 0.15, 0.85, 0.885, 1], ['middle', 0, 0.3, 0.82, 0.945], ['right', 0.18, 0.44, 0.1, 0.205], ['right', 0.15, 0.305, 0.205, 0.79]];
 function onButton(frame, { u, v }) {
-  const x = (u - frame.left) / frame.height, y = (v - frame.top) / frame.height, right = frame.width / frame.height - x;
-  return BUTTONS.some(([side, w, a, b]) => (side === 'left' ? x : side === 'right' ? right : (right > x ? (right - x) / 2 : 99)) < w && y >= a && y <= b);
+  const x = (u - frame.left) / frame.height, y = (v - frame.top) / frame.height, right = frame.width / frame.height - x, phone = !frame.top && frame.width > 1.9 * frame.height;
+  return (phone ? PHONE : BUTTONS.map(([side, w, a, b]) => [side, -1, w, a, b])).some(([side, from, to, a, b]) => { const d = side === 'left' ? x : side === 'right' ? right : right > x ? (right - x) / 2 : 99; return d >= from && d < to && y >= a && y <= b; });
 }
 
 /** The final list. The camera is exact by now, so only real cells are looked at, and a castle half hidden by its name still counts. */
 function onCells(image, camera, frame, fits) {
   const flat = straighten(image, camera, frame), found = [], used = new Set();
-  const cells = (kind, x, y) => { const n = SHAPES[kind].size, from = n === 3 ? -1 : 0, out = []; for (let b = 0; b < n; b++) for (let a = 0; a < n; a++) out.push(`${x + from + a},${y + from + b}`); return out; };
+  const cells = (kind, x, y) => { const n = SHAPES[kind]?.size ?? (kind === 'eisho' ? 2 : 1), from = n === 3 ? -1 : 0, out = []; for (let b = 0; b < n; b++) for (let a = 0; a < n; a++) out.push(`${x + from + a},${y + from + b}`); return out; };
   const best = (score, kind, t, x, y, room) => { // the highest score close to where the building has to be
     const { lean, size } = SHAPES[kind], off = size === 2 ? 1 : 0.5, i = Math.round((x + off + lean[0] - flat.x0) * S), j = Math.round((y + off + lean[1] - flat.y0) * S);
     let top = 0;
@@ -141,13 +250,21 @@ function onCells(image, camera, frame, fits) {
     return n >= 20; // of 25
   };
   const small = scorer(flat, SHAPES.shijo);
-  for (const [kind, room] of [['honjo', 2], ['shijo', 2], ['bakusha', 1]]) {
-    const shape = SHAPES[kind], score = scorer(flat, { ...shape, least: shape.cells }), hits = [];
+  const put = o => { for (const k of cells(o.kind, o.x, o.y)) used.add(k); found.push(o); };
+  // far away a name tells that a clan camp stands above it; looked for first, because the castles behind the name run into it
+  const block = scorer(flat, { ...SHAPES.shijo, least: 0.5 }), camps = [], strip = o => { const s = toPicture(camera, o.x + 1, o.y + 1); return { u: s.u, v: s.v + 16 * unitOf(camera) }; }; // where its name is
+  for (let y = flat.y0 + 1; y < flat.y0 + flat.H / S - 1; y++) for (let x = flat.x0 + 1; x < flat.x0 + flat.W / S - 1; x++) {
+    if (cellSize(camera, x, y) < 10 || !isFar(camera, x, y)) continue;
+    for (let t = 0; t < GREEN; t++) { const v = best(block.camp, 'shijo', t, x, y, 1); if (v && named(image, camera, x, y)) camps.push({ kind: 'eisho', x, y, tint: TINTS[t], score: v }); }
+  }
+  for (const o of camps.sort((a, b) => b.score - a.score)) if (!cells('eisho', o.x, o.y).some(k => used.has(k)) && inside('shijo', o.x, o.y) && !onButton(frame, strip(o)) && covered(image, camera, 'shijo', o).sign < 0.2 && fits('eisho', o.x, o.y)) put(o);
+  for (const [kind, room] of [['honjo', 2], ['shijo', 2]]) {
+    const shape = SHAPES[kind], score = scorer(flat, { ...shape, least: shape.cells, white: 0.1 }), hits = [];
     for (let y = flat.y0 + 1; y < flat.y0 + flat.H / S - 1; y++) for (let x = flat.x0 + 1; x < flat.x0 + flat.W / S - 1; x++) {
       if (cellSize(camera, x, y) < shape.px) continue;
       for (let t = 0; t < TINTS.length; t++) {
         const v = best(score, kind, t, x, y, room);
-        if (v < (kind === 'bakusha' && t > 2 ? 0.75 : shape.cells)) continue; // sunny grass and gold buttons look a little green and yellow
+        if (v < (kind === 'honjo' && (t === TEAL || t === BLUE) ? 0.4 : shape.cells)) continue; // troops, banners and rivers have these colours too
         if (kind === 'honjo' && Math.max(...[[-1, -1], [0, -1], [-1, 0], [0, 0]].map(([a, b]) => best(small, 'shijo', t, x + a, y + b, 2))) > Math.max(0.68, v + 0.12)) continue; // a small castle
         hits.push({ kind, x, y, tint: TINTS[t], score: v });
       }
@@ -159,13 +276,24 @@ function onCells(image, camera, frame, fits) {
       if (c.some(k => used.has(k) || refused.has(k))) continue;
       const hidden = !inside(kind, o.x, o.y) || onButton(frame, toPicture(camera, o.x + mid, o.y + mid));
       if (kind === 'shijo' && !hidden) o.kind = campOrBranch(image, camera, o);
-      if (hidden || !o.kind || !fits(o.kind, o.x, o.y)) { for (const k of c) (hidden ? used : refused).add(k); continue; } // a hidden castle is no small castle either
-      for (const k of c) used.add(k);
-      found.push(o);
+      const over = hidden ? null : covered(image, camera, kind, o);
+      // behind a button, a face or a banner: whatever it is, it is no small castle either
+      const behind = hidden || over.sign > (!isFar(camera, o.x, o.y) ? 0.45 : o.tint === 'blue' ? 0.2 : 0.3);
+      if (behind || !o.kind || (over.ground > 0.3 && o.tint !== 'green') || !fits(o.kind, o.x, o.y)) { for (const k of c) (behind ? used : refused).add(k); continue; }
+      put(o);
     }
   }
+  const singles = [];
+  for (let y = flat.y0 + 1; y < flat.y0 + flat.H / S - 1; y++) for (let x = flat.x0 + 1; x < flat.x0 + flat.W / S - 1; x++) {
+    if (used.has(`${x},${y}`) || cellSize(camera, x, y) < SMALL_PX || !inside('bakusha', x, y)) continue;
+    const at = toPicture(camera, x + 0.5, y + 0.5);
+    if (onButton(frame, at) || onButton(frame, { u: at.u, v: at.v - 0.07 * frame.height }) && at.v > frame.top + 0.88 * frame.height) continue; // nor in the line of chat below the buttons
+    const o = smallOne(image, camera, x, y);
+    if (o && fits(o.kind, x, y)) singles.push({ ...o, x, y });
+  }
+  singles.forEach(put);
   const own = found.find(o => o.tint === 'green' && o.kind === 'honjo'); // the best one: the player has one castle
-  return found.filter(o => o.tint !== 'green' || o === own || o.kind === 'bakusha');
+  return found.filter(o => o.tint !== 'green' || o === own || SMALL.has(o.kind));
 }
 
 /**
@@ -222,10 +350,13 @@ function firstFit(points, frame) {
   return possible(r) ? { camera: r.camera, use } : { camera: null, use, far: r?.worst < 3 && r.camera.far >= MAX_FAR };
 }
 
-/** Buildings that are clear enough to measure with. The buttons of the game are at the edges of the picture. */
+/** Buildings that are clear enough to measure with, away from the buttons of the game. `edge`: more of them near the edges of the picture, good only for the last touch. */
 function marks(image, camera, frame) {
-  return findAll(image, camera, frame).map(o => { const s = toPicture(camera, o.x, o.y); return { ...o, u: s.u, v: s.v }; })
-    .filter(o => o.score > 0.5 && o.tint !== GREEN && o.u > frame.left + frame.width * 0.14 && o.u < frame.left + frame.width * 0.9 && o.v > frame.top + frame.height * 0.2 && o.v < frame.top + frame.height * 0.88);
+  const clear = findAll(image, camera, frame).map(o => { const s = toPicture(camera, o.x, o.y); return { ...o, u: s.u, v: s.v }; }).filter(o => o.score > 0.5 && o.tint !== GREEN);
+  const middle = o => o.u > frame.left + frame.width * 0.14 && o.u < frame.left + frame.width * 0.9 && o.v > frame.top + frame.height * 0.2 && o.v < frame.top + frame.height * 0.88;
+  const list = clear.filter(middle).filter(o => o.kind !== 'bakusha' || lookAt(image, camera, o.x - 0.5 - SHAPES.bakusha.lean[0], o.y - 0.5 - SHAPES.bakusha.lean[1])?.found?.kind === 'bakusha'); // other small buildings stand on another spot of their cell
+  list.edge = clear.filter(o => o.kind === 'honjo' && !middle(o) && !onButton(frame, o));
+  return list;
 }
 
 /**
@@ -246,6 +377,8 @@ function fromOne(image, point, frame) {
 }
 
 /** Puts the camera in its exact place with the buildings. `agree` is null when there are too few of them to tell. */
+/** Whether the game can show the map like this: its tilt depends on the distance alone. */
+const usual = camera => Math.abs(camera.tilt - usualTilt(camera.far)) < 0.05;
 function exactCamera(image, start, use, frame) {
   let camera = start, agree = null;
   for (let round = 0; round < 2; round++) {
@@ -258,9 +391,13 @@ function exactCamera(image, start, use, frame) {
     agree = r.agree;
     if (agree < (round ? SURE : 0.3)) return { camera: start, agree, lined: false, few: [] };
     camera = r.camera;
-    for (let k = 0; k < 2; k++) {
-      const ties = r.list.map(o => ({ ...o, ...toMap(camera, o.u, o.v) })).map(o => ({ u: o.u, v: o.v, ...snap(o) })).filter(o => o.miss < (k ? 0.22 : 0.32)).map(o => ({ u: o.u, v: o.v, x: o.ideal[0], y: o.ideal[1], weight: 0.5 }));
-      if (ties.length >= 8) camera = fitCamera(ties, frame, { start: camera, loose: ties.length > 25 }).camera;
+    const all = r.list.length === list.length ? list.concat(list.edge) : r.list;
+    for (let k = 0; k < 6; k++) { // every round more buildings fit, from the middle of the picture to its edges; the better one fits, the more it counts
+      const ties = all.map(o => ({ ...o, ...toMap(camera, o.u, o.v) })).map(o => ({ u: o.u, v: o.v, ...snap(o) })).filter(o => o.miss < 0.3).map(o => ({ u: o.u, v: o.v, x: o.ideal[0], y: o.ideal[1], weight: 0.5 * (1 - (o.miss / 0.3) ** 2) }));
+      if (ties.length < 8) break;
+      const next = fitCamera(ties, frame, { start: camera, loose: ties.length > 25 }).camera;
+      if (!usual(next)) break;
+      camera = next;
     }
   }
   return { camera, agree, lined: true, few: [] };
@@ -310,6 +447,6 @@ export function readPicture(image, points, frame, fits = () => true) {
   // with only a few buildings there is no line-up to rely on: read them only if most stand where buildings have to stand
   const exact = r.few.filter(o => o.miss < 0.25), plain = new Set(exact.map(o => `${o.kind} ${o.at}`));
   const found = r.lined ? onCells(image, camera, frame, fits) : r.agree === null && exact.length > r.few.length * 0.6 ? onCells(image, camera, frame, fits).filter(o => plain.has(`${o.kind} ${o.x},${o.y}`)) : [];
-  const problem = r.agree !== null && !r.lined ? 'spots' : r.sure ? '' : points.length > 1 && !together(r) ? 'apart' : r.share > 0.2 ? 'ground' : '';
+  const problem = r.agree !== null && !r.lined ? 'spots' : r.sure ? '' : points.length > 1 && (!together(r) || !usual(camera)) ? 'apart' : r.share > 0.2 ? 'ground' : '';
   return { camera, found, agree: r.agree, sure: !!r.sure, miss, problem };
 }

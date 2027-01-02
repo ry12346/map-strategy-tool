@@ -37,7 +37,7 @@ await step('画像を選び、1か所を教えるだけで、建物が正しい�
   assert.deepEqual(got.filter(k => !all.has(k)), []);
   assert.deepEqual(seen.map(o => `honjo ${o.x},${o.y} ${o.tint}`).filter(k => !got.includes(k)), []);
   await shot(page, 'photo');
-  assert.deepEqual(await page.evaluate(() => window.__photo.s.factions), { blue: 'own', teal: 'ally', red: 'enemy', yellow: 'neutral' });
+  assert.deepEqual(await page.evaluate(() => window.__photo.s.factions), { blue: 'own', teal: 'ally', red: 'enemy', yellow: 'enemy' });
 });
 await step('2か所目の座標が違うと知らせて、置けない。直すと置ける', async () => {
   await tell(known.x + 0.5, known.y + 0.5, `${known.x},${known.y}`);
@@ -57,6 +57,20 @@ await step('2か所目の座標が違うと知らせて、置けない。直す�
   await page.getByText('見つかりません').waitFor();
   await input.fill(`${known.x},${known.y}`);
   await input.press('Enter');
+  await page.locator('#photo-place:enabled').waitFor();
+});
+await step('「陣城 901,1540」のような名前つきの座標で教えると、その建物になる', async () => {
+  const input = page.locator('.spot input').nth(1), at = `${known.x},${known.y}`, tint = known.tint;
+  assert.ok((await found()).includes(`honjo ${at} ${tint}`));
+  await input.fill(`陣城 ${at}`);
+  await input.press('Enter');
+  await settled();
+  const got = await found();
+  assert.ok(got.includes(`jinjo ${at} ${tint}`) && !got.includes(`honjo ${at} ${tint}`), '画像の読み取りより、入力した名前を優先する');
+  await input.fill(`本城 ${at}`);
+  await input.press('Enter');
+  await settled();
+  assert.ok((await found()).includes(`honjo ${at} ${tint}`));
   await page.locator('#photo-place:enabled').waitFor();
 });
 await step('消す・足す・勢力を選ぶ', async () => {
